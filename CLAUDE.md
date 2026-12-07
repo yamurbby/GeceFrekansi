@@ -65,8 +65,7 @@ $G = "C:\Users\oztur\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable
 - `assets/characters/` — oyuncu ve karakter sprite'ları.
 - `audio/` — müzik katmanları, ses kayıtları (Web boyutu için `.ogg` tercih edilir).
 - `ui/` — arayüz sahneleri ve temalar.
-- `fonts/` — lisansı temiz yazı tipleri (jenerikte listelenir). Not: `fonts/silkscreen` Türkçe İ, ı, Ş, ş, Ğ, ğ
-  harflerini içermiyor; Türkçe metin için kullanılmaz.
+- `fonts/` — lisansı temiz yazı tipleri (jenerikte listelenir). fonts/gece_piksel — oyunun yazı tipi (Türkçe harfli, 8'in katı boyutlarda, kenar yumuşatma kapalı).
 - `i18n/` — Türkçe/İngilizce çeviri tablosu.
 - `tests/` — headless test script'leri. Oyunun parçası değil, export'tan hariç tutulur.
 - `Documentation/` — hikâye dokümanı ve diğer notlar.

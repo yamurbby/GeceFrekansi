@@ -25,11 +25,13 @@
 [ext_resource type="Texture2D" path="res://assets/street/cadde_1/props/saksi_2.png" id="tex_19"]
 [ext_resource type="Texture2D" path="res://assets/street/cadde_1/car/pembe_araba.png" id="tex_20"]
 
-[node name="Cadde1" type="Node2D" node_paths=PackedStringArray("far_layer", "back_layer")]
+[node name="Cadde1" type="Node2D" node_paths=PackedStringArray("far_layer", "back_layer", "garage_sign", "records_sign")]
 script = ExtResource("scr_street")
 settings = ExtResource("settings")
 far_layer = NodePath("Far")
 back_layer = NodePath("Back")
+garage_sign = NodePath("Signs/GarageSign")
+records_sign = NodePath("Signs/RecordsSign")
 
 [node name="Sky" type="CanvasLayer" parent="."]
 layer = -1
@@ -109,6 +111,32 @@ centered = false
 position = Vector2(1112, 278)
 texture = ExtResource("tex_13")
 centered = false
+
+[node name="Signs" type="Node2D" parent="."]
+
+[node name="GarageSign" type="Label" parent="Signs"]
+offset_left = 395.0
+offset_top = 230.0
+offset_right = 395.0
+offset_bottom = 230.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+text = "SIGN_GARAGE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RecordsSign" type="Label" parent="Signs"]
+offset_left = 771.0
+offset_top = 237.0
+offset_right = 771.0
+offset_bottom = 237.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+text = "SIGN_RECORDS"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="SeamShadows" type="Node2D" parent="."]
 

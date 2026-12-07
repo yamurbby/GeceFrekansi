@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cwfdb8hoao82i"
-path="res://.godot/imported/Silkscreen-Regular.ttf-775cbedd3697e143a5c8199ae9c29b85.fontdata"
+uid="uid://dvbc5bj3pds1l"
+path="res://.godot/imported/GecePiksel-Regular.ttf-413972f5abdcd8c075fdcdcf567c12fd.fontdata"
 
 [deps]
 
-source_file="res://fonts/silkscreen/Silkscreen-Regular.ttf"
-dest_files=["res://.godot/imported/Silkscreen-Regular.ttf-775cbedd3697e143a5c8199ae9c29b85.fontdata"]
+source_file="res://fonts/gece_piksel/GecePiksel-Regular.ttf"
+dest_files=["res://.godot/imported/GecePiksel-Regular.ttf-413972f5abdcd8c075fdcdcf567c12fd.fontdata"]
 
 [params]
 
@@ -19,7 +19,7 @@ disable_embedded_bitmaps=true
 multichannel_signed_distance_field=false
 msdf_pixel_range=8
 msdf_size=48
-allow_system_fallback=false
+allow_system_fallback=true
 force_autohinter=false
 modulate_color_glyphs=false
 hinting=0

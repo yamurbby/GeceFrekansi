@@ -1,0 +1,15 @@
+Gece Piksel — FONTLOG
+
+Gece Piksel is a condensed pixel font made for the game "Gece Frekansı" (2026).
+It is derived from Press Start 2P (Copyright 2012 The Press Start 2P Project Authors,
+cody@zone38.net), licensed under the SIL Open Font License 1.1.
+
+Changes from Press Start 2P:
+- Glyphs were narrowed by removing one redundant pixel column where this loses no detail
+  (M, W and similar letters keep their full width).
+- The font is proportional instead of monospaced: advance = glyph width + 1 pixel.
+- Character set: basic Latin plus Turkish letters and a few punctuation marks.
+- Renamed to "Gece Piksel" as required by the Reserved Font Name.
+
+Usage: pixel grid of 8 px per em. Use sizes that are multiples of 8, with antialiasing
+and hinting turned off.

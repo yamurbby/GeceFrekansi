@@ -7,6 +7,13 @@ extends Camera2D
 @export var settings: GFStreetSettings
 
 
+# GEÇİCİ: L tuşuyla Türkçe <-> İngilizce geçişi (sadece test için).
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"debug_toggle_lang"):
+		var next_locale := "en" if TranslationServer.get_locale().begins_with("tr") else "tr"
+		TranslationServer.set_locale(next_locale)
+
+
 func _process(delta: float) -> void:
 	var direction := Input.get_axis(&"debug_pan_left", &"debug_pan_right")
 	if is_zero_approx(direction):

@@ -11,4 +11,6 @@ sky_bottom_color = Color(0.2, 0.09411765, 0.32941177, 1)
 star_count = 140
 star_max_y = 190
 star_seed = 7
+sign_color_garage = Color(1, 0.8039216, 0.50980395, 1)
+sign_color_records = Color(1, 0.50980395, 0.7058824, 1)
 debug_pan_speed = 120.0

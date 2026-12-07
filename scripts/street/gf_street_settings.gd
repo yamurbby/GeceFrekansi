@@ -20,6 +20,12 @@ extends Resource
 ## Yıldız yerleşiminin rastgele tohumu; aynı tohum her açılışta aynı gökyüzünü verir.
 @export var star_seed: int = 0
 
+@export_group("Signs")
+## Tamirhane tabelasının yazı rengi.
+@export var sign_color_garage: Color = Color.WHITE
+## Plakçı tabelasının yazı rengi.
+@export var sign_color_records: Color = Color.WHITE
+
 @export_group("Debug")
 ## Geçici test kamerasının kaydırma hızı (piksel/saniye).
 @export var debug_pan_speed: float = 0.0

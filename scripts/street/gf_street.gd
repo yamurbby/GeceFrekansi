@@ -1,12 +1,17 @@
 class_name GFStreet
 extends Node2D
-## Bir caddenin kök düğümü. Ayar dosyasındaki parallax oranlarını far ve back katmanlarına uygular.
+## Bir caddenin kök düğümü. Ayar dosyasındaki parallax oranlarını far ve back katmanlarına,
+## tabela renklerini tabela yazılarına uygular.
 
 @export var settings: GFStreetSettings
 @export var far_layer: Parallax2D
 @export var back_layer: Parallax2D
+@export var garage_sign: Label
+@export var records_sign: Label
 
 
 func _ready() -> void:
 	far_layer.scroll_scale = Vector2.ONE * settings.far_parallax_ratio
 	back_layer.scroll_scale = Vector2.ONE * settings.back_parallax_ratio
+	garage_sign.add_theme_color_override(&"font_color", settings.sign_color_garage)
+	records_sign.add_theme_color_override(&"font_color", settings.sign_color_records)
