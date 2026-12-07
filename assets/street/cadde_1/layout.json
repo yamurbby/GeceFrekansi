@@ -1,0 +1,296 @@
+{
+ "canvas": [
+  1360,
+  360
+ ],
+ "road_top": 318,
+ "door_height_px": 50,
+ "layers": {
+  "far": [
+   {
+    "name": "far_city",
+    "file": "far/far_city.png",
+    "x": 0,
+    "y": 0,
+    "w": 1360,
+    "h": 360,
+    "parallax_hint": 0.15,
+    "note": "uzak manzara, cami, kule, tepe ve alçak çatılar tek katman"
+   }
+  ],
+  "back": [
+   {
+    "name": "back_apartments",
+    "file": "back/back_apartments.png",
+    "x": 0,
+    "y": 0,
+    "w": 1360,
+    "h": 360,
+    "parallax_hint": 0.5,
+    "note": "arka sıra apartman grupları"
+   }
+  ],
+  "front": [
+   {
+    "name": "mavi_dukkan",
+    "file": "front/mavi_dukkan.png",
+    "x": 8,
+    "y": 232,
+    "w": 150,
+    "h": 86,
+    "parallax_hint": 1.0,
+    "draw_order": -86
+   },
+   {
+    "name": "atolye_uzantisi",
+    "file": "front/atolye_uzantisi.png",
+    "x": 214,
+    "y": 228,
+    "w": 107,
+    "h": 90,
+    "parallax_hint": 1.0,
+    "draw_order": -90
+   },
+   {
+    "name": "tamirhane",
+    "file": "front/tamirhane.png",
+    "x": 312,
+    "y": 211,
+    "w": 167,
+    "h": 107,
+    "parallax_hint": 1.0,
+    "draw_order": -107
+   },
+   {
+    "name": "sari_ev",
+    "file": "front/sari_ev.png",
+    "x": 466,
+    "y": 10,
+    "w": 140,
+    "h": 308,
+    "parallax_hint": 1.0,
+    "draw_order": -308
+   },
+   {
+    "name": "merdivenli_gecit",
+    "file": "front/merdivenli_gecit.png",
+    "x": 602,
+    "y": 140,
+    "w": 106,
+    "h": 178,
+    "parallax_hint": 1.0,
+    "draw_order": -178
+   },
+   {
+    "name": "plakci_kapali",
+    "file": "front/plakci_kapali.png",
+    "x": 703,
+    "y": 140,
+    "w": 121,
+    "h": 178,
+    "parallax_hint": 1.0,
+    "draw_order": -178,
+    "night_variant": "plakci_acik"
+   },
+   {
+    "name": "sari_dukkan",
+    "file": "front/sari_dukkan.png",
+    "x": 816,
+    "y": 233,
+    "w": 148,
+    "h": 85,
+    "parallax_hint": 1.0,
+    "draw_order": -85
+   },
+   {
+    "name": "tenteli_dukkan",
+    "file": "front/tenteli_dukkan.png",
+    "x": 961,
+    "y": 223,
+    "w": 145,
+    "h": 95,
+    "parallax_hint": 1.0,
+    "draw_order": -95
+   },
+   {
+    "name": "bahce_duvari",
+    "file": "front/bahce_duvari.png",
+    "x": 1112,
+    "y": 278,
+    "w": 34,
+    "h": 40,
+    "parallax_hint": 1.0,
+    "draw_order": -40
+   },
+   {
+    "name": "bordo_tenteli_dukkan",
+    "file": "front/bordo_tenteli_dukkan.png",
+    "x": 1152,
+    "y": 232,
+    "w": 194,
+    "h": 86,
+    "parallax_hint": 1.0,
+    "draw_order": -86
+   }
+  ]
+ },
+ "tower_cabin": {
+  "x": 1118,
+  "y": 52,
+  "note": "kule kabin penceresi, 4. gece kodla yanacak"
+ },
+ "variants": [
+  {
+   "name": "plakci_acik",
+   "file": "front/plakci_acik.png",
+   "replaces": "plakci_kapali",
+   "x": 703,
+   "y": 140,
+   "note": "2. geceden itibaren açık plakçı"
+  }
+ ],
+ "seam_shadows": {
+  "color": [
+   28,
+   18,
+   40
+  ],
+  "width": 1,
+  "lines": [
+   {
+    "x": 320,
+    "y_top": 230,
+    "y_bottom": 320
+   },
+   {
+    "x": 469,
+    "y_top": 213,
+    "y_bottom": 320
+   },
+   {
+    "x": 601,
+    "y_top": 142,
+    "y_bottom": 320
+   },
+   {
+    "x": 707,
+    "y_top": 142,
+    "y_bottom": 320
+   },
+   {
+    "x": 818,
+    "y_top": 235,
+    "y_bottom": 320
+   },
+   {
+    "x": 960,
+    "y_top": 235,
+    "y_bottom": 320
+   }
+  ],
+  "note": "bitişik cepheler arası ince gölge çizgisi"
+ },
+ "signs": [
+  {
+   "key": "SIGN_GARAGE",
+   "tr": "TAMİRHANE",
+   "en": "GARAGE",
+   "x_rel": 83,
+   "y_rel": 19,
+   "building": "tamirhane"
+  },
+  {
+   "key": "SIGN_RECORDS",
+   "tr": "PLAKÇI",
+   "en": "RECORDS",
+   "x_rel": 66,
+   "y_rel": 98,
+   "building": "plakci_kapali"
+  }
+ ],
+ "road": {
+  "file": "road/road_strip.png",
+  "y": 318,
+  "tile_width": 640,
+  "note": "yatay tekrar eder"
+ },
+ "props": [
+  {
+   "file": "props/ilan_panosu.png",
+   "x": 164,
+   "y": 279
+  },
+  {
+   "file": "props/sokak_lambasi.png",
+   "x": 208,
+   "y": 237,
+   "light": true
+  },
+  {
+   "file": "props/sokak_lambasi.png",
+   "x": 1108,
+   "y": 237,
+   "light": true
+  },
+  {
+   "file": "props/agac.png",
+   "x": -18,
+   "y": 269
+  },
+  {
+   "file": "props/saksi_1.png",
+   "x": 136,
+   "y": 297
+  },
+  {
+   "file": "props/saksi_2.png",
+   "x": 1286,
+   "y": 297
+  }
+ ],
+ "lights": [
+  {
+   "type": "garage_spill",
+   "x": 395,
+   "y": 324,
+   "rx": 125,
+   "ry": 26,
+   "color": [
+    255,
+    170,
+    90
+   ]
+  },
+  {
+   "type": "window_glow",
+   "x": 763,
+   "y": 184,
+   "r": 40,
+   "color": [
+    255,
+    150,
+    70
+   ]
+  }
+ ],
+ "car": {
+  "file": "car/pembe_araba.png",
+  "parked_x": 322,
+  "y": 314,
+  "note": "tamirhanenin önünde park hâli"
+ },
+ "sky": {
+  "note": "gökyüzü kodla: dikey gradyan + yıldızlar",
+  "top": [
+   15,
+   12,
+   42
+  ],
+  "bottom": [
+   51,
+   24,
+   84
+  ]
+ },
+ "street_end_x": 1346
+}

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GFStreetSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/street/gf_street_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+far_parallax_ratio = 0.15
+back_parallax_ratio = 0.5
+sky_top_color = Color(0.05882353, 0.047058824, 0.16470589, 1)
+sky_bottom_color = Color(0.2, 0.09411765, 0.32941177, 1)
+star_count = 140
+star_max_y = 190
+star_seed = 7
+debug_pan_speed = 120.0

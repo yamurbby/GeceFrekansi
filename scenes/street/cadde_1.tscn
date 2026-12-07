@@ -1,0 +1,215 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/street/gf_street.gd" id="scr_street"]
+[ext_resource type="Script" path="res://scripts/street/gf_street_sky.gd" id="scr_sky"]
+[ext_resource type="Script" path="res://scripts/street/gf_debug_pan_camera.gd" id="scr_cam"]
+[ext_resource type="Resource" path="res://resources/street/cadde_1_settings.tres" id="settings"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/far/far_city.png" id="tex_1"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/back/back_apartments.png" id="tex_2"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/sari_ev.png" id="tex_3"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/merdivenli_gecit.png" id="tex_4"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/plakci_kapali.png" id="tex_5"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/plakci_acik.png" id="tex_6"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/tamirhane.png" id="tex_7"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/tenteli_dukkan.png" id="tex_8"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/atolye_uzantisi.png" id="tex_9"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/mavi_dukkan.png" id="tex_10"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/bordo_tenteli_dukkan.png" id="tex_11"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/sari_dukkan.png" id="tex_12"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/bahce_duvari.png" id="tex_13"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/road/road_strip.png" id="tex_14"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/props/ilan_panosu.png" id="tex_15"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/props/sokak_lambasi.png" id="tex_16"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/props/agac.png" id="tex_17"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/props/saksi_1.png" id="tex_18"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/props/saksi_2.png" id="tex_19"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/car/pembe_araba.png" id="tex_20"]
+
+[node name="Cadde1" type="Node2D" node_paths=PackedStringArray("far_layer", "back_layer")]
+script = ExtResource("scr_street")
+settings = ExtResource("settings")
+far_layer = NodePath("Far")
+back_layer = NodePath("Back")
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="SkyDraw" type="Node2D" parent="Sky"]
+script = ExtResource("scr_sky")
+settings = ExtResource("settings")
+
+[node name="Far" type="Parallax2D" parent="."]
+
+[node name="FarCity" type="Sprite2D" parent="Far"]
+position = Vector2(0, 0)
+texture = ExtResource("tex_1")
+centered = false
+
+[node name="Back" type="Parallax2D" parent="."]
+
+[node name="BackApartments" type="Sprite2D" parent="Back"]
+position = Vector2(0, 0)
+texture = ExtResource("tex_2")
+centered = false
+
+[node name="Front" type="Node2D" parent="."]
+
+[node name="SariEv" type="Sprite2D" parent="Front"]
+position = Vector2(466, 10)
+texture = ExtResource("tex_3")
+centered = false
+
+[node name="MerdivenliGecit" type="Sprite2D" parent="Front"]
+position = Vector2(602, 140)
+texture = ExtResource("tex_4")
+centered = false
+
+[node name="PlakciKapali" type="Sprite2D" parent="Front"]
+position = Vector2(703, 140)
+texture = ExtResource("tex_5")
+centered = false
+
+[node name="PlakciAcik" type="Sprite2D" parent="Front"]
+position = Vector2(703, 140)
+texture = ExtResource("tex_6")
+centered = false
+visible = false
+
+[node name="Tamirhane" type="Sprite2D" parent="Front"]
+position = Vector2(312, 211)
+texture = ExtResource("tex_7")
+centered = false
+
+[node name="TenteliDukkan" type="Sprite2D" parent="Front"]
+position = Vector2(961, 223)
+texture = ExtResource("tex_8")
+centered = false
+
+[node name="AtolyeUzantisi" type="Sprite2D" parent="Front"]
+position = Vector2(214, 228)
+texture = ExtResource("tex_9")
+centered = false
+
+[node name="MaviDukkan" type="Sprite2D" parent="Front"]
+position = Vector2(8, 232)
+texture = ExtResource("tex_10")
+centered = false
+
+[node name="BordoTenteliDukkan" type="Sprite2D" parent="Front"]
+position = Vector2(1152, 232)
+texture = ExtResource("tex_11")
+centered = false
+
+[node name="SariDukkan" type="Sprite2D" parent="Front"]
+position = Vector2(816, 233)
+texture = ExtResource("tex_12")
+centered = false
+
+[node name="BahceDuvari" type="Sprite2D" parent="Front"]
+position = Vector2(1112, 278)
+texture = ExtResource("tex_13")
+centered = false
+
+[node name="SeamShadows" type="Node2D" parent="."]
+
+[node name="Seam1" type="ColorRect" parent="SeamShadows"]
+offset_left = 320.0
+offset_top = 230.0
+offset_right = 321.0
+offset_bottom = 320.0
+mouse_filter = 2
+color = Color(0.10980392, 0.07058824, 0.15686275, 1)
+
+[node name="Seam2" type="ColorRect" parent="SeamShadows"]
+offset_left = 469.0
+offset_top = 213.0
+offset_right = 470.0
+offset_bottom = 320.0
+mouse_filter = 2
+color = Color(0.10980392, 0.07058824, 0.15686275, 1)
+
+[node name="Seam3" type="ColorRect" parent="SeamShadows"]
+offset_left = 601.0
+offset_top = 142.0
+offset_right = 602.0
+offset_bottom = 320.0
+mouse_filter = 2
+color = Color(0.10980392, 0.07058824, 0.15686275, 1)
+
+[node name="Seam4" type="ColorRect" parent="SeamShadows"]
+offset_left = 707.0
+offset_top = 142.0
+offset_right = 708.0
+offset_bottom = 320.0
+mouse_filter = 2
+color = Color(0.10980392, 0.07058824, 0.15686275, 1)
+
+[node name="Seam5" type="ColorRect" parent="SeamShadows"]
+offset_left = 818.0
+offset_top = 235.0
+offset_right = 819.0
+offset_bottom = 320.0
+mouse_filter = 2
+color = Color(0.10980392, 0.07058824, 0.15686275, 1)
+
+[node name="Seam6" type="ColorRect" parent="SeamShadows"]
+offset_left = 960.0
+offset_top = 235.0
+offset_right = 961.0
+offset_bottom = 320.0
+mouse_filter = 2
+color = Color(0.10980392, 0.07058824, 0.15686275, 1)
+
+[node name="Road" type="Sprite2D" parent="."]
+position = Vector2(0, 318)
+texture = ExtResource("tex_14")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 1360, 46)
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="IlanPanosu" type="Sprite2D" parent="Props"]
+position = Vector2(164, 279)
+texture = ExtResource("tex_15")
+centered = false
+
+[node name="SokakLambasi1" type="Sprite2D" parent="Props"]
+position = Vector2(208, 237)
+texture = ExtResource("tex_16")
+centered = false
+
+[node name="SokakLambasi2" type="Sprite2D" parent="Props"]
+position = Vector2(1108, 237)
+texture = ExtResource("tex_16")
+centered = false
+
+[node name="Agac" type="Sprite2D" parent="Props"]
+position = Vector2(-18, 269)
+texture = ExtResource("tex_17")
+centered = false
+
+[node name="Saksi1" type="Sprite2D" parent="Props"]
+position = Vector2(136, 297)
+texture = ExtResource("tex_18")
+centered = false
+
+[node name="Saksi2" type="Sprite2D" parent="Props"]
+position = Vector2(1286, 297)
+texture = ExtResource("tex_19")
+centered = false
+
+[node name="Car" type="Sprite2D" parent="."]
+position = Vector2(322, 314)
+texture = ExtResource("tex_20")
+centered = false
+
+[node name="DebugCamera" type="Camera2D" parent="."]
+anchor_mode = 0
+limit_left = 0
+limit_top = 0
+limit_right = 1346
+limit_bottom = 360
+script = ExtResource("scr_cam")
+settings = ExtResource("settings")
