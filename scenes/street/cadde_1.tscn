@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://resources/street/cadde_1_settings.tres" id="settings"]
 [ext_resource type="Texture2D" path="res://assets/street/cadde_1/far/far_city.png" id="tex_1"]
 [ext_resource type="Texture2D" path="res://assets/street/cadde_1/back/back_apartments.png" id="tex_2"]
-[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/sari_ev.png" id="tex_3"]
+[ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/krem_apartman.png" id="tex_3"]
 [ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/merdivenli_gecit.png" id="tex_4"]
 [ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/plakci_kapali.png" id="tex_5"]
 [ext_resource type="Texture2D" path="res://assets/street/cadde_1/front/plakci_acik.png" id="tex_6"]
@@ -54,23 +54,23 @@ centered = false
 
 [node name="Front" type="Node2D" parent="."]
 
-[node name="SariEv" type="Sprite2D" parent="Front"]
-position = Vector2(466, 10)
+[node name="KremApartman" type="Sprite2D" parent="Front"]
+position = Vector2(464, 20)
 texture = ExtResource("tex_3")
 centered = false
 
 [node name="MerdivenliGecit" type="Sprite2D" parent="Front"]
-position = Vector2(602, 140)
+position = Vector2(701, 140)
 texture = ExtResource("tex_4")
 centered = false
 
 [node name="PlakciKapali" type="Sprite2D" parent="Front"]
-position = Vector2(703, 140)
+position = Vector2(802, 140)
 texture = ExtResource("tex_5")
 centered = false
 
 [node name="PlakciAcik" type="Sprite2D" parent="Front"]
-position = Vector2(703, 140)
+position = Vector2(802, 140)
 texture = ExtResource("tex_6")
 centered = false
 visible = false
@@ -81,7 +81,7 @@ texture = ExtResource("tex_7")
 centered = false
 
 [node name="TenteliDukkan" type="Sprite2D" parent="Front"]
-position = Vector2(961, 223)
+position = Vector2(1060, 223)
 texture = ExtResource("tex_8")
 centered = false
 
@@ -96,17 +96,17 @@ texture = ExtResource("tex_10")
 centered = false
 
 [node name="BordoTenteliDukkan" type="Sprite2D" parent="Front"]
-position = Vector2(1152, 232)
+position = Vector2(1251, 232)
 texture = ExtResource("tex_11")
 centered = false
 
 [node name="SariDukkan" type="Sprite2D" parent="Front"]
-position = Vector2(816, 233)
+position = Vector2(915, 233)
 texture = ExtResource("tex_12")
 centered = false
 
 [node name="BahceDuvari" type="Sprite2D" parent="Front"]
-position = Vector2(1112, 278)
+position = Vector2(1211, 278)
 texture = ExtResource("tex_13")
 centered = false
 
@@ -129,33 +129,33 @@ mouse_filter = 2
 color = Color(0.10980392, 0.07058824, 0.15686275, 1)
 
 [node name="Seam3" type="ColorRect" parent="SeamShadows"]
-offset_left = 601.0
+offset_left = 700.0
 offset_top = 142.0
-offset_right = 602.0
+offset_right = 701.0
 offset_bottom = 320.0
 mouse_filter = 2
 color = Color(0.10980392, 0.07058824, 0.15686275, 1)
 
 [node name="Seam4" type="ColorRect" parent="SeamShadows"]
-offset_left = 707.0
+offset_left = 806.0
 offset_top = 142.0
-offset_right = 708.0
+offset_right = 807.0
 offset_bottom = 320.0
 mouse_filter = 2
 color = Color(0.10980392, 0.07058824, 0.15686275, 1)
 
 [node name="Seam5" type="ColorRect" parent="SeamShadows"]
-offset_left = 818.0
+offset_left = 917.0
 offset_top = 235.0
-offset_right = 819.0
+offset_right = 918.0
 offset_bottom = 320.0
 mouse_filter = 2
 color = Color(0.10980392, 0.07058824, 0.15686275, 1)
 
 [node name="Seam6" type="ColorRect" parent="SeamShadows"]
-offset_left = 960.0
+offset_left = 1059.0
 offset_top = 235.0
-offset_right = 961.0
+offset_right = 1060.0
 offset_bottom = 320.0
 mouse_filter = 2
 color = Color(0.10980392, 0.07058824, 0.15686275, 1)
@@ -166,7 +166,7 @@ texture = ExtResource("tex_14")
 centered = false
 texture_repeat = 2
 region_enabled = true
-region_rect = Rect2(0, 0, 1360, 46)
+region_rect = Rect2(0, 0, 1460, 46)
 
 [node name="Props" type="Node2D" parent="."]
 
@@ -181,7 +181,7 @@ texture = ExtResource("tex_16")
 centered = false
 
 [node name="SokakLambasi2" type="Sprite2D" parent="Props"]
-position = Vector2(1108, 237)
+position = Vector2(1207, 237)
 texture = ExtResource("tex_16")
 centered = false
 
@@ -196,7 +196,7 @@ texture = ExtResource("tex_18")
 centered = false
 
 [node name="Saksi2" type="Sprite2D" parent="Props"]
-position = Vector2(1286, 297)
+position = Vector2(1385, 297)
 texture = ExtResource("tex_19")
 centered = false
 
@@ -209,7 +209,7 @@ centered = false
 anchor_mode = 0
 limit_left = 0
 limit_top = 0
-limit_right = 1346
+limit_right = 1445
 limit_bottom = 360
 script = ExtResource("scr_cam")
 settings = ExtResource("settings")

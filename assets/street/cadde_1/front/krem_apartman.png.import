@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://daln5cth8nmbt"
-path="res://.godot/imported/sari_ev.png-193b0c324c5acb16becf76b770703cea.ctex"
+uid="uid://byxofnluda6rh"
+path="res://.godot/imported/krem_apartman.png-8a4206b290e230fe69934329e88d74cd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/street/cadde_1/front/sari_ev.png"
-dest_files=["res://.godot/imported/sari_ev.png-193b0c324c5acb16becf76b770703cea.ctex"]
+source_file="res://assets/street/cadde_1/front/krem_apartman.png"
+dest_files=["res://.godot/imported/krem_apartman.png-8a4206b290e230fe69934329e88d74cd.ctex"]
 
 [params]
 

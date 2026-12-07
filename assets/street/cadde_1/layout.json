@@ -1,6 +1,6 @@
 {
  "canvas": [
-  1360,
+  1460,
   360
  ],
  "road_top": 318,
@@ -12,7 +12,7 @@
     "file": "far/far_city.png",
     "x": 0,
     "y": 0,
-    "w": 1360,
+    "w": 1460,
     "h": 360,
     "parallax_hint": 0.15,
     "note": "uzak manzara, cami, kule, tepe ve alçak çatılar tek katman"
@@ -24,7 +24,7 @@
     "file": "back/back_apartments.png",
     "x": 0,
     "y": 0,
-    "w": 1360,
+    "w": 1460,
     "h": 360,
     "parallax_hint": 0.5,
     "note": "arka sıra apartman grupları"
@@ -62,19 +62,19 @@
     "draw_order": -107
    },
    {
-    "name": "sari_ev",
-    "file": "front/sari_ev.png",
-    "x": 466,
-    "y": 10,
-    "w": 140,
-    "h": 308,
+    "name": "krem_apartman",
+    "file": "front/krem_apartman.png",
+    "x": 464,
+    "y": 20,
+    "w": 245,
+    "h": 298,
     "parallax_hint": 1.0,
-    "draw_order": -308
+    "draw_order": -298
    },
    {
     "name": "merdivenli_gecit",
     "file": "front/merdivenli_gecit.png",
-    "x": 602,
+    "x": 701,
     "y": 140,
     "w": 106,
     "h": 178,
@@ -84,7 +84,7 @@
    {
     "name": "plakci_kapali",
     "file": "front/plakci_kapali.png",
-    "x": 703,
+    "x": 802,
     "y": 140,
     "w": 121,
     "h": 178,
@@ -95,7 +95,7 @@
    {
     "name": "sari_dukkan",
     "file": "front/sari_dukkan.png",
-    "x": 816,
+    "x": 915,
     "y": 233,
     "w": 148,
     "h": 85,
@@ -105,7 +105,7 @@
    {
     "name": "tenteli_dukkan",
     "file": "front/tenteli_dukkan.png",
-    "x": 961,
+    "x": 1060,
     "y": 223,
     "w": 145,
     "h": 95,
@@ -115,7 +115,7 @@
    {
     "name": "bahce_duvari",
     "file": "front/bahce_duvari.png",
-    "x": 1112,
+    "x": 1211,
     "y": 278,
     "w": 34,
     "h": 40,
@@ -125,7 +125,7 @@
    {
     "name": "bordo_tenteli_dukkan",
     "file": "front/bordo_tenteli_dukkan.png",
-    "x": 1152,
+    "x": 1251,
     "y": 232,
     "w": 194,
     "h": 86,
@@ -144,7 +144,7 @@
    "name": "plakci_acik",
    "file": "front/plakci_acik.png",
    "replaces": "plakci_kapali",
-   "x": 703,
+   "x": 802,
    "y": 140,
    "note": "2. geceden itibaren açık plakçı"
   }
@@ -168,22 +168,22 @@
     "y_bottom": 320
    },
    {
-    "x": 601,
+    "x": 700,
     "y_top": 142,
     "y_bottom": 320
    },
    {
-    "x": 707,
+    "x": 806,
     "y_top": 142,
     "y_bottom": 320
    },
    {
-    "x": 818,
+    "x": 917,
     "y_top": 235,
     "y_bottom": 320
    },
    {
-    "x": 960,
+    "x": 1059,
     "y_top": 235,
     "y_bottom": 320
    }
@@ -228,7 +228,7 @@
   },
   {
    "file": "props/sokak_lambasi.png",
-   "x": 1108,
+   "x": 1207,
    "y": 237,
    "light": true
   },
@@ -244,7 +244,7 @@
   },
   {
    "file": "props/saksi_2.png",
-   "x": 1286,
+   "x": 1385,
    "y": 297
   }
  ],
@@ -263,7 +263,7 @@
   },
   {
    "type": "window_glow",
-   "x": 763,
+   "x": 862,
    "y": 184,
    "r": 40,
    "color": [
@@ -292,5 +292,5 @@
    84
   ]
  },
- "street_end_x": 1346
+ "street_end_x": 1445
 }
