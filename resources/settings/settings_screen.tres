@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="GFSettingsScreenSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/settings/gf_settings_screen_settings.gd" id="1_settings"]
+[ext_resource type="Resource" path="res://resources/settings/settings_defaults.tres" id="2_defaults"]
+
+[resource]
+script = ExtResource("1_settings")
+defaults = ExtResource("2_defaults")
+curtain_color = Color(0, 0, 0, 0.6)
+heading_position = Vector2i(40, 24)
+heading_font_size = 16
+heading_color = Color(1, 0.5882353, 0.78431374, 1)
+tabs_position = Vector2i(40, 52)
+tab_font_size = 8
+tab_padding = Vector2i(4, 2)
+tab_gap = 4
+tab_selected_bg = Color(1, 0.5882353, 0.78431374, 1)
+tab_selected_text = Color(0.05882353, 0.047058824, 0.16470589, 1)
+tab_text = Color(0.78431374, 0.7254902, 0.8235294, 1)
+key_icon_format = "[%s]"
+key_icon_font_size = 8
+key_icon_color = Color(0.78431374, 0.7254902, 0.8235294, 1)
+key_icon_gap = 6
+box_rect = Rect2i(40, 70, 560, 250)
+box_color = Color(0.05882353, 0.047058824, 0.16470589, 0.8)
+box_padding = 8
+row_height = 16
+row_font_size = 8
+value_column_x = 300
+marker = "> "
+row_color = Color(0.78431374, 0.7254902, 0.8235294, 1)
+row_selected_color = Color(1, 0.5882353, 0.78431374, 1)
+highlight_color = Color(1, 0.5882353, 0.78431374, 0.25)
+option_left = "< "
+option_right = " >"
+percent_format = "%%%d"
+bar_segments = 10
+bar_segment_size = Vector2i(6, 6)
+bar_segment_gap = 1
+bar_filled_color = Color(1, 0.5882353, 0.78431374, 1)
+bar_empty_color = Color(0.47058824, 0.4117647, 0.54901963, 0.6)
+bar_text_gap = 4
+footer_x = 40
+footer_bottom = 8
+footer_color = Color(0.47058824, 0.4117647, 0.54901963, 1)

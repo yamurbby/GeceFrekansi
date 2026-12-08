@@ -24,6 +24,7 @@ const GROUP := &"dialog_box"
 ## global adla değil, düğüm olarak kullanılır.
 const MEMORY_PATH := ^"/root/GFMemory"
 const FLOW_PATH := ^"/root/GFFlow"
+const SETTINGS_PATH := ^"/root/GFSettings"
 
 const ACTION_FADE_TO := "fade_to"
 const ACTION_SFX := "sfx"
@@ -35,18 +36,18 @@ const ACTION_END_NIGHT := "end_night"
 @export var content: VBoxContainer
 @export var name_tag: Label
 @export var text_label: Label
-@export var choices_box: VBoxContainer
+@export var choices_box: GFChoiceList
 @export var portrait_left: TextureRect
 @export var portrait_right: TextureRect
 
 var _dialogue: GFDialogue = null
 var _node: Dictionary = {}
 var _node_id: String = ""
-## Her seçenek için { "row": HBoxContainer, "marker": Label, "text": Label }
-var _choice_rows: Array[Dictionary] = []
-var _selected: int = 0
 var _memory: Node = null
 var _flow: Node = null
+var _gf: Node = null
+## Kutunun zemini; alfası Ayarlar'daki diyalog kutusu opaklığıyla çarpılır.
+var _box_style: StyleBoxFlat = null
 ## Diyaloğun açıldığı kare; o karedeki girdiler yok sayılır.
 var _opened_frame: int = -1
 
@@ -55,7 +56,9 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_memory = get_node(MEMORY_PATH)
 	_flow = get_node(FLOW_PATH)
+	_gf = get_node(SETTINGS_PATH)
 	_apply_layout()
+	_gf.changed.connect(func(_section: String, _key: String) -> void: _apply_opacity())
 	visible = false
 
 
@@ -68,16 +71,16 @@ func current_node_id() -> String:
 
 
 func selected_choice() -> int:
-	return _selected
+	return choices_box.selected()
 
 
 func choice_count() -> int:
-	return _choice_rows.size()
+	return choices_box.count()
 
 
 ## i. seçeneğin satır düğümleri: { "row", "marker", "text" } (testler için).
 func choice_row(i: int) -> Dictionary:
-	return _choice_rows[i]
+	return choices_box.row(i)
 
 
 ## Diyaloğu node_id düğümünden başlatır.
@@ -109,15 +112,14 @@ func choose(index: int) -> void:
 func move_selection(delta: int) -> void:
 	if not is_open() or not _has_choices():
 		return
-	_selected = clampi(_selected + delta, 0, _choice_rows.size() - 1)
-	_refresh_choices()
+	choices_box.move(delta)
 
 
 func close() -> void:
 	visible = false
 	_node = {}
 	_node_id = ""
-	_clear_choices()
+	choices_box.clear_items()
 	finished.emit()
 
 
@@ -128,8 +130,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not _has_choices():
 			advance()
 		elif not event is InputEventMouseButton:
-			choose(_selected)
-		# Seçim düğümünde seçenek dışına tıklama: bir şey yapma (satırların kendi tıklaması _on_choice_gui_input'ta).
+			choose(choices_box.selected())
+		# Seçim düğümünde seçenek dışına tıklama: bir şey yapma (satırların tıklaması _on_choice_clicked'te).
 	elif event.is_action_pressed(&"dialog_up"):
 		move_selection(-1)
 	elif event.is_action_pressed(&"dialog_down"):
@@ -176,13 +178,13 @@ func _show_node(node_id: String) -> void:
 	var side := _dialogue.speaker_side(speaker)
 	_show_name(_dialogue.speaker_name_key(speaker))
 	_show_portrait(speaker, String(_node.get("portrait", "")), side)
-	_clear_choices()
+	choices_box.clear_items()
 	if _has_choices():
 		text_label.visible = false
+		var keys: Array = []
 		for choice: Dictionary in _node["choices"]:
-			_choice_rows.append(_make_choice_row(String(choice["text"])))
-		_selected = 0
-		_refresh_choices()
+			keys.append(String(choice["text"]))
+		choices_box.set_items(keys)
 		choices_box.visible = true
 	else:
 		choices_box.visible = false
@@ -233,66 +235,21 @@ func _show_portrait(speaker: String, portrait: String, side: String) -> void:
 	shown.visible = true
 
 
-func _clear_choices() -> void:
-	for r in _choice_rows:
-		choices_box.remove_child(r["row"])
-		r["row"].queue_free()
-	_choice_rows.clear()
-	_selected = 0
-
-
-func _refresh_choices() -> void:
-	for i in _choice_rows.size():
-		var is_selected := i == _selected
-		var color := settings.choice_selected_color if is_selected else settings.choice_color
-		var marker: Label = _choice_rows[i]["marker"]
-		var text: Label = _choice_rows[i]["text"]
-		marker.add_theme_color_override(&"font_color", color)
-		# Seçili değilken işaret görünmez ama yerini korur; metinler hizalı kalır.
-		marker.self_modulate.a = 1.0 if is_selected else 0.0
-		text.add_theme_color_override(&"font_color", color)
-
-
-func _make_choice_row(text_key: String) -> Dictionary:
-	var index := _choice_rows.size()
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 0)
-	row.mouse_filter = Control.MOUSE_FILTER_STOP
-	row.mouse_entered.connect(_on_choice_hovered.bind(index))
-	row.gui_input.connect(_on_choice_gui_input.bind(index))
-	var marker := Label.new()
-	marker.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	marker.text = settings.choice_marker
-	marker.add_theme_font_size_override(&"font_size", settings.font_size)
-	var text := Label.new()
-	text.text = text_key
-	text.add_theme_font_size_override(&"font_size", settings.font_size)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(marker)
-	row.add_child(text)
-	choices_box.add_child(row)
-	return {"row": row, "marker": marker, "text": text}
-
-
-func _on_choice_hovered(index: int) -> void:
-	if not is_open() or not _has_choices() or index >= _choice_rows.size():
-		return
-	_selected = index
-	_refresh_choices()
-
-
-func _on_choice_gui_input(event: InputEvent, index: int) -> void:
+func _on_choice_clicked(index: int) -> void:
 	if not is_open() or not _has_choices() or _flow.is_busy() or Engine.get_process_frames() == _opened_frame:
 		return
-	if event.is_action_pressed(&"dialog_next") and event is InputEventMouseButton:
-		get_viewport().set_input_as_handled()
-		_selected = index
-		choose(index)
+	choose(index)
 
 
 func _screen_size() -> Vector2:
 	return get_viewport().get_visible_rect().size
+
+
+## Kutunun alfası = diyalog ayarlarındaki alfa × Ayarlar'daki opaklık.
+func _apply_opacity() -> void:
+	var c := settings.box_color
+	c.a *= _gf.dialog_opacity()
+	_box_style.bg_color = c
 
 
 func _apply_layout() -> void:
@@ -301,21 +258,23 @@ func _apply_layout() -> void:
 	dim.size = screen
 	dim.color = settings.dim_color
 	# Fare tıklamaları sadece seçenek satırlarında yakalanır; kutunun geri kalanı tıklamayı dialog_next'e bırakır.
-	for c: Control in [dim, box, content, choices_box, name_tag, text_label, portrait_left, portrait_right]:
+	for c: Control in [dim, box, content, name_tag, text_label, portrait_left, portrait_right]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var box_size := Vector2(settings.box_size)
 	box.position = Vector2(roundf((screen.x - box_size.x) * 0.5), screen.y - box_size.y)
 	box.size = box_size
-	var style := StyleBoxFlat.new()
-	style.bg_color = settings.box_color
-	box.add_theme_stylebox_override(&"panel", style)
+	_box_style = StyleBoxFlat.new()
+	box.add_theme_stylebox_override(&"panel", _box_style)
+	_apply_opacity()
 
 	var pad := Vector2(settings.padding, settings.padding)
 	content.position = box.position + pad
 	content.size = box_size - pad * 2.0
 	content.add_theme_constant_override(&"separation", settings.line_gap)
-	choices_box.add_theme_constant_override(&"separation", settings.line_gap)
+	choices_box.setup(settings.font_size, settings.choice_selected_color, settings.choice_color,
+		settings.choice_marker, settings.line_gap, true)
+	choices_box.clicked.connect(_on_choice_clicked)
 
 	var tag_style := StyleBoxFlat.new()
 	tag_style.bg_color = settings.name_tag_color

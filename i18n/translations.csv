@@ -5,3 +5,53 @@ HINT_INSPECT,[E] İncele,[E] Inspect
 HINT_TALK,[E] Konuş,[E] Talk
 NAME_OYUNCU,Sen,You
 NAME_USTA,Usta,Mechanic
+MENU_CONTINUE,Devam Et,Continue
+MENU_NEW_GAME,Yeni Oyun,New Game
+MENU_SETTINGS,Ayarlar,Settings
+HINT_TITLE_KEYS,Enter: Seç   Esc: Geri,Enter: Select   Esc: Back
+PLACE_TAMIRHANE,Tamirhane,The Garage
+SETTINGS_TITLE,AYARLAR,SETTINGS
+TAB_AUDIO,Ses,Audio
+TAB_DISPLAY,Görüntü,Display
+TAB_GAME,Oyun,Game
+TAB_CONTROLS,Kontroller,Controls
+SET_MASTER,Genel ses,Master volume
+SET_MUSIC,Müzik,Music
+SET_SFX,Efektler,Effects
+SET_RADIO,Radyo cızırtısı,Radio static
+SET_AMBIENCE,Ortam sesleri,Ambience
+SET_MUTE_UNFOCUSED,Pencere arkadayken sesi kıs,Mute when in background
+SET_WINDOW_MODE,Ekran,Display mode
+SET_WINDOW_SIZE,Pencere boyutu,Window size
+SET_VSYNC,Dikey senkron,VSync
+SET_BRIGHTNESS,Parlaklık,Brightness
+SET_SHAKE,Ekran sarsıntısı,Screen shake
+SET_FPS,Kare sınırı,Frame limit
+SET_LANGUAGE,Dil,Language
+SET_TEXT_SPEED,Metin hızı,Text speed
+SET_AUTO_ADVANCE,Otomatik ilerleme,Auto-advance
+SET_JOURNAL_GUIDE,Defter rehberi,Journal guide
+SET_DIALOG_OPACITY,Diyalog kutusu opaklığı,Dialogue box opacity
+SET_HINTS,Etkileşim ipuçları,Interaction hints
+SET_RESET,Varsayılanlara dön,Reset to defaults
+VAL_ON,Açık,On
+VAL_OFF,Kapalı,Off
+VAL_SHOW,Göster,Show
+VAL_HIDE,Gizle,Hide
+VAL_WINDOWED,Pencere,Windowed
+VAL_FULLSCREEN,Tam ekran,Fullscreen
+VAL_UNLIMITED,Sınırsız,Unlimited
+VAL_SLOW,Yavaş,Slow
+VAL_NORMAL,Normal,Normal
+VAL_FAST,Hızlı,Fast
+VAL_INSTANT,Anında,Instant
+LANG_NAME_TR,Türkçe,Türkçe
+LANG_NAME_EN,English,English
+ACT_MOVE_LEFT,Sola yürü,Walk left
+ACT_MOVE_RIGHT,Sağa yürü,Walk right
+ACT_INTERACT,Etkileşim,Interact
+ACT_DIALOG_NEXT,İlerle,Advance
+ACT_DIALOG_UP,Yukarı,Up
+ACT_DIALOG_DOWN,Aşağı,Down
+HINT_PRESS_KEY,Bir tuşa bas (Esc: iptal),Press a key (Esc: cancel)
+HINT_SETTINGS_KEYS,Q/E: Sekme   W/S: Gez   A/D: Değiştir   Esc: Geri,Q/E: Tab   W/S: Navigate   A/D: Change   Esc: Back

@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/settings/gf_settings_screen.gd" id="scr_screen"]
+[ext_resource type="Resource" path="res://resources/settings/settings_screen.tres" id="settings"]
+[ext_resource type="Texture2D" path="res://assets/ui/baslik_arka.png" id="tex_bg"]
+
+[node name="Ayarlar" type="CanvasLayer" node_paths=PackedStringArray("curtain", "heading", "tabs_box", "box", "rows_box", "footer")]
+layer = 10
+script = ExtResource("scr_screen")
+settings = ExtResource("settings")
+curtain = NodePath("Curtain")
+heading = NodePath("Heading")
+tabs_box = NodePath("Tabs")
+box = NodePath("Box")
+rows_box = NodePath("Rows")
+footer = NodePath("Footer")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("tex_bg")
+centered = false
+
+[node name="Curtain" type="ColorRect" parent="."]
+
+[node name="Heading" type="Label" parent="."]
+mouse_filter = 2
+
+[node name="Tabs" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Box" type="Panel" parent="."]
+mouse_filter = 2
+
+[node name="Rows" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Footer" type="Label" parent="."]
+mouse_filter = 2

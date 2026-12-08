@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/gf_settings.gd" id="scr_settings"]
+[ext_resource type="Resource" path="res://resources/settings/settings_defaults.tres" id="defaults"]
+
+[node name="GFSettings" type="CanvasLayer" node_paths=PackedStringArray("darken", "lighten")]
+layer = 120
+script = ExtResource("scr_settings")
+defaults = ExtResource("defaults")
+darken = NodePath("Darken")
+lighten = NodePath("Lighten")
+
+[node name="Darken" type="ColorRect" parent="."]
+color = Color(0, 0, 0, 0)
+
+[node name="Lighten" type="ColorRect" parent="."]
+color = Color(1, 1, 1, 0)

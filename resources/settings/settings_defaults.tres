@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="GFSettingsDefaults" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/gf_settings_defaults.gd" id="1_defaults"]
+
+[resource]
+script = ExtResource("1_defaults")
+file_path = "user://ayarlar.cfg"
+buses = {
+"ambience": "Ortam",
+"master": "Master",
+"music": "Muzik",
+"radio": "Radyo",
+"sfx": "Efekt"
+}
+volumes = {
+"ambience": 100,
+"master": 100,
+"music": 100,
+"radio": 100,
+"sfx": 100
+}
+volume_min = 0
+volume_max = 100
+volume_step = 10
+mute_unfocused = true
+window_mode = 0
+window_scales = Array[int]([1, 2, 3, 4])
+window_scale_index = 1
+vsync = true
+brightness = 100
+brightness_min = 50
+brightness_max = 150
+brightness_step = 10
+brightness_overlay_alpha = 0.4
+shake = true
+fps_options = Array[int]([30, 60, 0])
+fps_index = 1
+languages = Array[String](["tr", "en"])
+language_name_keys = Array[String](["LANG_NAME_TR", "LANG_NAME_EN"])
+language_index = 0
+text_speeds = Array[float]([20.0, 40.0, 80.0, 0.0])
+text_speed_keys = Array[String](["VAL_SLOW", "VAL_NORMAL", "VAL_FAST", "VAL_INSTANT"])
+text_speed_index = 1
+auto_advance = false
+journal_guide = true
+dialog_opacity = 100
+dialog_opacity_min = 0
+dialog_opacity_max = 100
+dialog_opacity_step = 10
+hints = true
+rebindable_actions = Array[String](["move_left", "move_right", "interact", "dialog_next", "dialog_up", "dialog_down"])
+action_name_keys = Array[String](["ACT_MOVE_LEFT", "ACT_MOVE_RIGHT", "ACT_INTERACT", "ACT_DIALOG_NEXT", "ACT_DIALOG_UP", "ACT_DIALOG_DOWN"])

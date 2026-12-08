@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/gf_dialog_box.gd" id="scr_box"]
 [ext_resource type="Resource" path="res://resources/ui/dialog_settings.tres" id="settings"]
+[ext_resource type="Script" path="res://scripts/ui/gf_choice_list.gd" id="scr_choices"]
 
 [node name="DialogBox" type="CanvasLayer" node_paths=PackedStringArray("dim", "box", "content", "name_tag", "text_label", "choices_box", "portrait_left", "portrait_right")]
 layer = 10
@@ -31,5 +32,6 @@ visible = false
 [node name="Text" type="Label" parent="Content"]
 
 [node name="Choices" type="VBoxContainer" parent="Content"]
+script = ExtResource("scr_choices")
 
 [node name="NameTag" type="Label" parent="."]

@@ -23,9 +23,11 @@ var _kind_keys: Dictionary = {}
 var _current: Dictionary = {}
 var _dialogue: GFDialogue = null
 var _flow: Node = null
+var _gf: Node = null
 
 
 func _ready() -> void:
+	_gf = get_node(^"/root/GFSettings")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(settings.layout_path))
 	if not parsed is Dictionary:
 		push_error("GFRoom: %s okunamadı." % settings.layout_path)
@@ -37,6 +39,8 @@ func _ready() -> void:
 	_setup_hotspots(layout)
 	_setup_hint()
 	_setup_dialogue()
+	# Ayarlar'da ipuçları açılıp kapanınca etiket hemen güncellenir.
+	_gf.changed.connect(func(_section: String, _key: String) -> void: _update_hint())
 
 
 func _setup_camera(layout: Dictionary) -> void:
@@ -160,8 +164,9 @@ func _on_dialog_finished() -> void:
 
 
 ## Etiketi aktif hotspot'un türüne göre doldurur ve dikdörtgeninin üst kenarının ortasına, hint_gap kadar yukarı koyar.
+## Ayarlar'da etkileşim ipuçları gizliyse göstermez.
 func _update_hint() -> void:
-	if _current.is_empty():
+	if _current.is_empty() or not _gf.hints_visible():
 		hint.visible = false
 		return
 	hint.text = String(_kind_keys.get(_current["kind"], ""))
