@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="GFCarRadioSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/car/gf_car_radio_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+dialogue_path = "res://data/dialogues/gece1_acilis.json"
+start_mhz = 98.6
+repeat_delay = 0.3
+repeat_rate = 10.0
+frequency_center = Vector2i(296, 231)
+font_size = 8
+frequency_color = Color(1, 0.8039216, 0.50980395, 1)
+screen_rect = Rect2i(271, 223, 50, 15)
+jitter_pixels = 1
+jitter_interval = 0.08
+noise_count = 6
+noise_interval = 0.06
+noise_color = Color(1, 0.8039216, 0.50980395, 0.6)
+glow_color = Color(1, 0.8039216, 0.50980395, 1)
+glow_static_alpha = 0.1
+glow_wave_amplitude = 0.04
+glow_wave_speed = 1.5
+glow_hum_alpha = 0.22
+hint_bottom_margin = 8
+hint_bg_color = Color(0.05882353, 0.047058824, 0.16470589, 0.7)
+hint_padding = Vector2i(2, 1)

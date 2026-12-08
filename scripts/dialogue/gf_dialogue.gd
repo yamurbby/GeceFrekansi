@@ -20,6 +20,8 @@ const FALLBACK_RIGHT_SPEAKER := "oyuncu"
 var _nodes: Dictionary = {}
 var _starts: Dictionary = {}
 var _speakers: Dictionary = {}
+var _events: Dictionary = {}
+var _radio: Dictionary = {}
 
 
 ## JSON dosyasını okur. Başarısızsa false döner ve hata yazar.
@@ -31,7 +33,19 @@ func load_file(path: String) -> bool:
 	_nodes = parsed.get("nodes", {})
 	_starts = parsed.get("hotspot_start", {})
 	_speakers = parsed.get("speakers", {})
+	_events = parsed.get("events", {})
+	_radio = parsed.get("radio", {})
 	return true
+
+
+## Bir olayın ("events") başlangıç düğümü; tanımlı değilse boş.
+func event_node(event_name: String) -> String:
+	return String(_events.get(event_name, ""))
+
+
+## Verideki "radio" bölümü (frekans ayarları); yoksa boş.
+func radio_data() -> Dictionary:
+	return _radio
 
 
 ## Hotspot'un o anki başlangıç düğümü; tanımlı değilse boş. memory: GFMemory autoload düğümü.

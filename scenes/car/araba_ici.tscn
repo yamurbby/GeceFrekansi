@@ -2,15 +2,22 @@
 
 [ext_resource type="Script" path="res://scripts/car/gf_car_interior.gd" id="scr_car"]
 [ext_resource type="Script" path="res://scripts/street/gf_street_sky.gd" id="scr_sky"]
+[ext_resource type="Script" path="res://scripts/car/gf_radio_screen.gd" id="scr_screen"]
 [ext_resource type="Resource" path="res://resources/street/cadde_1_settings.tres" id="street_settings"]
 [ext_resource type="Texture2D" path="res://assets/street/cadde_1/far/far_city.png" id="tex_far"]
 [ext_resource type="Texture2D" path="res://assets/car/araba_ici.png" id="tex_interior"]
 [ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
+[ext_resource type="Resource" path="res://resources/car/radio_settings.tres" id="radio_settings"]
 
-[node name="ArabaIci" type="Node2D" node_paths=PackedStringArray("far_layer")]
+[node name="ArabaIci" type="Node2D" node_paths=PackedStringArray("far_layer", "dialog_box", "frequency_label", "radio_screen", "tune_hint")]
 script = ExtResource("scr_car")
 street_settings = ExtResource("street_settings")
+radio_settings = ExtResource("radio_settings")
 far_layer = NodePath("FarCity")
+dialog_box = NodePath("DialogBox")
+frequency_label = NodePath("Frequency")
+radio_screen = NodePath("RadioScreen")
+tune_hint = NodePath("TuneHint")
 street_layout_path = "res://assets/street/cadde_1/layout.json"
 
 [node name="Sky" type="CanvasLayer" parent="."]
@@ -27,5 +34,14 @@ centered = false
 [node name="Interior" type="Sprite2D" parent="."]
 texture = ExtResource("tex_interior")
 centered = false
+
+[node name="RadioScreen" type="Node2D" parent="." node_paths=PackedStringArray("frequency_label")]
+script = ExtResource("scr_screen")
+settings = ExtResource("radio_settings")
+frequency_label = NodePath("../Frequency")
+
+[node name="Frequency" type="Label" parent="."]
+
+[node name="TuneHint" type="Label" parent="."]
 
 [node name="DialogBox" parent="." instance=ExtResource("dialog_box")]
