@@ -1,0 +1,136 @@
+{
+  "canvas": [
+    640,
+    360
+  ],
+  "source": "Documentation/ref/plakci_oda_kaynak.png (1672x941, BOX ile kucultuldu)",
+  "draw_order": [
+    "oda_arka.png",
+    "NPC (plakci)",
+    "oda_tezgah.png",
+    "oyuncu"
+  ],
+  "character_height": 160,
+  "floor": {
+    "x_min": 20,
+    "x_max": 630,
+    "y_feet": 352
+  },
+  "npc_anchor": {
+    "id": "plakci",
+    "x": 540,
+    "y_feet": 337,
+    "facing": "left",
+    "note": "yaslanma animasyonunda kollar tezgaha otursun diye 9 px asagida; tezgahin altina tasan kisim kirpilir"
+  },
+  "player_spawn": {
+    "x": 70,
+    "y_feet": 352,
+    "facing": "right"
+  },
+  "hotspots": [
+    {
+      "id": "kapi",
+      "rect": [
+        18,
+        135,
+        105,
+        330
+      ]
+    },
+    {
+      "id": "vitrin",
+      "rect": [
+        115,
+        140,
+        190,
+        250
+      ]
+    },
+    {
+      "id": "kutular",
+      "rect": [
+        130,
+        240,
+        330,
+        330
+      ]
+    },
+    {
+      "id": "pikap",
+      "rect": [
+        330,
+        265,
+        395,
+        330
+      ]
+    },
+    {
+      "id": "radyo",
+      "rect": [
+        395,
+        212,
+        450,
+        245
+      ]
+    },
+    {
+      "id": "pano",
+      "rect": [
+        402,
+        115,
+        453,
+        200
+      ]
+    },
+    {
+      "id": "s_bolmesi",
+      "rect": [
+        458,
+        115,
+        537,
+        186
+      ]
+    },
+    {
+      "id": "kasa",
+      "rect": [
+        570,
+        188,
+        632,
+        245
+      ]
+    },
+    {
+      "id": "plakci",
+      "rect": [
+        514,
+        168,
+        566,
+        328
+      ]
+    }
+  ],
+  "bin_labels": [
+    {
+      "key": "BIN_SYNTHWAVE",
+      "tr": "SYNTHWAVE",
+      "en": "SYNTHWAVE"
+    },
+    {
+      "key": "BIN_JAZZ",
+      "tr": "CAZ",
+      "en": "JAZZ"
+    },
+    {
+      "key": "BIN_AMBIENT",
+      "tr": "AMBİYANS",
+      "en": "AMBIENT"
+    },
+    {
+      "key": "BIN_ANATOLIAN_ROCK",
+      "tr": "ANADOLU ROCK",
+      "en": "ANATOLIAN ROCK"
+    }
+  ]
+}

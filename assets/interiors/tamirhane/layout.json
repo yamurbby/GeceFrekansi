@@ -1,0 +1,179 @@
+{
+  "canvas": [
+    1811,
+    360
+  ],
+  "camera": {
+    "limit_left": 0,
+    "limit_right": 1811,
+    "follows": "oyuncu"
+  },
+  "sources": [
+    "Documentation/ref/tamirhane_atolye_kaynak.png",
+    "Documentation/ref/tamirhane_lift_kaynak.png (araba 103 px yukari tasindi, 0.855 olcekli)",
+    "Documentation/ref/tamirhane_on_kaynak.png"
+  ],
+  "seams_x": [
+    495,
+    1071,
+    1088
+  ],
+  "character_height": 160,
+  "floor": {
+    "x_min": 10,
+    "x_max": 1810,
+    "y_feet": 352
+  },
+  "player_spawn": {
+    "x": 1640,
+    "y_feet": 352,
+    "facing": "left",
+    "note": "sagdaki cam giris kapisi"
+  },
+  "pink_car": {
+    "x_center": 260,
+    "y_bottom": 352,
+    "length_px": 340,
+    "note": "1. gece araba tamirhanenin ONUNDE (caddede) kalir; 2. gece garaj kapisindan iceri alinmis olur ve burada durur"
+  },
+  "usta_start": {
+    "x": 670,
+    "y_feet": 352,
+    "facing": "right",
+    "pose": "liftteki arabanin on tekerleginde calisiyor (araba yukari tasindi, Usta onunde durur)"
+  },
+  "hotspots": [
+    {
+      "id": "garaj_kapisi",
+      "rect": [
+        5,
+        85,
+        210,
+        325
+      ],
+      "kind": "incele"
+    },
+    {
+      "id": "hortum_alet",
+      "rect": [
+        230,
+        140,
+        410,
+        200
+      ],
+      "kind": "incele"
+    },
+    {
+      "id": "pencere",
+      "rect": [
+        415,
+        132,
+        482,
+        202
+      ],
+      "kind": "incele"
+    },
+    {
+      "id": "mavi_araba",
+      "rect": [
+        600,
+        70,
+        1000,
+        215
+      ],
+      "kind": "incele"
+    },
+    {
+      "id": "radyo",
+      "rect": [
+        1238,
+        88,
+        1292,
+        132
+      ],
+      "kind": "incele"
+    },
+    {
+      "id": "ilan_panosu",
+      "rect": [
+        1198,
+        150,
+        1322,
+        230
+      ],
+      "kind": "incele"
+    },
+    {
+      "id": "takvim",
+      "rect": [
+        1343,
+        148,
+        1402,
+        212
+      ],
+      "kind": "incele"
+    },
+    {
+      "id": "cay",
+      "rect": [
+        1428,
+        222,
+        1500,
+        262
+      ],
+      "kind": "incele"
+    },
+    {
+      "id": "alet_panosu",
+      "rect": [
+        1420,
+        132,
+        1572,
+        224
+      ],
+      "kind": "incele"
+    },
+    {
+      "id": "dolap",
+      "rect": [
+        1590,
+        138,
+        1648,
+        330
+      ],
+      "kind": "incele"
+    },
+    {
+      "id": "giris_kapisi",
+      "rect": [
+        1660,
+        82,
+        1800,
+        330
+      ],
+      "kind": "incele"
+    },
+    {
+      "id": "usta",
+      "rect": [
+        610,
+        180,
+        730,
+        352
+      ],
+      "kind": "konus"
+    }
+  ],
+  "code_texts": [
+    {
+      "key": "POSTER_GECE_FREKANSI",
+      "tr": "GECE FREKANSI — Sabaha kadar buradayız.",
+      "en": "NIGHT FREQUENCY — Here till morning.",
+      "on": "ilan_panosu"
+    }
+  ],
+  "hotspot_kinds": {
+    "incele": "HINT_INSPECT",
+    "konus": "HINT_TALK"
+  }
+}
