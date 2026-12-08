@@ -7,10 +7,13 @@ script = ExtResource("1_settings")
 fade_out_time = 0.4
 fade_in_time = 0.4
 fade_color = Color(0, 0, 0, 1)
-title_font_size = 16
-title_color = Color(1, 0.50980395, 0.7058824, 1)
+night_screen_target = "gece_baslik"
+end_night_target = "baslik"
 targets = {
 "araba_ici": "res://scenes/car/araba_ici.tscn",
+"baslik": "res://scenes/title/baslik.tscn",
+"cadde_varis": "res://scenes/street/cadde_varis.tscn",
 "dis_tamirhane": "res://scenes/street/dis_tamirhane.tscn",
+"gece_baslik": "res://scenes/title/gece_baslik.tscn",
 "ic_tamirhane": "res://scenes/interiors/tamirhane.tscn"
 }

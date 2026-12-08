@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="GFNightTitleSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/title/gf_night_title_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+bg_color = Color(0.023529412, 0.015686275, 0.0627451, 1)
+star_count = 40
+star_max_y = 240
+star_color = Color(0.9019608, 0.8627451, 1, 1)
+star_period_min = 2.0
+star_period_max = 4.0
+star_min_alpha = 0.2
+title_center_y = 150
+title_font_size = 32
+title_color = Color(1, 0.5882353, 0.78431374, 1)
+glow_size = 6
+glow_color = Color(1, 0.5882353, 0.78431374, 0.25)
+title_fade_time = 1.0
+line_tops = Array[int]([190, 204])
+line_font_size = 8
+line_color = Color(0.78431374, 0.7254902, 0.8235294, 1)
+line_pause = 0.3
+hint_bottom = 16
+hint_font_size = 8
+hint_color = Color(0.78431374, 0.7254902, 0.8235294, 1)
+hint_period = 1.2
+hint_min_alpha = 0.3
+fallback_title_key = "NIGHT_1_TITLE"
+fallback_target = "araba_ici"
+fallback_entry = "acilis"

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/title/gf_night_title.gd" id="scr_night"]
+[ext_resource type="Resource" path="res://resources/title/night_title_settings.tres" id="settings"]
+
+[node name="GeceBaslik" type="Node2D" node_paths=PackedStringArray("title_label", "glow_label", "line_labels", "hint_label")]
+script = ExtResource("scr_night")
+settings = ExtResource("settings")
+title_label = NodePath("Title")
+glow_label = NodePath("TitleGlow")
+line_labels = [NodePath("Line1"), NodePath("Line2")]
+hint_label = NodePath("Hint")
+
+[node name="TitleGlow" type="Label" parent="."]
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="."]
+mouse_filter = 2
+
+[node name="Line1" type="Label" parent="."]
+mouse_filter = 2
+
+[node name="Line2" type="Label" parent="."]
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="."]
+mouse_filter = 2

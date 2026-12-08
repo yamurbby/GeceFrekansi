@@ -1,7 +1,11 @@
 extends CanvasLayer
-## Autoload "GFFlow" (ui/flow.tscn): sahneler arası kararmalı geçiş ve gece sonu ekranı.
+## Autoload "GFFlow" (ui/flow.tscn): sahneler arası kararmalı geçiş ve gece başlığı ekranına geçiş.
 ## go_to(): ekran kararır, hedef sahne açılır, start doluysa diyalog o düğümden yeni sahnenin diyalog kutusunda sürer,
-## sonra ekran açılır. end_night(): ekran kararır, ortada gece başlığı belirir ve kalır.
+## sonra ekran açılır.
+## start_night(): ekran kararır, gece başlığı ekranı (settings.night_screen_target) açılır; o ekran Enter'da
+## go_to ile asıl hedefe geçer. end_night(): aynı ekran, hedefi settings.end_night_target (şimdilik ana menü).
+## Bekleyen gece bilgisi pending_night'ta durur; gece başlığı ekranı _ready'de okur.
+## entry: sahneye nasıl gelindiği (örn. "acilis"); yeni sahne _ready'de okur. Hedef sahneye her geçişte yenilenir.
 ## Diyalog kutusu "dialog_box" grubundan bulunur. class_name yok (autoload adıyla çakışmasın diye).
 
 signal transition_finished(target: String)
@@ -11,21 +15,18 @@ const DIALOG_BOX_GROUP := &"dialog_box"
 
 @export var settings: GFFlowSettings
 @export var fade: ColorRect
-@export var title: Label
 
 var _busy: bool = false
+## Son geçişin giriş bilgisi (örn. "acilis"); boşsa özel bir giriş yok.
+var entry: String = ""
+## Gece başlığı ekranının göstereceği gece ve sonra gidilecek yer: { title_key, target, entry }.
+var pending_night: Dictionary = {}
 
 
 func _ready() -> void:
 	fade.color = settings.fade_color
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade.modulate.a = 0.0
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override(&"font_size", settings.title_font_size)
-	title.add_theme_color_override(&"font_color", settings.title_color)
-	title.visible = false
 	_fit_to_screen()
 
 
@@ -39,12 +40,27 @@ func has_target(target: String) -> bool:
 
 
 ## Ekranı karartıp target sahnesine geçer; start_node doluysa diyaloğu orada sürdürür.
-func go_to(target: String, dialogue: GFDialogue, start_node: String) -> void:
+## new_entry yeni sahneye nasıl gelindiğini söyler (entry).
+func go_to(target: String, dialogue: GFDialogue, start_node: String, new_entry: String = "") -> void:
 	if not has_target(target):
 		push_error("GFFlow: bilinmeyen hedef '%s'." % target)
 		return
 	_busy = true
 	await _fade_to(1.0, settings.fade_out_time)
+	await _open_target(target, dialogue, start_node, new_entry)
+
+
+## Ekranı karartır ve gece başlığı ekranını açar (title_key); o ekrandan sonra target'a new_entry ile geçilir.
+func start_night(title_key: String, target: String, new_entry: String = "") -> void:
+	if not has_target(target):
+		push_error("GFFlow: bilinmeyen hedef '%s'." % target)
+		return
+	pending_night = {"title_key": title_key, "target": target, "entry": new_entry}
+	await go_to(settings.night_screen_target, null, "")
+
+
+func _open_target(target: String, dialogue: GFDialogue, start_node: String, new_entry: String) -> void:
+	entry = new_entry
 	get_tree().change_scene_to_file(String(settings.targets[target]))
 	await get_tree().scene_changed
 	if not start_node.is_empty() and dialogue != null:
@@ -58,36 +74,31 @@ func go_to(target: String, dialogue: GFDialogue, start_node: String) -> void:
 	transition_finished.emit(target)
 
 
-## Ekranı karartır ve ortada title_key çevirisini gösterir; ekran öyle kalır.
+## Gece biter: ekran kararır, gece başlığı ekranı title_key ile açılır; ondan sonra end_night_target'a dönülür.
 func end_night(title_key: String) -> void:
-	_busy = true
-	await _fade_to(1.0, settings.fade_out_time)
-	_fit_to_screen()
-	title.text = title_key
-	title.modulate.a = 0.0
-	title.visible = true
-	var tween := create_tween()
-	tween.tween_property(title, ^"modulate:a", 1.0, settings.fade_in_time)
-	await tween.finished
+	pending_night = {"title_key": title_key, "target": settings.end_night_target, "entry": ""}
+	await go_to(settings.night_screen_target, null, "")
 	night_ended.emit(title_key)
 
 
 ## Testler için: ekranı açık ve boş hâline döndürür.
 func reset() -> void:
 	_busy = false
+	entry = ""
+	pending_night = {}
 	fade.modulate.a = 0.0
-	title.visible = false
 
 
 func _fade_to(alpha: float, duration: float) -> void:
+	await _tween_alpha(fade, alpha, duration)
+
+
+func _tween_alpha(item: CanvasItem, alpha: float, duration: float) -> void:
 	var tween := create_tween()
-	tween.tween_property(fade, ^"modulate:a", alpha, duration)
+	tween.tween_property(item, ^"modulate:a", alpha, duration)
 	await tween.finished
 
 
 func _fit_to_screen() -> void:
-	var screen := get_viewport().get_visible_rect().size
 	fade.position = Vector2.ZERO
-	fade.size = screen
-	title.position = Vector2.ZERO
-	title.size = screen
+	fade.size = get_viewport().get_visible_rect().size

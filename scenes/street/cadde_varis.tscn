@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
+
+[node name="CaddeVaris" type="Node2D"]
+
+[node name="DialogBox" parent="." instance=ExtResource("dialog_box")]
