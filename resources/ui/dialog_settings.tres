@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GFDialogSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/gf_dialog_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+box_size = Vector2i(640, 96)
+padding = 8
+line_gap = 4
+box_color = Color(0.05882353, 0.047058824, 0.16470589, 0.85)
+dim_color = Color(0, 0, 0, 0.35)
+font_size = 8
+text_color = Color(1, 1, 1, 1)
+name_tag_color = Color(1, 0.50980395, 0.7058824, 1)
+name_color = Color(0.05882353, 0.047058824, 0.16470589, 1)
+name_tag_padding = Vector2i(4, 2)
+name_tag_offset_x = 8
+choice_selected_color = Color(1, 0.50980395, 0.7058824, 1)
+choice_color = Color(0.6, 0.6, 0.6, 1)
+choice_marker = "> "

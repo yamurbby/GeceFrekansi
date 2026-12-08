@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/gf_dialog_box.gd" id="scr_box"]
+[ext_resource type="Resource" path="res://resources/ui/dialog_settings.tres" id="settings"]
+
+[node name="DialogBox" type="CanvasLayer" node_paths=PackedStringArray("dim", "box", "content", "name_tag", "text_label", "choices_box", "portrait_left", "portrait_right")]
+layer = 10
+script = ExtResource("scr_box")
+settings = ExtResource("settings")
+dim = NodePath("Dim")
+box = NodePath("Box")
+content = NodePath("Content")
+name_tag = NodePath("NameTag")
+text_label = NodePath("Content/Text")
+choices_box = NodePath("Content/Choices")
+portrait_left = NodePath("PortraitLeft")
+portrait_right = NodePath("PortraitRight")
+
+[node name="Dim" type="ColorRect" parent="."]
+
+[node name="PortraitLeft" type="TextureRect" parent="."]
+visible = false
+
+[node name="PortraitRight" type="TextureRect" parent="."]
+visible = false
+
+[node name="Box" type="Panel" parent="."]
+
+[node name="Content" type="VBoxContainer" parent="."]
+
+[node name="Text" type="Label" parent="Content"]
+
+[node name="Choices" type="VBoxContainer" parent="Content"]
+
+[node name="NameTag" type="Label" parent="."]

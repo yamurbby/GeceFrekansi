@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/gf_flow.gd" id="scr_flow"]
+[ext_resource type="Resource" path="res://resources/flow/flow_settings.tres" id="settings"]
+
+[node name="GFFlow" type="CanvasLayer" node_paths=PackedStringArray("fade", "title")]
+layer = 100
+script = ExtResource("scr_flow")
+settings = ExtResource("settings")
+fade = NodePath("Fade")
+title = NodePath("Title")
+
+[node name="Fade" type="ColorRect" parent="."]
+
+[node name="Title" type="Label" parent="."]
+visible = false

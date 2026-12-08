@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GFFlowSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/gf_flow_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+fade_out_time = 0.4
+fade_in_time = 0.4
+fade_color = Color(0, 0, 0, 1)
+title_font_size = 16
+title_color = Color(1, 0.50980395, 0.7058824, 1)
+targets = {
+"araba_ici": "res://scenes/car/araba_ici.tscn",
+"dis_tamirhane": "res://scenes/street/dis_tamirhane.tscn",
+"ic_tamirhane": "res://scenes/interiors/tamirhane.tscn"
+}

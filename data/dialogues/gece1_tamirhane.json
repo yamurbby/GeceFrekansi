@@ -1,0 +1,525 @@
+{
+ "scene": "gece1_tamirhane",
+ "note": "speaker 'oyuncu' sağda, diğerleri solda. portrait = assets/characters/<speaker>/<portrait>.png. 'set' hafıza bayraklarını yazar.",
+ "hotspot_start": {
+  "usta": {
+   "cases": [
+    {
+     "if_not": "usta_giris_bitti",
+     "start": "giris_1"
+    },
+    {
+     "if": "usta_karar_bitti",
+     "start": "usta_sonra"
+    }
+   ],
+   "else": "usta_tekrar"
+  },
+  "ilan_panosu": "afis_1",
+  "radyo": "radyo_1",
+  "takvim": "takvim_1",
+  "mavi_araba": "mavi_1",
+  "alet_panosu": "alet_1",
+  "cay": "cay_1",
+  "dolap": "dolap_1",
+  "pencere": "pencere_1",
+  "hortum_alet": "hortum_1",
+  "garaj_kapisi": "garaj_1",
+  "giris_kapisi": {
+   "cases": [
+    {
+     "if": "usta_karar_bitti",
+     "start": "kapanis_1"
+    }
+   ],
+   "else": "kapi_1"
+  }
+ },
+ "nodes": {
+  "giris_1": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_BIR_DAKIKA",
+   "next": "giris_2"
+  },
+  "giris_2": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_SOYLE",
+   "next": "giris_secim"
+  },
+  "giris_secim": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "choices": [
+    {
+     "text": "G1_SEC_ISIK",
+     "next": "giris_a"
+    },
+    {
+     "text": "G1_SEC_SANS",
+     "next": "giris_b"
+    },
+    {
+     "text": "G1_SEC_SAAT",
+     "next": "giris_c"
+    }
+   ]
+  },
+  "giris_a": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_ISIK",
+   "next": "giris_3"
+  },
+  "giris_b": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_IKINCISI",
+   "next": "giris_3"
+  },
+  "giris_c": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_SORU",
+   "next": "giris_3"
+  },
+  "giris_3": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_NEYI_VAR",
+   "next": "giris_4"
+  },
+  "giris_4": {
+   "speaker": "oyuncu",
+   "portrait": "portre_gulumseyen",
+   "text": "G1_OYUNCU_MOTOR",
+   "next": "giris_5"
+  },
+  "giris_5": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_GETIR",
+   "next": null,
+   "set": {
+    "usta_giris_bitti": true
+   },
+   "action": {
+    "type": "fade_to",
+    "target": "dis_tamirhane",
+    "start": "araba_1"
+   }
+  },
+  "usta_tekrar": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_TEKRAR",
+   "next": null
+  },
+  "afis_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_AFIS_O",
+   "next": "afis_2"
+  },
+  "afis_2": {
+   "speaker": "usta",
+   "portrait": "portre_huzunlu",
+   "text": "G1_AFIS_U1",
+   "next": "afis_3"
+  },
+  "afis_3": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_AFIS_U2",
+   "next": null
+  },
+  "radyo_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_RADYO_O1",
+   "next": "radyo_2"
+  },
+  "radyo_2": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_RADYO_U1",
+   "next": "radyo_3"
+  },
+  "radyo_3": {
+   "speaker": "oyuncu",
+   "portrait": "portre_gulumseyen",
+   "text": "G1_RADYO_O2",
+   "next": "radyo_4"
+  },
+  "radyo_4": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_RADYO_U2",
+   "next": null
+  },
+  "takvim_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_TAKVIM_O",
+   "next": "takvim_2"
+  },
+  "takvim_2": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_TAKVIM_U",
+   "next": null
+  },
+  "mavi_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_MAVI_O",
+   "next": "mavi_2"
+  },
+  "mavi_2": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_MAVI_U1",
+   "next": "mavi_3"
+  },
+  "mavi_3": {
+   "speaker": "usta",
+   "portrait": "portre_huzunlu",
+   "text": "G1_MAVI_U2",
+   "next": null
+  },
+  "alet_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_ALET",
+   "next": null
+  },
+  "cay_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_CAY",
+   "next": null
+  },
+  "dolap_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_DOLAP",
+   "next": null
+  },
+  "pencere_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_PENCERE",
+   "next": null
+  },
+  "hortum_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_HORTUM",
+   "next": null
+  },
+  "garaj_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_GARAJ",
+   "next": null
+  },
+  "kapi_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_KAPI",
+   "next": null
+  },
+  "araba_1": {
+   "speaker": "usta",
+   "portrait": "portre_huzunlu",
+   "text": "G1_ARABA_SENIN",
+   "next": "araba_secim"
+  },
+  "araba_secim": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "choices": [
+    {
+     "text": "G1_SEC_KAGIT",
+     "next": "araba_a"
+    },
+    {
+     "text": "G1_SEC_IKINCIEL",
+     "next": "araba_b"
+    },
+    {
+     "text": "G1_SEC_EVET",
+     "next": "araba_c"
+    }
+   ]
+  },
+  "araba_a": {
+   "speaker": "usta",
+   "portrait": "portre_huzunlu",
+   "text": "G1_USTA_HEP",
+   "next": "araba_2"
+  },
+  "araba_b": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_RENGI",
+   "next": "araba_2"
+  },
+  "araba_c": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_HM",
+   "next": "araba_2"
+  },
+  "araba_2": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_KAPI",
+   "next": "araba_3"
+  },
+  "araba_3": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_NEREDEN",
+   "next": "araba_secim2"
+  },
+  "araba_secim2": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "choices": [
+    {
+     "text": "G1_SEC_TANIYOR",
+     "next": "araba_d",
+     "set": {
+      "usta_araba_soruldu": true
+     }
+    },
+    {
+     "text": "G1_SEC_USTAISI",
+     "next": "araba_e",
+     "set": {
+      "usta_araba_soruldu": false
+     }
+    }
+   ]
+  },
+  "araba_d": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_HERARABA",
+   "next": "sinyal_1"
+  },
+  "araba_e": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_KACAR",
+   "next": "sinyal_1"
+  },
+  "sinyal_1": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_CALISTIR",
+   "next": "sinyal_2",
+   "action": {
+    "type": "sfx",
+    "id": "kontak_radyo"
+   }
+  },
+  "sinyal_2": {
+   "speaker": "radyo",
+   "portrait": "",
+   "text": "G1_RADYO_BEKCI",
+   "next": "sinyal_3"
+  },
+  "sinyal_3": {
+   "speaker": "usta",
+   "portrait": "portre_huzunlu",
+   "text": "G1_USTA_KAPAT",
+   "next": "sinyal_secim",
+   "action": {
+    "type": "sfx",
+    "id": "anahtar_dustu"
+   }
+  },
+  "sinyal_secim": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "choices": [
+    {
+     "text": "G1_SEC_KONSER",
+     "next": "sinyal_a",
+     "set": {
+      "usta_radyo": "saka"
+     }
+    },
+    {
+     "text": "G1_SEC_BUNEYDI",
+     "next": "sinyal_b",
+     "set": {
+      "usta_radyo": "soru"
+     }
+    },
+    {
+     "text": "G1_SEC_KAPATIR",
+     "next": "sinyal_c",
+     "set": {
+      "usta_radyo": "kapatti"
+     }
+    }
+   ]
+  },
+  "sinyal_a": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_KOMIK",
+   "next": "karar_1"
+  },
+  "sinyal_b": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_ESKI",
+   "next": "karar_1"
+  },
+  "sinyal_c": {
+   "speaker": "usta",
+   "portrait": "portre_huzunlu",
+   "text": "G1_USTA_SAGOL",
+   "next": "karar_1"
+  },
+  "karar_1": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_POMPA",
+   "next": "karar_2"
+  },
+  "karar_2": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_YER",
+   "next": "karar_secim"
+  },
+  "karar_secim": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "choices": [
+    {
+     "text": "G1_SEC_ELEKTRIK",
+     "next": "karar_a",
+     "set": {
+      "ilk_gece_cevap": "saka"
+     }
+    },
+    {
+     "text": "G1_SEC_TASINIYORUM",
+     "next": "karar_b",
+     "set": {
+      "ilk_gece_cevap": "merak"
+     }
+    },
+    {
+     "text": "G1_SEC_ARABADAYIM",
+     "next": "karar_c",
+     "set": {
+      "ilk_gece_cevap": "kisa"
+     }
+    }
+   ]
+  },
+  "karar_a": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_YARIN",
+   "next": "karar_3"
+  },
+  "karar_b": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_ELEKTRIKCI",
+   "next": "karar_3"
+  },
+  "karar_c": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_HM2",
+   "next": "karar_3"
+  },
+  "karar_3": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_ARKADA",
+   "next": "karar_4"
+  },
+  "karar_4": {
+   "speaker": "oyuncu",
+   "portrait": "portre_gulumseyen",
+   "text": "G1_GOLGE",
+   "next": "karar_5"
+  },
+  "karar_5": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_BATTANIYE",
+   "next": null,
+   "set": {
+    "usta_karar_bitti": true
+   },
+   "action": {
+    "type": "fade_to",
+    "target": "ic_tamirhane",
+    "start": null
+   }
+  },
+  "kapanis_1": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_YARIN_GECE",
+   "next": "kapanis_2",
+   "action": {
+    "type": "fade_to",
+    "target": "araba_ici",
+    "start": null
+   }
+  },
+  "kapanis_2": {
+   "speaker": "radyo",
+   "portrait": "",
+   "text": "G1_RADYO_GUNAYDIN",
+   "next": null,
+   "action": {
+    "type": "end_night",
+    "next_title": "NIGHT_2_TITLE"
+   }
+  },
+  "usta_sonra": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_SONRA",
+   "next": null
+  }
+ },
+ "speakers": {
+  "oyuncu": {
+   "name": "NAME_OYUNCU",
+   "side": "right"
+  },
+  "usta": {
+   "name": "NAME_USTA",
+   "side": "left"
+  },
+  "radyo": {
+   "name": "NAME_RADYO",
+   "side": "none"
+  }
+ },
+ "actions": {
+  "fade_to": "ekran kararir, target sahnesine gecer; start doluysa o dugumden diyalog baslar",
+  "sfx": "ses efekti (simdilik yok, sadece print)",
+  "end_night": "siyah ekran, next_title cevirisi ortada yazar"
+ },
+ "targets": {
+  "dis_tamirhane": "cadde, tamirhanenin onu: pembe araba park halinde, Usta ve oyuncu arabanin yaninda (ara sahne, yurume yok)",
+  "ic_tamirhane": "tamirhane ici, oyuncu giris kapisinin yaninda",
+  "araba_ici": "assets/car/araba_ici.png tam ekran, on camdan gece sokagi gorunur"
+ }
+}

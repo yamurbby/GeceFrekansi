@@ -1,0 +1,95 @@
+class_name GFDialogue
+extends RefCounted
+## Bir sahnenin diyalog verisi (data/dialogues/*.json): düğümler, konuşanlar ve her hotspot'un başlangıç düğümü.
+## Başlangıç biçimleri:
+##   "<id>"                                                     — düz başlangıç
+##   { "if_not": "<bayrak>", "start": "<id>", "else": "<id>" }  — eski biçim
+##   { "cases": [ { "if" | "if_not": "<bayrak>", "start": "<id>" }, ... ], "else": "<id>" }
+##     — sırayla ilk uyan case çalışır; hiçbiri uymazsa else.
+## Bir bayrak "doğru" sayılır: true, boş olmayan metin, sıfır olmayan sayı. Yazılmamış ya da false ise yanlış.
+## Hafıza (GFMemory autoload'u) parametre olarak gelir; autoload adı --script/--check-only modlarında derlenmediği için
+## sınıf içinde global adla kullanılmaz.
+
+const SIDE_LEFT := "left"
+const SIDE_RIGHT := "right"
+const SIDE_NONE := "none"
+## "speakers" listesinde olmayan bir konuşan için yedek: ad anahtarı NAME_<KONUŞAN>, taraf sol (oyuncu sağ).
+const FALLBACK_NAME_PREFIX := "NAME_"
+const FALLBACK_RIGHT_SPEAKER := "oyuncu"
+
+var _nodes: Dictionary = {}
+var _starts: Dictionary = {}
+var _speakers: Dictionary = {}
+
+
+## JSON dosyasını okur. Başarısızsa false döner ve hata yazar.
+func load_file(path: String) -> bool:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		push_error("GFDialogue: %s okunamadı." % path)
+		return false
+	_nodes = parsed.get("nodes", {})
+	_starts = parsed.get("hotspot_start", {})
+	_speakers = parsed.get("speakers", {})
+	return true
+
+
+## Hotspot'un o anki başlangıç düğümü; tanımlı değilse boş. memory: GFMemory autoload düğümü.
+func start_node_for(hotspot_id: String, memory: Node) -> String:
+	var entry: Variant = _starts.get(hotspot_id)
+	if entry is String:
+		return entry
+	if not entry is Dictionary:
+		return ""
+	if entry.has("cases"):
+		for c: Dictionary in entry["cases"]:
+			if _case_matches(c, memory):
+				return String(c["start"])
+		return String(entry.get("else", ""))
+	if entry.has("if_not"):
+		var flag_on := is_flag_true(memory.get_flag(String(entry["if_not"])))
+		return String(entry["else"] if flag_on else entry["start"])
+	push_error("GFDialogue: '%s' için bilinmeyen başlangıç biçimi." % hotspot_id)
+	return ""
+
+
+func has_node_id(node_id: String) -> bool:
+	return _nodes.has(node_id)
+
+
+func get_node_data(node_id: String) -> Dictionary:
+	return _nodes.get(node_id, {})
+
+
+## Konuşanın ad çeviri anahtarı.
+func speaker_name_key(speaker: String) -> String:
+	var info: Dictionary = _speakers.get(speaker, {})
+	return String(info.get("name", FALLBACK_NAME_PREFIX + speaker.to_upper()))
+
+
+## Konuşanın portre tarafı: SIDE_LEFT, SIDE_RIGHT ya da SIDE_NONE (portresiz).
+func speaker_side(speaker: String) -> String:
+	var info: Dictionary = _speakers.get(speaker, {})
+	var fallback := SIDE_RIGHT if speaker == FALLBACK_RIGHT_SPEAKER else SIDE_LEFT
+	return String(info.get("side", fallback))
+
+
+static func is_flag_true(value: Variant) -> bool:
+	if value == null:
+		return false
+	if value is bool:
+		return value
+	if value is String or value is StringName:
+		return not String(value).is_empty()
+	if value is int or value is float:
+		return value != 0
+	return true
+
+
+func _case_matches(c: Dictionary, memory: Node) -> bool:
+	if c.has("if"):
+		return is_flag_true(memory.get_flag(String(c["if"])))
+	if c.has("if_not"):
+		return not is_flag_true(memory.get_flag(String(c["if_not"])))
+	push_error("GFDialogue: case'te if ya da if_not yok.")
+	return false

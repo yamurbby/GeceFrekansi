@@ -1,0 +1,70 @@
+keys,tr,en
+G1_USTA_BIR_DAKIKA,Bir dakika.,One minute.
+G1_USTA_SOYLE,Söyle.,Go on.
+G1_SEC_ISIK,Arabam yolda öksürmeye başladı. Işığı yanan tek yer burasıydı.,My car started coughing on the road. Yours was the only light on.
+G1_SEC_SANS,Gece yarısı açık bir tamirci… Ya çok şanslıyım ya da sen hiç uyumuyorsun.,A mechanic open at midnight… Either I'm very lucky or you never sleep.
+G1_SEC_SAAT,Hep bu saatte mi çalışırsın?,Do you always work this late?
+G1_USTA_ISIK,Işık hep yanar. Kapatmayı unutuyorum.,The light's always on. I forget to turn it off.
+G1_USTA_IKINCISI,İkincisi.,The second one.
+G1_USTA_SORU,Gece kimse soru sormaz. …Genelde.,Nobody asks questions at night. …Usually.
+G1_USTA_NEYI_VAR,Neyi var?,What's wrong with it?
+G1_OYUNCU_MOTOR,"Motor sanırım. Önce tıkırdadı, sonra öksürdü, sonra hiç sesi çıkmadı. Biraz bana benziyor.","The engine, I think. First it rattled, then it coughed, then it went quiet. A bit like me."
+G1_USTA_GETIR,Getir bakalım.,Let's have a look.
+G1_USTA_TEKRAR,Araba dışarıda mı? Hadi.,Car's outside? Let's go.
+G1_AFIS_O,Gece Frekansı… Radyo programı mı bu?,Night Frequency… Is this a radio show?
+G1_AFIS_U1,Eskiden. Kaldırmaya elim varmadı.,Used to be. I couldn't bring myself to take it down.
+G1_AFIS_U2,…Vaktim olmadı yani.,"…Didn't have the time, I mean."
+G1_RADYO_O1,Bu radyo çalışıyor mu?,Does this radio work?
+G1_RADYO_U1,Bozuk.,It's broken.
+G1_RADYO_O2,Fişi takılı ama.,"It's plugged in, though."
+G1_RADYO_U2,Bozuk dedim.,I said it's broken.
+G1_TAKVIM_O,Takvimin biraz geride kalmış.,Your calendar's a little behind.
+G1_TAKVIM_U,Günleri saymıyorum. Arabaları sayıyorum.,I don't count days. I count cars.
+G1_MAVI_O,Bu kimin? Biraz yorgun görünüyor.,Whose is this? It looks a little tired.
+G1_MAVI_U1,Bir müşterinin. Gelip alacak.,A customer's. They'll come for it.
+G1_MAVI_U2,Bir gün.,Someday.
+G1_ALET,Her anahtarın kendi yeri var. Biri eksik olsa hemen fark edermiş gibi.,Every wrench has its own place. Like he'd notice right away if one went missing.
+G1_CAY,Soğumuş. Bardağın yanında ikinci bir bardak yok.,It's gone cold. There's no second glass beside it.
+G1_DOLAP,Battaniyeler… Usta'nın el yazısıyla etiketlenmiş. Tahmin ettiğimden daha düzenli biriymiş.,Blankets… labelled in his handwriting. He's tidier than I thought.
+G1_PENCERE,"Dışarıda sokak lambası titriyor. Şehir uyumuyor, sadece susuyor.","The street lamp flickers outside. The city isn't asleep, just quiet."
+G1_HORTUM,"Hortumlar renklerine göre asılmış. Kırmızı hava, mavi su… herhalde.","The hoses are hung by colour. Red for air, blue for water… probably."
+G1_GARAJ,Kepenk yarıya kadar açık. Arabam şimdilik dışarıda bekliyor.,The shutter's half open. My car is waiting outside for now.
+G1_KAPI,Dışarısı soğuk. Henüz gitmek istemiyorum.,It's cold out there. I don't want to leave yet.
+G1_ARABA_SENIN,Bu araba senin mi?,Is this car yours?
+G1_SEC_KAGIT,Kâğıt üstünde benim. Ama kendi kafasına göre takılıyor.,"On paper, yes. But it has a mind of its own."
+G1_SEC_IKINCIEL,"İkinci el aldım, birkaç ay önce. Neden sordun?",I bought it second-hand a few months ago. Why?
+G1_SEC_EVET,"Evet. Yeni sayılır, ikinci elden aldım.","Yes. Fairly new to me, bought it second-hand."
+G1_USTA_HEP,Hep öyleydi. …Bu modeller öyledir.,It always was. …These models are like that.
+G1_USTA_RENGI,Rengi. Pek görmezsin bu rengi.,The colour. You don't see this colour much.
+G1_USTA_HM,Hm.,Hm.
+G1_USTA_KAPI,Sağ arka kapı zor kapanır. Biraz kaldırıp itmek lazım.,The right rear door sticks. You have to lift it a bit and push.
+G1_NEREDEN,…Nereden bildin?,…How did you know?
+G1_SEC_TANIYOR,Bu arabayı tanıyor musun?,Do you know this car?
+G1_SEC_USTAISI,"Usta işi işte. Gözünden bir şey kaçmıyor, değil mi?","A mechanic's eye. Nothing gets past you, huh?"
+G1_USTA_HERARABA,Bu şehirde her arabayı bir kere tanırım.,I've met every car in this city at least once.
+G1_USTA_KACAR,Kaçar.,Plenty does.
+G1_USTA_CALISTIR,Çalıştırıp bir dinleyeyim.,Let me start it and listen.
+G1_RADYO_BEKCI,Saat gece yarısını geçti. Burası Gece Frekansı. Ben Gece Bekçisi… ve yanımda…,It's past midnight. This is Night Frequency. I'm the Night Watchman… and with me…
+G1_USTA_KAPAT,Kapat şunu.,Turn that off.
+G1_SEC_KONSER,Arabam beni karşılamak için bir konser ayarlamış galiba.,Looks like my car set up a welcome concert.
+G1_SEC_BUNEYDI,Bekle… Bu neydi? Bu saatte hangi kanal?,Wait… What was that? What station is on at this hour?
+G1_SEC_KAPATIR,(Sessizce radyoyu kapat.),(Quietly turn the radio off.)
+G1_USTA_KOMIK,Komik değil. Kapat.,It's not funny. Turn it off.
+G1_USTA_ESKI,Hiçbir şey. Eski bir kayıt. Kapat dedim.,Nothing. An old recording. I said turn it off.
+G1_USTA_SAGOL,…Sağ ol.,…Thanks.
+G1_USTA_POMPA,"Yakıt pompası. Parça yarın gece gelir. Araba burada kalsın, sabah içeri alırım.","Fuel pump. The part comes tomorrow night. Leave the car here, I'll bring it in in the morning."
+G1_USTA_YER,Kalacak yerin var mı?,Got somewhere to stay?
+G1_SEC_ELEKTRIK,"Var. Duvarları, kapısı, anahtarı var. Elektriği yok sadece. Yarın gelecekmiş, tıpkı senin parçan gibi.","I do. Walls, a door, a key. Just no electricity. It comes tomorrow, just like your part."
+G1_SEC_TASINIYORUM,"Taşınıyorum aslında, evi tuttum. Bu şehirde gece yarısından sonra elektrikçi bulmak da mı imkânsız?","I'm moving here, actually. Rented a place. Is finding an electrician after midnight impossible here too?"
+G1_SEC_ARABADAYIM,Ev var ama elektrik yarın. Bu gece arabadayım.,"There's a flat, but the power's on tomorrow. Tonight I'm in the car."
+G1_USTA_YARIN,Bu şehirde her şey yarın gelir.,Everything in this city comes tomorrow.
+G1_USTA_ELEKTRIKCI,Elektrikçi de gündüz uyur.,Electricians sleep in the day too.
+G1_USTA_HM2,Hm.,Hm.
+G1_USTA_ARKADA,Arkada biri var.,There's someone in the back.
+G1_GOLGE,"Gölge. Kedim. Otele gitmememin asıl sebebi o, kediyi kabul eden otel bulana kadar sabah olur.","Gölge. My cat. She's the real reason I'm not at a hotel. By the time I find one that takes cats, it'll be morning."
+G1_USTA_BATTANIYE,"…Gece soğuk olur. İçeride dolapta battaniye var, al.",…It gets cold at night. There are blankets in the locker inside. Take one.
+G1_USTA_YARIN_GECE,Yarın gece.,Tomorrow night.
+G1_RADYO_GUNAYDIN,…Günaydın.,…Good morning.
+NIGHT_2_TITLE,2. GECE,NIGHT 2
+G1_USTA_SONRA,Battaniye dolapta. Kapıyı kapatırken çek.,Blankets are in the locker. Pull the door when you leave.
+NAME_RADYO,Radyo,Radio
