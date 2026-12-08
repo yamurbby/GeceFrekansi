@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/title/gf_title_screen.gd" id="scr_title"]
+[ext_resource type="Script" path="res://scripts/title/gf_title_ambience.gd" id="scr_ambience"]
+[ext_resource type="Script" path="res://scripts/title/gf_title_menu.gd" id="scr_menu"]
+[ext_resource type="Resource" path="res://resources/title/title_settings.tres" id="settings"]
+[ext_resource type="Texture2D" path="res://assets/ui/baslik_arka.png" id="tex_bg"]
+
+[node name="Baslik" type="Node2D" node_paths=PackedStringArray("title_label", "glow_label", "frequency_label", "menu", "version_label", "keys_label")]
+script = ExtResource("scr_title")
+settings = ExtResource("settings")
+title_label = NodePath("Title")
+glow_label = NodePath("TitleGlow")
+frequency_label = NodePath("Frequency")
+menu = NodePath("Menu")
+version_label = NodePath("Version")
+keys_label = NodePath("Keys")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("tex_bg")
+centered = false
+
+[node name="Ambience" type="Node2D" parent="."]
+script = ExtResource("scr_ambience")
+settings = ExtResource("settings")
+
+[node name="TitleGlow" type="Label" parent="."]
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="."]
+mouse_filter = 2
+
+[node name="Frequency" type="Label" parent="."]
+mouse_filter = 2
+
+[node name="Menu" type="Control" parent="."]
+mouse_filter = 2
+script = ExtResource("scr_menu")
+
+[node name="Version" type="Label" parent="."]
+mouse_filter = 2
+
+[node name="Keys" type="Label" parent="."]
+mouse_filter = 2

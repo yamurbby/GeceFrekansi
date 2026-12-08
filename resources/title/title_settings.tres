@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="GFTitleSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/title/gf_title_settings.gd" id="1_settings"]
+[ext_resource type="PackedScene" path="res://scenes/settings/ayarlar.tscn" id="2_settings_scene"]
+
+[resource]
+script = ExtResource("1_settings")
+title_position = Vector2i(40, 60)
+title_font_size = 32
+title_color = Color(1, 0.5882353, 0.78431374, 1)
+shadow_offset = Vector2i(2, 2)
+shadow_color = Color(0.15686275, 0.078431375, 0.23529412, 1)
+glow_size = 6
+glow_color = Color(1, 0.5882353, 0.78431374, 0.25)
+frequency_text = "~ 103.4 MHz ~"
+frequency_gap = 4
+frequency_font_size = 8
+frequency_color = Color(1, 0.8039216, 0.50980395, 1)
+menu_position = Vector2i(40, 130)
+menu_font_size = 16
+row_gap = 6
+marker = "> "
+selected_color = Color(1, 0.5882353, 0.78431374, 1)
+color = Color(0.78431374, 0.7254902, 0.8235294, 1)
+card_gap = 4
+card_padding = 6
+card_font_size = 8
+card_line_gap = 2
+card_bg_color = Color(0.05882353, 0.047058824, 0.16470589, 0.7)
+card_line_width = 1
+card_line_color = Color(1, 0.5882353, 0.78431374, 1)
+card_night_color = Color(1, 0.5882353, 0.78431374, 1)
+card_place_color = Color(0.78431374, 0.7254902, 0.8235294, 1)
+card_time_color = Color(0.47058824, 0.4117647, 0.54901963, 1)
+card_anim_time = 0.15
+footer_x = 8
+footer_bottom = 8
+footer_font_size = 8
+footer_line_gap = 2
+footer_color = Color(0.47058824, 0.4117647, 0.54901963, 1)
+stars = Array[Vector2i]([Vector2i(18, 14), Vector2i(76, 32), Vector2i(132, 10), Vector2i(190, 40), Vector2i(246, 18), Vector2i(300, 44), Vector2i(352, 12), Vector2i(404, 36), Vector2i(470, 22), Vector2i(520, 48), Vector2i(330, 92), Vector2i(380, 70), Vector2i(250, 120), Vector2i(190, 150), Vector2i(560, 14), Vector2i(16, 200)])
+star_color = Color(0.9019608, 0.8627451, 1, 1)
+star_period_min = 2.0
+star_period_max = 4.0
+star_min_alpha = 0.2
+star_seed = 7
+beacon_position = Vector2i(461, 84)
+beacon_size = 2
+beacon_color = Color(1, 0.23529412, 0.3137255, 1)
+beacon_on_time = 0.8
+beacon_off_time = 0.8
+ring_start_radius = 2.0
+ring_end_radius = 8.0
+ring_time = 0.8
+ring_start_alpha = 0.5
+settings_scene = ExtResource("2_settings_scene")
+debug_fake_save = false
+fake_night_key = "NIGHT_2_TITLE"
+fake_place_key = "PLACE_TAMIRHANE"
+fake_time = "09.12.2026 02:14"
