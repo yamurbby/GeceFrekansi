@@ -62,6 +62,30 @@
      62,
      133
     ]
+   },
+   "cadde_yurume": {
+    "file": "cadde_yurume.png",
+    "frames": 8,
+    "frame_size": [
+     22,
+     44
+    ],
+    "feet": [
+     11,
+     43
+    ]
+   },
+   "cadde_bekleme": {
+    "file": "cadde_bekleme.png",
+    "frames": 4,
+    "frame_size": [
+     22,
+     45
+    ],
+    "feet": [
+     11,
+     44
+    ]
    }
   },
   "portraits": {
@@ -117,6 +141,30 @@
     "feet": [
      52,
      125
+    ]
+   },
+   "cadde_durus": {
+    "file": "cadde_durus.png",
+    "frames": 4,
+    "frame_size": [
+     26,
+     46
+    ],
+    "feet": [
+     13,
+     45
+    ]
+   },
+   "cadde_anahtar": {
+    "file": "cadde_anahtar.png",
+    "frames": 4,
+    "frame_size": [
+     18,
+     50
+    ],
+    "feet": [
+     9,
+     49
     ]
    }
   },
