@@ -1,0 +1,39 @@
+{
+  "facing": "right (odada flip_h ile sola cevrilir)",
+  "height_px": 160,
+  "sheets": {
+    "anim_yaslanma": {
+      "frames": 4,
+      "frame_size": [
+        112,
+        176
+      ],
+      "feet": [
+        39,
+        174
+      ]
+    },
+    "anim_plak_gosterme": {
+      "frames": 4,
+      "frame_size": [
+        112,
+        176
+      ],
+      "feet": [
+        39,
+        174
+      ]
+    },
+    "anim_paket_uzatma": {
+      "frames": 4,
+      "frame_size": [
+        112,
+        176
+      ],
+      "feet": [
+        39,
+        174
+      ]
+    }
+  }
+}

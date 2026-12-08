@@ -1,0 +1,312 @@
+{
+ "oyuncu": {
+  "height_px": 152,
+  "facing": "right",
+  "sheets": {
+   "anim_yurume": {
+    "file": "anim_yurume.png",
+    "frames": 8,
+    "frame_size": [
+     76,
+     154
+    ],
+    "feet": [
+     38,
+     153
+    ]
+   },
+   "anim_bekleme": {
+    "file": "anim_bekleme.png",
+    "frames": 4,
+    "frame_size": [
+     74,
+     156
+    ],
+    "feet": [
+     37,
+     155
+    ]
+   },
+   "anim_el_uzatma": {
+    "file": "anim_el_uzatma.png",
+    "frames": 3,
+    "frame_size": [
+     110,
+     157
+    ],
+    "feet": [
+     55,
+     156
+    ]
+   },
+   "durus": {
+    "file": "durus.png",
+    "frames": 1,
+    "frame_size": [
+     56,
+     154
+    ],
+    "feet": [
+     28,
+     153
+    ]
+   },
+   "anim_oturma": {
+    "file": "anim_oturma.png",
+    "frames": 2,
+    "frame_size": [
+     124,
+     134
+    ],
+    "feet": [
+     62,
+     133
+    ]
+   }
+  },
+  "portraits": {
+   "portre_normal": [
+    183,
+    192
+   ],
+   "portre_gulumseyen": [
+    183,
+    192
+   ],
+   "portre_uzgun": [
+    183,
+    192
+   ]
+  }
+ },
+ "usta": {
+  "height_px": 160,
+  "facing": "right",
+  "sheets": {
+   "anim_anahtar": {
+    "file": "anim_anahtar.png",
+    "frames": 4,
+    "frame_size": [
+     60,
+     175
+    ],
+    "feet": [
+     30,
+     174
+    ]
+   },
+   "anim_parca_silme": {
+    "file": "anim_parca_silme.png",
+    "frames": 4,
+    "frame_size": [
+     90,
+     162
+    ],
+    "feet": [
+     45,
+     161
+    ]
+   },
+   "anim_oturma": {
+    "file": "anim_oturma.png",
+    "frames": 4,
+    "frame_size": [
+     104,
+     126
+    ],
+    "feet": [
+     52,
+     125
+    ]
+   }
+  },
+  "portraits": {
+   "portre_ciddi": [
+    185,
+    192
+   ],
+   "portre_huzunlu": [
+    185,
+    192
+   ]
+  }
+ },
+ "satici": {
+  "height_px": 152,
+  "facing": "right",
+  "sheets": {
+   "anim_corba": {
+    "file": "anim_corba.png",
+    "frames": 4,
+    "frame_size": [
+     126,
+     154
+    ],
+    "feet": [
+     63,
+     153
+    ]
+   },
+   "anim_cay": {
+    "file": "anim_cay.png",
+    "frames": 4,
+    "frame_size": [
+     72,
+     154
+    ],
+    "feet": [
+     36,
+     153
+    ]
+   },
+   "anim_anahtar_uzatma": {
+    "file": "anim_anahtar_uzatma.png",
+    "frames": 4,
+    "frame_size": [
+     104,
+     154
+    ],
+    "feet": [
+     52,
+     153
+    ]
+   }
+  },
+  "portraits": {
+   "portre_sakin": [
+    193,
+    192
+   ],
+   "portre_gulumseyen": [
+    193,
+    192
+   ],
+   "portre_huzunlu": [
+    193,
+    192
+   ]
+  }
+ },
+ "muzisyen": {
+  "height_px": 160,
+  "facing": "right",
+  "sheets": {
+   "anim_oturarak_calma": {
+    "file": "anim_oturarak_calma.png",
+    "frames": 4,
+    "frame_size": [
+     138,
+     140
+    ],
+    "feet": [
+     69,
+     139
+    ]
+   },
+   "anim_ayakta_calma": {
+    "file": "anim_ayakta_calma.png",
+    "frames": 4,
+    "frame_size": [
+     116,
+     163
+    ],
+    "feet": [
+     58,
+     162
+    ]
+   },
+   "anim_el_sallama": {
+    "file": "anim_el_sallama.png",
+    "frames": 4,
+    "frame_size": [
+     108,
+     166
+    ],
+    "feet": [
+     54,
+     165
+    ]
+   }
+  },
+  "portraits": {
+   "portre_gulumseyen": [
+    176,
+    192
+   ],
+   "portre_heyecanli": [
+    176,
+    192
+   ],
+   "portre_huzunlu": [
+    176,
+    192
+   ]
+  }
+ },
+ "gece_bekcisi": {
+  "height_px": 160,
+  "facing": "right",
+  "sheets": {
+   "anim_masada": {
+    "file": "anim_masada.png",
+    "frames": 4,
+    "frame_size": [
+     100,
+     135
+    ],
+    "feet": [
+     50,
+     134
+    ]
+   },
+   "anim_ayakta": {
+    "file": "anim_ayakta.png",
+    "frames": 4,
+    "frame_size": [
+     50,
+     163
+    ],
+    "feet": [
+     25,
+     162
+    ]
+   }
+  },
+  "portraits": {
+   "portre_dusunceli": [
+    189,
+    192
+   ],
+   "portre_aglayan": [
+    189,
+    192
+   ],
+   "portre_saskin": [
+    189,
+    192
+   ],
+   "portre_gulumseyen": [
+    189,
+    192
+   ]
+  }
+ },
+ "golge": {
+  "height_px": 32,
+  "facing": "right",
+  "sheets": {
+   "anim_yurume": {
+    "file": "anim_yurume.png",
+    "frames": 8,
+    "frame_size": [
+     54,
+     35
+    ],
+    "feet": [
+     27,
+     34
+    ]
+   }
+  }
+ }
+}
