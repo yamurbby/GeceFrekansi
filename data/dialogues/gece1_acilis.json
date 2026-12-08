@@ -1,0 +1,102 @@
+{
+ "scene": "gece1_acilis",
+ "note": "Acilis: baslik -> '1. GECE' -> araba ici (radyo kadrani) -> cadde varis -> tamirhane ici. Satir sonu LF.",
+ "speakers": {
+  "oyuncu": {
+   "name": "NAME_OYUNCU",
+   "side": "right"
+  }
+ },
+ "events": {
+  "araba_ici_basla": "radyo_bas",
+  "bos_frekans_bulundu": "bos_frekans_1",
+  "cadde_varis_basla": "varis_1"
+ },
+ "hotspot_start": {
+  "pembe_araba": "golge_arabada",
+  "plakci": "plakci_kapali",
+  "tamirhane": "tabela_tamirhane"
+ },
+ "radio": {
+  "min_mhz": 88.0,
+  "max_mhz": 108.0,
+  "step_mhz": 0.1,
+  "empty_frequency_mhz": 103.4,
+  "empty_tolerance_mhz": 0.2,
+  "listen_seconds": 2.0,
+  "note": "Tum frekanslarda cizirti; sadece bos frekansta cizirti kesilir, cok hafif bir ugultu kalir. Oyuncu orada listen_seconds kadar kalinca bos_frekans_bulundu olayi tetiklenir."
+ },
+ "nodes": {
+  "radyo_bas": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "A1_RADYO_BAS",
+   "next": null
+  },
+  "bos_frekans_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_uzgun",
+   "text": "A1_BOS_1",
+   "next": "bos_frekans_2"
+  },
+  "bos_frekans_2": {
+   "speaker": "oyuncu",
+   "portrait": "portre_uzgun",
+   "text": "A1_BOS_2",
+   "next": "oksuruk_1",
+   "action": {
+    "type": "sfx",
+    "id": "motor_oksuruk"
+   }
+  },
+  "oksuruk_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "A1_OKSURUK",
+   "next": null,
+   "action": {
+    "type": "fade_to",
+    "target": "cadde_varis",
+    "start": null
+   }
+  },
+  "varis_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "A1_VARIS_1",
+   "next": "varis_2"
+  },
+  "varis_2": {
+   "speaker": "oyuncu",
+   "portrait": "portre_gulumseyen",
+   "text": "A1_VARIS_2",
+   "next": null,
+   "set": {
+    "varis_bitti": true
+   }
+  },
+  "golge_arabada": {
+   "speaker": "oyuncu",
+   "portrait": "portre_gulumseyen",
+   "text": "A1_GOLGE",
+   "next": null
+  },
+  "plakci_kapali": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "A1_PLAKCI",
+   "next": null
+  },
+  "tabela_tamirhane": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "A1_TAMIRHANE",
+   "next": null,
+   "action": {
+    "type": "fade_to",
+    "target": "ic_tamirhane",
+    "start": null
+   }
+  }
+ }
+}

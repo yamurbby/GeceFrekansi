@@ -1,0 +1,23 @@
+keys,tr,en
+A1_RADYO_BAS,Bu radyo ya cızırdıyor ya da çok cızırdıyor.,This radio either crackles or crackles a lot.
+A1_BOS_1,Burası farklı. Cızırtı bile değil…,This one's different. Not even static…
+A1_BOS_2,Sanki biri susuyor.,Like someone is holding their breath.
+A1_OKSURUK,"Hayır, hayır, hayır. Şimdi olmaz.","No, no, no. Not now."
+A1_VARIS_1,"Harika. Gece yarısı, yabancı bir şehir ve ölü bir araba.","Great. Midnight, a strange city and a dead car."
+A1_VARIS_2,"Sen burada bekle Gölge. Şurada bir ışık yanıyor, bir bakayım.","You wait here, Gölge. There's a light on over there, let me take a look."
+A1_GOLGE,"Gölge arka koltukta kıvrılmış. Bana ""acele et"" der gibi bakıyor.","Gölge is curled up on the back seat, looking at me like ""hurry up""."
+A1_PLAKCI,"Camda ""Gece yarısından sonra açık"" yazıyor. Ama içerisi karanlık.","The sign says ""Open after midnight"". But it's dark inside."
+A1_TAMIRHANE,Işığı yanan tek yer burası.,This is the only place with the lights on.
+TITLE_GAME,GECE FREKANSI,NIGHT FREQUENCY
+MENU_START,Başla,Start
+MENU_LANGUAGE,Dil: Türkçe,Language: English
+MENU_QUIT,Çık,Quit
+NIGHT_1_TITLE,1. GECE,NIGHT 1
+HINT_TUNE,[A/D] Kadranı çevir,[A/D] Tune the dial
+HINT_WALK,[A/D] Yürü,[A/D] Walk
+HINT_ENTER,[E] Gir,[E] Enter
+NIGHT_1_LINE_1,Saat gece yarısını geçti.,It is past midnight.
+NIGHT_1_LINE_2,Radyo istasyonlar arasında dolaşıyor.,The radio drifts between stations.
+NIGHT_2_LINE_1,Parça bu gece gelecek.,The part arrives tonight.
+NIGHT_2_LINE_2,Şehrin bir yerinde bir plak dönüyor.,Somewhere in the city a record is spinning.
+HINT_CONTINUE,Enter: Devam,Enter: Continue
