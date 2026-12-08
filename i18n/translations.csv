@@ -1,5 +1,7 @@
 keys,tr,en
 SIGN_GARAGE,TAMİRHANE,GARAGE
 SIGN_RECORDS,PLAKÇI,RECORDS
+HINT_INSPECT,[E] İncele,[E] Inspect
+HINT_TALK,[E] Konuş,[E] Talk
 NAME_OYUNCU,Sen,You
 NAME_USTA,Usta,Mechanic

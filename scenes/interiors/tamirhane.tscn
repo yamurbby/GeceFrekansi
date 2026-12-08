@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interiors/gf_room.gd" id="scr_room"]
+[ext_resource type="Script" path="res://scripts/interiors/gf_room_player.gd" id="scr_player"]
+[ext_resource type="Resource" path="res://resources/interiors/tamirhane_settings.tres" id="settings"]
+[ext_resource type="Texture2D" path="res://assets/interiors/tamirhane/oda_arka.png" id="tex_bg"]
+[ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
+
+[node name="Tamirhane" type="Node2D" node_paths=PackedStringArray("player", "camera", "usta", "hint", "dialog_box")]
+script = ExtResource("scr_room")
+settings = ExtResource("settings")
+player = NodePath("Player")
+camera = NodePath("Player/Camera")
+usta = NodePath("Usta")
+hint = NodePath("Hint")
+dialog_box = NodePath("DialogBox")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("tex_bg")
+centered = false
+
+[node name="Usta" type="AnimatedSprite2D" parent="."]
+centered = false
+
+[node name="Player" type="Node2D" parent="." node_paths=PackedStringArray("sprite")]
+script = ExtResource("scr_player")
+settings = ExtResource("settings")
+sprite = NodePath("Sprite")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Player"]
+centered = false
+
+[node name="Camera" type="Camera2D" parent="Player"]
+
+[node name="Hint" type="Label" parent="."]
+visible = false
+
+[node name="DialogBox" parent="." instance=ExtResource("dialog_box")]
