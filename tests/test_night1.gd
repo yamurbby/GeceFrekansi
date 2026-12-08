@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless test: 1. gecenin baştan sona akışı, gerçek tuş olaylarıyla.
 ## Tamirhane içi (Usta ile giriş) -> dis_tamirhane (araba, sinyal, karar) -> ic_tamirhane (bayraklar korunur,
-## giriş kapısında kapanış) -> araba_ici (radyo) -> end_night (siyah ekran, "2. GECE").
+## giriş kapısında kapanış) -> araba_ici (radyo) -> end_night (gece başlığı ekranı "2. GECE") -> ana menü.
 ## Çalıştırma: --headless --path . --script res://tests/test_night1.gd
 
 const TAMIRHANE := "res://scenes/interiors/tamirhane.tscn"
@@ -162,22 +162,36 @@ func _run() -> void:
 	var box := _box()
 	_check(not box.portrait_left.visible and not box.portrait_right.visible, "radyo portresiz")
 	_check(box.text_label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER, "radyo metni ortalı")
+	var car := current_scene as GFCarInterior
+	_check(not car.dial_enabled and not car.can_tune(), "kapanışta kadran pasif")
+	_check(not car.tune_hint.visible and car.radio_screen.state == GFRadioScreen.STATE_HUM, "kapanışta ipucu gizli, ekran sabit (boş frekans)")
+	_check(car.frequency_label.visible and car.frequency_label.text == "103.4", "camda son frekans (%s)" % car.frequency_label.text)
+	var freq_before := car.frequency_label.text
+	Input.action_press(&"move_right")
+	await _frames(30)
+	Input.action_release(&"move_right")
+	_check(car.frequency_label.text == freq_before, "kapanışta D basılı tutulunca frekans değişmiyor")
 	_check(_far_screen_x() == far_outside, "camdan görünen uzak katman dış sahneyle aynı dilim (x=%.0f / %.0f)" % [_far_screen_x(), far_outside])
 
-	# --- end_night
+	# --- end_night: gece başlığı ekranı (2. GECE), Enter ile ana menü
 	var ended := [false]
 	_flow.night_ended.connect(func(_k: String) -> void: ended[0] = true)
 	await _press(&"dialog_next")
 	_check(not box.is_open(), "son satırdan sonra diyalog kapandı")
 	ok = await _wait_until(func() -> bool: return ended[0], 3.0)
 	_check(ok, "gece bitti")
-	_check(_flow.fade.modulate.a == 1.0, "ekran siyah")
-	_check(_flow.title.visible and _flow.title.modulate.a == 1.0, "başlık görünüyor")
-	_check(_flow.title.text == "NIGHT_2_TITLE" and _flow.title.tr(_flow.title.text) == "2. GECE", "başlık 2. GECE")
-	_check(_flow.title.get_theme_font_size(&"font_size") == 16, "başlık 16 px")
+	_check(_scene_path() == "res://scenes/title/gece_baslik.tscn", "gece başlığı ekranı açıldı (%s)" % _scene_path())
+	var night := current_scene as GFNightTitle
+	_check(night != null and night.title_label.tr(night.title_label.text) == "2. GECE", "başlık 2. GECE")
+	_check(night != null and night.target == "baslik", "sonra ana menüye dönülecek")
+	_check(_flow.fade.modulate.a == 0.0, "ekran açık")
 	await _press(&"interact")
+	_check(not night.finished and _scene_path() == "res://scenes/title/gece_baslik.tscn", "E bir şey yapmıyor")
 	await _press(&"dialog_next")
-	_check(_flow.title.visible and _flow.fade.modulate.a == 1.0, "E ya da dialog_next'e basınca da ekran öyle kalıyor")
+	_check(night.finished, "Enter yazıyı tamamladı")
+	await _press(&"dialog_next")
+	ok = await _wait_until(func() -> bool: return _scene_path() == "res://scenes/title/baslik.tscn" and not _flow.is_busy(), 3.0)
+	_check(ok, "Enter ile ana menüye dönüldü (%s)" % _scene_path())
 
 	print("SONUC: %d hata" % _fails)
 	quit(1 if _fails > 0 else 0)
