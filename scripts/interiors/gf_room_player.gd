@@ -72,6 +72,17 @@ func cancel_walk() -> void:
 	_has_target = false
 
 
+## Oyuncuyu verilen x'e doğru döndürür (konuşma noktasında NPC'ye bakmak için).
+func face_towards(x: float) -> void:
+	if not is_equal_approx(x, position.x):
+		_facing_left = x < position.x
+	_set_animation(ANIM_IDLE)
+
+
+func is_facing_left() -> bool:
+	return _facing_left
+
+
 func _step_to_target(delta: float) -> void:
 	var step := settings.walk_speed * delta
 	var diff := _target_x - position.x

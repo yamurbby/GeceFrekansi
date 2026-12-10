@@ -81,6 +81,8 @@ func _inspect(room: GFRoom, x: float, expected: Array[String]) -> void:
 	room.player.position.x = x
 	await _frames(2)
 	await _press(&"interact")
+	# NPC'de oyuncu önce konuşma noktasına yürür.
+	await _wait_until(func() -> bool: return _box().is_open(), 3.0)
 	await _read_through(expected)
 	await _press(&"dialog_next")
 	_check(not _box().is_open(), "%s kapandı" % expected[expected.size() - 1])
@@ -181,12 +183,19 @@ func _run() -> void:
 	room.player.position.x = 1730
 	await _frames(2)
 	_check(room._current.get("id") == "giris_kapisi" and not room.hint.visible, "kapıda etiket yok")
-	await _inspect(room, 1730, ["kapi_1"])
+	room.player.position.x = 1730
+	await _frames(2)
+	await _press(&"interact")
+	_check(_node() == "kapi_1" and _box().text_label.tr(_box().text_label.text) == "Arabamı burada bırakıp gidemem. Önce tamirciyle konuşayım.", "kapı (konuşmadan önce): yeni cümle")
+	await _press(&"dialog_next")
 	_check(_scene_path() == TAMIRHANE and not _flow.is_busy(), "konuşmadan önce kapı geceyi bitirmiyor")
 	# Usta ile giriş
 	room.player.position.x = 1530
 	await _frames(2)
 	await _press(&"interact")
+	var talk_ok := await _wait_until(func() -> bool: return _box().is_open(), 3.0)
+	_check(talk_ok and room.player.position.x == 1570.0 and room.player.is_facing_left(),
+		"E: konuşma noktasına (1570) yürüdü, Usta'ya döndü (x=%.1f)" % room.player.position.x)
 	await _read_through(["giris_1", "giris_2", "giris_secim"])
 	await _choose(1)
 	_check(_memory.get_flag("usta_giris") == "uyumuyor", "usta_giris = uyumuyor")
@@ -253,6 +262,8 @@ func _run() -> void:
 	_check(room.hint.visible and room.hint.tr(room.hint.text) == "[E] Arabaya dön", "kapıda [E] Arabaya dön")
 	await _press(&"interact")
 	_check(_node() == "kapanis_uyumuyor", "usta_giris uyumuyor: kapanis_uyumuyor (%s)" % _node())
+	var closing := _box().text_label
+	_check(closing.tr(closing.text) == "Sen uyu. Ben buradayım.", "uyumuyor kapanışı: Sen uyu. Ben buradayım.")
 	await _press(&"dialog_next")
 	ok = await _wait_until(func() -> bool: return not _flow.is_busy(), 3.0)
 	_check(ok and _scene_path() == "res://scenes/car/araba_ici.tscn", "araba_ici'ne geçildi (%s)" % _scene_path())

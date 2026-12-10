@@ -158,12 +158,16 @@
     {
       "id": "usta",
       "rect": [
-        1500,
+        1485,
         190,
-        1560,
+        1575,
         352
       ],
-      "kind": "konus"
+      "kind": "konus",
+      "konusma_noktasi": {
+        "x": 1570,
+        "note": "Usta'nin bir adim (40 px) sagi, kapi tarafi; oyuncu burada durur ve Usta'ya doner"
+      }
     }
   ],
   "code_texts": [

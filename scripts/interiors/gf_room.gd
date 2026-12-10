@@ -5,22 +5,28 @@ extends Node2D
 ## gösterir; interact basılınca o hotspot'un diyaloğunu başlatır. Aralıklar çakışırsa en dar aralık kazanır.
 ## Hotspot'ta "hint_if" bayrağı varsa etiket sadece o bayrak doğruyken görünür (E yine çalışır).
 ## Usta'nın pozu layout'taki usta_start.sheet sayfasıdır (karakterler.json).
+## NPC hotspot'larının "konusma_noktasi" vardır: konuşma başlayınca (E ya da tıklama) oyuncu o noktaya yürür, durunca
+## NPC'ye döner, sonra diyalog açılır. Eşya hotspot'unda E diyaloğu hemen açar; tıklanınca oyuncu ortasına yürür.
+## İpucu etiketi arayüz katmanındadır (kamera yakınlaşmasından etkilenmez); her kare hotspot'un ekrandaki yerine konur.
 ## Diyalog açıkken ya da sahne geçişi sürerken (GFFlow) oyuncu yürümez, ipucu gizlenir ve E yok sayılır.
 
 const PLAYER_ID := "oyuncu"
 const USTA_ID := "usta"
 ## Sayfa adından animasyon adı: "anim_parca_silme" -> "parca_silme".
 const SHEET_PREFIX := "anim_"
+## layout.json'da NPC hotspot'unun durma noktası: { "x": float }.
+const TALK_POINT_KEY := "konusma_noktasi"
 
 @export var settings: GFRoomSettings
 @export var player: GFRoomPlayer
-@export var camera: Camera2D
+@export var camera: GFRoomCamera
 @export var usta: AnimatedSprite2D
-## Aktif hotspot'un üstünde çıkan ipucu etiketi (oda koordinatlarında).
+## Aktif hotspot'un üstünde çıkan ipucu etiketi (bir CanvasLayer içinde, ekran koordinatlarında).
 @export var hint: Label
 @export var dialog_box: GFDialogBox
 
-## { "id": String, "kind": String, "x_min": float, "x_max": float, "y_top": float, "hint_if": String }
+## { "id", "kind", "x_min", "x_max", "y_top", "hint_if": String, "rect": Rect2 (tıklama alanı),
+##   "talk_x": float (konuşma noktası; NPC değilse NAN), "npc_x": float (NPC'nin x'i, dönüş için) }
 var _hotspots: Array[Dictionary] = []
 ## Hotspot türü -> ipucu çeviri anahtarı (layout.json "hotspot_kinds").
 var _kind_keys: Dictionary = {}
@@ -29,6 +35,8 @@ var _dialogue: GFDialogue = null
 var _flow: Node = null
 var _gf: Node = null
 var _memory: Node = null
+## Yürünmekte olan hotspot (konuşma noktasına ya da fareyle seçilene); varınca diyalog açılır.
+var _pending: Dictionary = {}
 
 
 func _ready() -> void:
@@ -39,8 +47,8 @@ func _ready() -> void:
 		push_error("GFRoom: %s okunamadı." % settings.layout_path)
 		return
 	var layout: Dictionary = parsed
-	_setup_camera(layout)
 	_setup_player(layout)
+	_setup_camera(layout)
 	_setup_usta(layout)
 	_setup_hotspots(layout)
 	_setup_hint()
@@ -51,10 +59,7 @@ func _ready() -> void:
 
 func _setup_camera(layout: Dictionary) -> void:
 	var canvas: Array = layout["canvas"]
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = int(canvas[0])
-	camera.limit_bottom = int(canvas[1])
+	camera.setup(player, Vector2(float(canvas[0]), float(canvas[1])))
 
 
 func _setup_player(layout: Dictionary) -> void:
@@ -101,6 +106,7 @@ func _setup_hotspots(layout: Dictionary) -> void:
 		var kind := String(h.get("kind", ""))
 		if not _kind_keys.has(kind):
 			push_error("GFRoom: hotspot '%s' için bilinmeyen tür '%s'." % [h["id"], kind])
+		var talk: Dictionary = h.get(TALK_POINT_KEY, {})
 		_hotspots.append({
 			"id": String(h["id"]),
 			"kind": kind,
@@ -108,6 +114,9 @@ func _setup_hotspots(layout: Dictionary) -> void:
 			"x_max": float(rect[2]),
 			"y_top": float(rect[1]),
 			"hint_if": String(h.get("hint_if", "")),
+			"rect": Rect2(Vector2(rect[0], rect[1]), Vector2(float(rect[2]) - float(rect[0]), float(rect[3]) - float(rect[1]))),
+			"talk_x": float(talk["x"]) if talk.has("x") else NAN,
+			"npc_x": (float(rect[0]) + float(rect[2])) * 0.5,
 		})
 
 
@@ -129,6 +138,7 @@ func _setup_dialogue() -> void:
 	_flow = get_node(GFDialogBox.FLOW_PATH)
 	dialog_box.started.connect(_on_dialog_started)
 	dialog_box.finished.connect(_on_dialog_finished)
+	player.arrived.connect(_on_player_arrived)
 
 
 func _process(_delta: float) -> void:
@@ -138,16 +148,66 @@ func _process(_delta: float) -> void:
 		hint.visible = false
 		_current = {}
 		return
+	if not _pending.is_empty() and not player.is_walking_to_target():
+		_pending = {}
 	var found := _find_hotspot(player.position.x)
 	if found != _current:
 		_current = found
 		_update_hint()
+	elif hint.visible:
+		_place_hint()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"interact") and not _current.is_empty() and not dialog_box.is_open() 			and not _flow.is_busy():
 		get_viewport().set_input_as_handled()
-		start_dialogue(String(_current["id"]))
+		interact_with(_current)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT 			and not dialog_box.is_open() and not _flow.is_busy():
+		var local := make_input_local(event) as InputEventMouseButton
+		var target := hotspot_at(local.position)
+		if target.is_empty():
+			return
+		get_viewport().set_input_as_handled()
+		if is_nan(float(target["talk_x"])):
+			_walk_then_open(target, (float(target["x_min"]) + float(target["x_max"])) * 0.5)
+		else:
+			interact_with(target)
+
+
+## E ile etkileşim: NPC'de konuşma noktasına yürüyüp ona döner, sonra açar; eşyada hemen açar.
+func interact_with(h: Dictionary) -> void:
+	var talk_x := float(h["talk_x"])
+	if is_nan(talk_x):
+		start_dialogue(String(h["id"]))
+	else:
+		_walk_then_open(h, talk_x)
+
+
+func _walk_then_open(h: Dictionary, x: float) -> void:
+	_pending = h
+	player.walk_to(x)
+
+
+func _on_player_arrived() -> void:
+	if _pending.is_empty() or dialog_box.is_open() or _flow.is_busy():
+		return
+	var h := _pending
+	_pending = {}
+	if not is_nan(float(h["talk_x"])):
+		player.face_towards(float(h["npc_x"]))
+	start_dialogue(String(h["id"]))
+
+
+## Oda noktasını içeren en dar hotspot (tıklama alanı: hotspot dikdörtgeni).
+func hotspot_at(point: Vector2) -> Dictionary:
+	var best: Dictionary = {}
+	var best_width := INF
+	for h in _hotspots:
+		var rect: Rect2 = h["rect"]
+		if rect.has_point(point) and rect.size.x < best_width:
+			best_width = rect.size.x
+			best = h
+	return best
 
 
 ## Hotspot'un diyaloğunu başlangıç düğümünden açar; oyuncuyu durdurur, ipucunu gizler.
@@ -162,6 +222,8 @@ func start_dialogue(hotspot_id: String) -> void:
 
 
 func _on_dialog_started() -> void:
+	player.cancel_walk()
+	_pending = {}
 	player.movement_enabled = false
 	hint.visible = false
 	_current = {}
@@ -179,12 +241,22 @@ func _update_hint() -> void:
 		return
 	hint.text = String(_kind_keys.get(_current["kind"], ""))
 	hint.reset_size()
-	var center_x: float = (_current["x_min"] + _current["x_max"]) * 0.5
-	hint.position = Vector2(
-		roundf(center_x - hint.size.x * 0.5),
-		roundf(_current["y_top"] - settings.hint_gap - hint.size.y)
-	)
 	hint.visible = true
+	_place_hint()
+
+
+## Etiketi aktif hotspot dikdörtgeninin üst kenarının ortasına, ekranda hint_gap piksel yukarı koyar.
+func _place_hint() -> void:
+	if _current.is_empty():
+		return
+	var anchor := hint_anchor_screen(_current)
+	hint.position = Vector2(roundf(anchor.x - hint.size.x * 0.5), roundf(anchor.y - settings.hint_gap - hint.size.y))
+
+
+## Hotspot'un üst kenarının ortasının ekrandaki yeri (kamera yakınlaşması dahil).
+func hint_anchor_screen(h: Dictionary) -> Vector2:
+	var world := Vector2((float(h["x_min"]) + float(h["x_max"])) * 0.5, float(h["y_top"]))
+	return get_viewport().get_canvas_transform() * world
 
 
 ## Hotspot'un hint_if bayrağı yoksa ya da doğruysa true.

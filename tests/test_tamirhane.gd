@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless test: tamirhane sahnesini yükler; yürüme, sınır, flip, animasyon, hotspot seçimi ve ipucu etiketini
 ## (konum, tür metni, kutu) kontrol eder. Usta girişin yakınında (anim_parca_silme); giriş kapısının etiketi sadece
-## battaniye_alindi doğruyken görünür ("[E] Arabaya dön").
+## battaniye_alindi doğruyken görünür ("[E] Arabaya dön"). Kamera 1.25 yakınlaşır, sol üst köşesi 4 pikselin katında
+## kalır, ölü bölgeyle izler ve oda kenarlarında durur. Usta'da E ya da tıklama oyuncuyu konuşma noktasına yürütür.
 ## Çalıştırma: --headless --path . --script res://tests/test_tamirhane.gd
 
 var _fails := 0
@@ -13,10 +14,13 @@ func _check(ok: bool, msg: String) -> void:
 		_fails += 1
 
 
-## Etiket metni (anahtar ve çevirisi), yatayda hotspot ortasına ortalanmış, alt kenarı üst kenarın hint_gap üstünde,
-## tam piksel konumda mı.
+## Etiket metni (anahtar ve çevirisi); ekranda hotspot üst kenarının ortasına ortalanmış (kamera dahil), alt kenarı
+## hint_gap üstünde, tam piksel konumda mı.
 func _check_hint(room: GFRoom, key: String, text_tr: String, center_x: float, top: float) -> void:
 	var h: Label = room.hint
+	var anchor := root.get_canvas_transform() * Vector2(center_x, top)
+	center_x = anchor.x
+	top = anchor.y
 	_check(h.visible and h.text == key, "etiket anahtarı %s" % h.text)
 	_check(h.tr(h.text) == text_tr, "etiket metni '%s'" % h.tr(h.text))
 	_check(h.position == h.position.round(), "tam piksel %s" % h.position)
@@ -60,12 +64,14 @@ func _run() -> void:
 	_check(room._find_hotspot(1450).get("id") == "cay", "çakışmada cay")
 	_check(room._find_hotspot(670).get("id") == "mavi_araba", "670 artık mavi araba")
 	_check(room._find_hotspot(1530).get("id") == "usta", "çakışmada usta (alet_panosu içinde)")
-	_check(room._find_hotspot(1565).get("id") == "alet_panosu", "1565 alet panosu")
+	_check(room._find_hotspot(1574).get("id") == "usta", "1574 Usta (alet panosunun içinde, daha dar)")
+	_check(room._find_hotspot(1580).is_empty(), "1580 boş (Usta 1575'te, dolap 1590'da başlıyor)")
+	_check(room._find_hotspot(1420).get("id") == "alet_panosu", "1420 alet panosu (Usta'dan uzak)")
 	_check(room._find_hotspot(1100).is_empty(), "1100'de hotspot yok")
 	var box := room.hint.get_theme_stylebox(&"normal") as StyleBoxFlat
 	_check(box != null and box.bg_color == room.settings.hint_bg_color, "kutu rengi ayardan")
 	_check(box != null and box.content_margin_left == 2 and box.content_margin_top == 1, "kutu kenar boşluğu ayardan")
-	# Usta: 1500-1560, üst kenar 190, tür konus
+	# Usta: 1485-1575 (±45 px), üst kenar 190, tür konus
 	p.position.x = 1530
 	await _frames(2)
 	_check_hint(room, "HINT_TALK", "[E] Konuş", 1530.0, 190.0)
@@ -109,5 +115,145 @@ func _run() -> void:
 	await _frames(2)
 	_check(not room.hint.visible, "1100'de ipucu gizli")
 
+	await _test_camera(room)
+	await _test_talk_point(room, memory)
+
 	print("SONUC: %d hata" % _fails)
 	quit(1 if _fails > 0 else 0)
+
+
+func _press(action: StringName) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await _frames(2)
+
+
+func _click(pos: Vector2) -> void:
+	var move := InputEventMouseMotion.new()
+	move.position = pos
+	move.global_position = pos
+	root.push_input(move, true)
+	await _frames(1)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.position = pos
+		ev.global_position = pos
+		ev.pressed = pressed
+		root.push_input(ev, true)
+		await _frames(2)
+
+
+func _wait_until(cond: Callable, timeout: float) -> bool:
+	var end := Time.get_ticks_msec() + int(timeout * 1000.0)
+	while not cond.call():
+		if Time.get_ticks_msec() > end:
+			return false
+		await process_frame
+	return true
+
+
+func _view_left(room: GFRoom) -> Vector2:
+	return room.camera.view_left_top()
+
+
+## Kamera kendi hızıyla yerine otursun diye bekler.
+func _settle(room: GFRoom) -> void:
+	var last := Vector2(-1, -1)
+	var still := 0
+	var end := Time.get_ticks_msec() + 4000
+	while still < 20 and Time.get_ticks_msec() < end:
+		await process_frame
+		still = still + 1 if room.camera.position == last else 0
+		last = room.camera.position
+
+
+func _test_camera(room: GFRoom) -> void:
+	var cam := room.camera
+	var p := room.player
+	_check(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == 0, "doku filtresi nearest")
+	_check(cam.is_current() and cam.zoom == Vector2(1.25, 1.25), "kamera 1.25 yakınlaşmış")
+	_check(cam.view_size() == Vector2(512, 288), "görünen alan 512x288 dünya pikseli")
+	_check(room.hint.get_parent() is CanvasLayer, "ipucu etiketi arayüz katmanında (yakınlaşmadan etkilenmez)")
+	_check(room.dialog_box is CanvasLayer, "diyalog kutusu arayüz katmanında")
+	# Sağ kenar
+	p.position.x = 1810
+	await _settle(room)
+	var lt := _view_left(room)
+	_check(lt == Vector2(1296, 72), "sağ kenarda duruyor, alt kenara yaslı (%s)" % lt)
+	# Sol kenar
+	p.position.x = 10
+	await _settle(room)
+	lt = _view_left(room)
+	_check(lt == Vector2(0, 72), "sol kenarda duruyor (%s)" % lt)
+	# Ortada: ölü bölge ve yumuşak takip
+	p.position.x = 900
+	await _settle(room)
+	var center := cam.position.x
+	_check(absf(center - 900.0) <= room.settings.camera_dead_zone + 4.0, "oyuncuyu izliyor (merkez %.0f)" % center)
+	p.position.x = center + 20.0
+	await _frames(20)
+	_check(cam.position.x == center, "ölü bölgede kamera kıpırdamıyor")
+	var lefts := {}
+	var on_grid := true
+	var max_jump := 0.0
+	var prev := cam.position.x
+	Input.action_press(&"move_right")
+	for i in 90:
+		await process_frame
+		var l := _view_left(room).x
+		on_grid = on_grid and is_equal_approx(fposmod(l, 4.0), 0.0) and _view_left(room).y == 72.0
+		max_jump = maxf(max_jump, absf(cam.position.x - prev))
+		prev = cam.position.x
+		lefts[l] = true
+	Input.action_release(&"move_right")
+	_check(lefts.size() > 2, "yürürken kamera kayıyor (%d farklı konum)" % lefts.size())
+	_check(on_grid, "kameranın sol üst köşesi hep 4 dünya pikselinin (5 ekran pikseli) katında")
+	_check(max_jump <= 4.0, "kamera bir karede en çok bir adım (4 px) kayıyor (%.0f)" % max_jump)
+	var origin := root.get_canvas_transform().origin
+	_check((origin - origin.round()).length() < 0.01, "ekran kayması tam piksel (%s)" % origin)
+
+
+func _test_talk_point(room: GFRoom, memory: Node) -> void:
+	var p := room.player
+	var box := room.dialog_box
+	memory.clear()
+	# E: Usta'nın aralığında -> konuşma noktası 1570'e yürü, Usta'ya dön, sonra diyalog
+	p.position.x = 1520
+	await _frames(3)
+	_check(room._current.get("id") == "usta", "1520 Usta'nın ipucu aralığında")
+	await _press(&"interact")
+	_check(not box.is_open() and p.is_walking_to_target(), "E: önce yürüyor, diyalog hemen açılmıyor")
+	var ok := await _wait_until(func() -> bool: return box.is_open(), 3.0)
+	_check(ok and box.current_node_id() == "giris_1", "varınca giris_1 açıldı")
+	_check(p.position.x == 1570.0 and p.is_facing_left() and p.sprite.flip_h, "konuşma noktasında Usta'ya dönük")
+	box.close()
+	await _frames(2)
+	# Tıklama: uzaktan Usta'ya tıkla
+	p.position.x = 1350
+	await _settle(room)
+	var usta_screen := root.get_canvas_transform() * Vector2(1530, 300)
+	await _click(usta_screen)
+	_check(p.is_walking_to_target() and not box.is_open(), "Usta'ya tıklandı: yürüyor")
+	ok = await _wait_until(func() -> bool: return box.is_open(), 6.0)
+	_check(ok and p.position.x == 1570.0 and p.is_facing_left(), "tıklama: konuşma noktasına yürüdü ve döndü")
+	box.close()
+	await _frames(2)
+	# Eşya: dolaba tıkla -> ortasına (1619) yürü, sonra aç
+	p.position.x = 1450
+	await _settle(room)
+	await _click(root.get_canvas_transform() * Vector2(1619, 250))
+	ok = await _wait_until(func() -> bool: return box.is_open(), 6.0)
+	_check(ok and box.current_node_id() == "dolap_once" and absf(p.position.x - 1619.0) < 0.01, "dolaba tıklama: ortasına yürüyüp açtı")
+	box.close()
+	await _frames(2)
+	# Eşyada E hemen açar
+	p.position.x = 1619
+	await _frames(3)
+	await _press(&"interact")
+	_check(box.is_open() and box.current_node_id() == "dolap_once", "eşyada E hemen açıyor")
+	box.close()
+	await _frames(2)

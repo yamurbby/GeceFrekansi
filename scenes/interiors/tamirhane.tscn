@@ -5,14 +5,15 @@
 [ext_resource type="Resource" path="res://resources/interiors/tamirhane_settings.tres" id="settings"]
 [ext_resource type="Texture2D" path="res://assets/interiors/tamirhane/oda_arka.png" id="tex_bg"]
 [ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
+[ext_resource type="Script" path="res://scripts/interiors/gf_room_camera.gd" id="scr_camera"]
 
 [node name="Tamirhane" type="Node2D" node_paths=PackedStringArray("player", "camera", "usta", "hint", "dialog_box")]
 script = ExtResource("scr_room")
 settings = ExtResource("settings")
 player = NodePath("Player")
-camera = NodePath("Player/Camera")
+camera = NodePath("Camera")
 usta = NodePath("Usta")
-hint = NodePath("Hint")
+hint = NodePath("HintLayer/Hint")
 dialog_box = NodePath("DialogBox")
 
 [node name="Background" type="Sprite2D" parent="."]
@@ -30,9 +31,13 @@ sprite = NodePath("Sprite")
 [node name="Sprite" type="AnimatedSprite2D" parent="Player"]
 centered = false
 
-[node name="Camera" type="Camera2D" parent="Player"]
+[node name="Camera" type="Camera2D" parent="."]
+script = ExtResource("scr_camera")
+settings = ExtResource("settings")
 
-[node name="Hint" type="Label" parent="."]
+[node name="HintLayer" type="CanvasLayer" parent="."]
+
+[node name="Hint" type="Label" parent="HintLayer"]
 visible = false
 
 [node name="DialogBox" parent="." instance=ExtResource("dialog_box")]

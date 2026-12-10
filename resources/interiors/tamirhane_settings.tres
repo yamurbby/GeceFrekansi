@@ -14,3 +14,7 @@ npc_fps = 4.0
 hint_gap = 4.0
 hint_bg_color = Color(0.05882353, 0.047058824, 0.16470589, 0.7)
 hint_padding = Vector2i(2, 1)
+camera_zoom = 1.25
+camera_step = 4
+camera_dead_zone = 48.0
+camera_follow_speed = 6.0

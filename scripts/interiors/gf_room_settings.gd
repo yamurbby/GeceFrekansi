@@ -18,6 +18,17 @@ extends Resource
 ## Bekleme animasyonunun hızı (kare/saniye).
 @export var idle_fps: float = 0.0
 
+@export_group("Camera")
+## İç mekân kamerasının yakınlaşması (1 = yok).
+@export var camera_zoom: float = 1.0
+## Kameranın sol üst köşesi bu kadar dünya pikselinin katına yuvarlanır. zoom × adım tam sayı olmalı (1.25 × 4 = 5):
+## böylece kamera kaydıkça piksel deseni oynamaz, titreme olmaz.
+@export var camera_step: int = 1
+## Ölü bölge: oyuncu ekran ortasından bu kadar (dünya pikseli) uzaklaşmadan kamera kıpırdamaz.
+@export var camera_dead_zone: float = 0.0
+## Kameranın hedefine yaklaşma hızı (1/saniye; büyük = daha çabuk).
+@export var camera_follow_speed: float = 0.0
+
 @export_group("NPC")
 ## Odadaki karakterin (Usta) animasyon hızı (kare/saniye).
 @export var npc_fps: float = 0.0
