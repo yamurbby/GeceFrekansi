@@ -7,9 +7,10 @@ extends Node2D
 ## Usta'nın pozu layout'taki usta_start.sheet sayfasıdır (karakterler.json).
 ## NPC hotspot'larının "konusma_noktasi" vardır. Her taraf için bir konuşma noktası vardır: orada birbirine bakan NPC
 ## ile oyuncunun görünen (şeffaf olmayan, flip dahil) sprite'ları arasında tam talk_gap kalır. Konuşma başlayınca
-## (E ya da tıklama) oyuncu NPC'nin hangi tarafındaysa o tarafta kalır, asla NPC'nin etrafından dolaşmaz: kendi
-## tarafındaki noktaya talk_distance_tolerance kadar yakınsa yürümez, NPC'ye daha yakınsa geri adım atar, daha uzaksa
-## noktaya kadar yürür; sonra NPC'ye döner ve diyalog açılır. Oyuncu tam NPC'nin x'indeyse "taraf" yönü kullanılır.
+## (E ya da tıklama) oyuncu NPC'nin hangi tarafındaysa o tarafta kalır, asla NPC'nin etrafından dolaşmaz ve asla
+## NPC'den uzaklaşan yönde yürümez: NPC'nin ipucu aralığındaysa hiç yürümez, yerinde NPC'ye döner ve diyalog hemen
+## açılır; aralığın dışındaysa (tıklama) NPC'ye doğru kendi tarafındaki konuşma noktasına yürür, sonra açılır.
+## NPC için yürüme engeli yoktur (A/D ile NPC'nin önünden geçilebilir). Oyuncu tam NPC'nin x'indeyse "taraf" yönü kullanılır.
 ## Diyalog açılınca NPC oyuncuya döner; kapanınca başlangıç yönüne ve animasyonuna döner.
 ## NPC'nin ipucu aralığı iki konuşma noktasının talk_hint_margin kadar dışına uzanır; bir eşyayla çakışırsa merkezi oyuncuya en yakın olan kazanır. Eşya hotspot'unda E diyaloğu hemen açar; tıklanınca oyuncu ortasına yürür.
 ## İpucu etiketi arayüz katmanındadır (kamera yakınlaşmasından etkilenmez); her kare hotspot'un ekrandaki yerine konur.
@@ -272,18 +273,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			interact_with(target)
 
 
-## E ile etkileşim: NPC'de oyuncunun bulunduğu taraftaki konuşma noktasına yürüyüp (mesafedeyse yürümeden) ona
-## döner, sonra açar; eşyada hemen açar.
+## E ile etkileşim: NPC'nin ipucu aralığındaysa yerinde ona döner ve hemen açar; aralığın dışındaysa NPC'ye doğru
+## kendi tarafındaki konuşma noktasına yürür, sonra açar. Eşyada hemen açar.
 func interact_with(h: Dictionary) -> void:
 	if not h["npc"]:
 		start_dialogue(String(h["id"]))
 		return
-	var target := talk_point_for(h, player.position.x)
-	if absf(player.position.x - target) <= settings.talk_distance_tolerance:
+	var x := player.position.x
+	if x >= float(h["x_min"]) and x <= float(h["x_max"]):
 		_pending = h
 		_on_player_arrived()
 	else:
-		_walk_then_open(h, target)
+		_walk_then_open(h, talk_point_for(h, x))
 
 
 ## NPC hotspot'unda, x'teki oyuncunun kendi tarafında kalan konuşma noktası (oyuncu tam NPC'nin x'indeyse "taraf").

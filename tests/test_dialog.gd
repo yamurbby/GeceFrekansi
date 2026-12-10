@@ -101,7 +101,7 @@ func _run() -> void:
 	var end := Time.get_ticks_msec() + 3000
 	while not _box.is_open() and Time.get_ticks_msec() < end:
 		await process_frame
-	_check(_room.player.position.x == 1621.0 and _room.player.is_facing_left(), "tam Usta'nın x'inden: 'taraf' (sağ) konuşma noktasında, Usta'ya dönük")
+	_check(_room.player.position.x == 1530.0, "ipucu aralığında: yürümeden yerinde konuşuyor")
 	_check(_box.is_open() and _box.current_node_id() == "giris_1", "usta ilk başlangıç giris_1 (%s)" % _box.current_node_id())
 	_check(not _room.hint.visible, "diyalog açıkken ipucu gizli")
 	_check(_box.dim.visible and _box.dim.color == s.dim_color and _box.dim.size == Vector2(640, 360), "perde tam ekran, ayardaki renkte")
