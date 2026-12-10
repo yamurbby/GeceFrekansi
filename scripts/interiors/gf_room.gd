@@ -6,7 +6,9 @@ extends Node2D
 ## Hotspot'ta "hint_if" bayrağı varsa etiket sadece o bayrak doğruyken görünür (E yine çalışır).
 ## Usta'nın pozu layout'taki usta_start.sheet sayfasıdır (karakterler.json).
 ## NPC hotspot'larının "konusma_noktasi" vardır: konuşma başlayınca (E ya da tıklama) oyuncu o noktaya yürür, durunca
-## NPC'ye döner, sonra diyalog açılır. Eşya hotspot'unda E diyaloğu hemen açar; tıklanınca oyuncu ortasına yürür.
+## NPC'ye döner, sonra diyalog açılır. Nokta NPC'nin x'inden NPC ve oyuncunun görünen (şeffaf olmayan) genişliklerinin
+## yarıları + talk_gap kadar uzaktadır; "taraf" yönündedir, "kacin"daki bir hotspot'a denk gelirse diğer tarafa geçer.
+## NPC'nin ipucu aralığı bu mesafe + talk_hint_margin'dir; bir eşyayla çakışırsa merkezi oyuncuya en yakın olan kazanır. Eşya hotspot'unda E diyaloğu hemen açar; tıklanınca oyuncu ortasına yürür.
 ## İpucu etiketi arayüz katmanındadır (kamera yakınlaşmasından etkilenmez); her kare hotspot'un ekrandaki yerine konur.
 ## Diyalog açıkken ya da sahne geçişi sürerken (GFFlow) oyuncu yürümez, ipucu gizlenir ve E yok sayılır.
 
@@ -16,6 +18,7 @@ const USTA_ID := "usta"
 const SHEET_PREFIX := "anim_"
 ## layout.json'da NPC hotspot'unun durma noktası: { "x": float }.
 const TALK_POINT_KEY := "konusma_noktasi"
+const TALK_SIDE_RIGHT := "sag"
 
 @export var settings: GFRoomSettings
 @export var player: GFRoomPlayer
@@ -26,7 +29,8 @@ const TALK_POINT_KEY := "konusma_noktasi"
 @export var dialog_box: GFDialogBox
 
 ## { "id", "kind", "x_min", "x_max", "y_top", "hint_if": String, "rect": Rect2 (tıklama alanı),
-##   "talk_x": float (konuşma noktası; NPC değilse NAN), "npc_x": float (NPC'nin x'i, dönüş için) }
+##   "talk_x": float (konuşma noktası; NPC değilse NAN), "npc_x": float (NPC'nin x'i, dönüş için),
+##   "npc": bool }
 var _hotspots: Array[Dictionary] = []
 ## Hotspot türü -> ipucu çeviri anahtarı (layout.json "hotspot_kinds").
 var _kind_keys: Dictionary = {}
@@ -106,7 +110,6 @@ func _setup_hotspots(layout: Dictionary) -> void:
 		var kind := String(h.get("kind", ""))
 		if not _kind_keys.has(kind):
 			push_error("GFRoom: hotspot '%s' için bilinmeyen tür '%s'." % [h["id"], kind])
-		var talk: Dictionary = h.get(TALK_POINT_KEY, {})
 		_hotspots.append({
 			"id": String(h["id"]),
 			"kind": kind,
@@ -115,9 +118,71 @@ func _setup_hotspots(layout: Dictionary) -> void:
 			"y_top": float(rect[1]),
 			"hint_if": String(h.get("hint_if", "")),
 			"rect": Rect2(Vector2(rect[0], rect[1]), Vector2(float(rect[2]) - float(rect[0]), float(rect[3]) - float(rect[1]))),
-			"talk_x": float(talk["x"]) if talk.has("x") else NAN,
+			"talk_x": NAN,
 			"npc_x": (float(rect[0]) + float(rect[2])) * 0.5,
+			"npc": false,
 		})
+	var floor_data: Dictionary = layout["floor"]
+	for i in _hotspots.size():
+		var source: Dictionary = layout["hotspots"][i]
+		if source.has(TALK_POINT_KEY):
+			_setup_talk_point(_hotspots[i], source[TALK_POINT_KEY], float(floor_data["x_min"]), float(floor_data["x_max"]))
+
+
+## NPC hotspot'unun konuşma noktasını ve ipucu aralığını görünen sprite genişliklerinden hesaplar.
+func _setup_talk_point(h: Dictionary, talk: Dictionary, floor_min: float, floor_max: float) -> void:
+	var npc := _npc_sprite(String(h["id"]))
+	if npc == null:
+		push_error("GFRoom: '%s' için NPC sprite'ı yok." % h["id"])
+		return
+	var npc_x := npc.position.x
+	var distance := visible_width(npc.sprite_frames, npc.animation) * 0.5 		+ visible_width(player.sprite.sprite_frames, GFRoomPlayer.ANIM_IDLE) * 0.5 + settings.talk_gap
+	var side := 1.0 if String(talk.get("taraf", TALK_SIDE_RIGHT)) == TALK_SIDE_RIGHT else -1.0
+	var x := npc_x + side * distance
+	for avoid in talk.get("kacin", []):
+		var other := _hotspot_by_id(String(avoid))
+		if not other.is_empty() and x >= float(other["x_min"]) and x <= float(other["x_max"]):
+			x = npc_x - side * distance
+			break
+	h["talk_x"] = clampf(x, floor_min, floor_max)
+	h["npc_x"] = npc_x
+	h["npc"] = true
+	h["x_min"] = npc_x - distance - settings.talk_hint_margin
+	h["x_max"] = npc_x + distance + settings.talk_hint_margin
+
+
+func _npc_sprite(hotspot_id: String) -> AnimatedSprite2D:
+	return usta if hotspot_id == USTA_ID else null
+
+
+func _hotspot_by_id(id: String) -> Dictionary:
+	for h in _hotspots:
+		if h["id"] == id:
+			return h
+	return {}
+
+
+## Bir animasyonun bütün karelerindeki şeffaf olmayan piksellerin birleşik genişliği.
+static func visible_width(frames: SpriteFrames, anim: StringName) -> float:
+	var used := visible_span(frames, anim)
+	return used.y - used.x
+
+
+## Bir animasyonun karelerindeki şeffaf olmayan piksellerin birleşik yatay aralığı (kare içinde, x = sol, y = sağ).
+static func visible_span(frames: SpriteFrames, anim: StringName) -> Vector2:
+	var lo := INF
+	var hi := -INF
+	for i in frames.get_frame_count(anim):
+		var tex := frames.get_frame_texture(anim, i)
+		var img: Image
+		if tex is AtlasTexture:
+			img = tex.atlas.get_image().get_region(Rect2i(tex.region))
+		else:
+			img = tex.get_image()
+		var r := img.get_used_rect()
+		lo = minf(lo, r.position.x)
+		hi = maxf(hi, r.end.x)
+	return Vector2(lo, hi)
 
 
 func _setup_hint() -> void:
@@ -267,7 +332,22 @@ func _hint_allowed(h: Dictionary) -> bool:
 
 ## x'i yatay aralığında içeren en dar hotspot; yoksa boş sözlük.
 func _find_hotspot(x: float) -> Dictionary:
-	return find_hotspot(_hotspots, x)
+	var items: Array[Dictionary] = []
+	var best: Dictionary = {}
+	for h in _hotspots:
+		if not h["npc"]:
+			items.append(h)
+	best = find_hotspot(items, x)
+	# NPC ile eşya çakışırsa merkezi oyuncuya en yakın olan kazanır.
+	for h in _hotspots:
+		if h["npc"] and x >= h["x_min"] and x <= h["x_max"]:
+			if best.is_empty() or absf(x - float(h["npc_x"])) < absf(x - _center_x(best)):
+				best = h
+	return best
+
+
+func _center_x(h: Dictionary) -> float:
+	return (float(h["x_min"]) + float(h["x_max"])) * 0.5
 
 
 ## hotspots listesinde ("x_min", "x_max" anahtarlı) x'i içeren en dar hotspot; yoksa boş sözlük.

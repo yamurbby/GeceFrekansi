@@ -133,8 +133,8 @@ func _run() -> void:
 	await _frames(2)
 	await _press(&"interact")
 	var talk_ok := await _wait_until(func() -> bool: return _box().is_open(), 3.0)
-	_check(talk_ok and room.player.position.x == 1570.0 and room.player.is_facing_left(),
-		"E: konuşma noktasına (1570) yürüdü, Usta'ya döndü (x=%.1f)" % room.player.position.x)
+	_check(talk_ok and room.player.position.x == 1444.0 and not room.player.is_facing_left(),
+		"E: konuşma noktasına (1444, dolap tarafı dolu olduğu için sol) yürüdü, Usta'ya döndü (x=%.1f)" % room.player.position.x)
 	await _read_through(["giris_1", "giris_2", "giris_secim"])
 	await _choose(1)
 	_check(_memory.get_flag("usta_giris") == "uyumuyor", "usta_giris = uyumuyor")

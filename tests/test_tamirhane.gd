@@ -1,8 +1,9 @@
 extends SceneTree
 ## Headless test: tamirhane sahnesini yükler; yürüme, sınır, flip, animasyon, hotspot seçimi ve ipucu etiketini
 ## (konum, tür metni, kutu) kontrol eder. Usta girişin yakınında (anim_parca_silme); giriş kapısının etiketi sadece
-## battaniye_alindi doğruyken görünür ("[E] Arabaya dön"). Kamera 1.25 yakınlaşır, sol üst köşesi 4 pikselin katında
-## kalır, ölü bölgeyle izler ve oda kenarlarında durur. Usta'da E ya da tıklama oyuncuyu konuşma noktasına yürütür.
+## battaniye_alindi doğruyken görünür ("[E] Arabaya dön"). Kamera yakınlaşmaz, ölü bölgeyle izler, oda kenarlarında
+## durur. Usta'da E ya da tıklama oyuncuyu konuşma noktasına yürütür; konuşurken görünen sprite'lar arasında en az
+## 20 px boşluk kalır.
 ## Çalıştırma: --headless --path . --script res://tests/test_tamirhane.gd
 
 var _fails := 0
@@ -65,8 +66,10 @@ func _run() -> void:
 	_check(room._find_hotspot(670).get("id") == "mavi_araba", "670 artık mavi araba")
 	_check(room._find_hotspot(1530).get("id") == "usta", "çakışmada usta (alet_panosu içinde)")
 	_check(room._find_hotspot(1574).get("id") == "usta", "1574 Usta (alet panosunun içinde, daha dar)")
-	_check(room._find_hotspot(1580).is_empty(), "1580 boş (Usta 1575'te, dolap 1590'da başlıyor)")
-	_check(room._find_hotspot(1420).get("id") == "alet_panosu", "1420 alet panosu (Usta'dan uzak)")
+	_check(room._find_hotspot(1580).get("id") == "usta", "1580 Usta (ipucu aralığı 1414-1646)")
+	_check(room._find_hotspot(1610).get("id") == "dolap", "1610 dolap (merkezi Usta'dan yakın)")
+	_check(room._find_hotspot(1405).is_empty(), "1405 boş (takvim 1402'de bitiyor, Usta 1414'te başlıyor)")
+	_check(room._find_hotspot(1420).get("id") == "alet_panosu", "1420 alet panosu (merkezi Usta'dan yakın)")
 	_check(room._find_hotspot(1100).is_empty(), "1100'de hotspot yok")
 	var box := room.hint.get_theme_stylebox(&"normal") as StyleBoxFlat
 	_check(box != null and box.bg_color == room.settings.hint_bg_color, "kutu rengi ayardan")
@@ -175,20 +178,20 @@ func _test_camera(room: GFRoom) -> void:
 	var cam := room.camera
 	var p := room.player
 	_check(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == 0, "doku filtresi nearest")
-	_check(cam.is_current() and cam.zoom == Vector2(1.25, 1.25), "kamera 1.25 yakınlaşmış")
-	_check(cam.view_size() == Vector2(512, 288), "görünen alan 512x288 dünya pikseli")
+	_check(cam.is_current() and cam.zoom == Vector2.ONE, "kamera yakınlaşmıyor (1.0)")
+	_check(cam.view_size() == Vector2(640, 360), "görünen alan 640x360")
 	_check(room.hint.get_parent() is CanvasLayer, "ipucu etiketi arayüz katmanında (yakınlaşmadan etkilenmez)")
 	_check(room.dialog_box is CanvasLayer, "diyalog kutusu arayüz katmanında")
 	# Sağ kenar
 	p.position.x = 1810
 	await _settle(room)
 	var lt := _view_left(room)
-	_check(lt == Vector2(1296, 72), "sağ kenarda duruyor, alt kenara yaslı (%s)" % lt)
+	_check(lt == Vector2(1171, 0), "sağ kenarda duruyor (%s)" % lt)
 	# Sol kenar
 	p.position.x = 10
 	await _settle(room)
 	lt = _view_left(room)
-	_check(lt == Vector2(0, 72), "sol kenarda duruyor (%s)" % lt)
+	_check(lt == Vector2(0, 0), "sol kenarda duruyor (%s)" % lt)
 	# Ortada: ölü bölge ve yumuşak takip
 	p.position.x = 900
 	await _settle(room)
@@ -205,14 +208,14 @@ func _test_camera(room: GFRoom) -> void:
 	for i in 90:
 		await process_frame
 		var l := _view_left(room).x
-		on_grid = on_grid and is_equal_approx(fposmod(l, 4.0), 0.0) and _view_left(room).y == 72.0
+		on_grid = on_grid and l == roundf(l) and _view_left(room).y == 0.0
 		max_jump = maxf(max_jump, absf(cam.position.x - prev))
 		prev = cam.position.x
 		lefts[l] = true
 	Input.action_release(&"move_right")
 	_check(lefts.size() > 2, "yürürken kamera kayıyor (%d farklı konum)" % lefts.size())
-	_check(on_grid, "kameranın sol üst köşesi hep 4 dünya pikselinin (5 ekran pikseli) katında")
-	_check(max_jump <= 4.0, "kamera bir karede en çok bir adım (4 px) kayıyor (%.0f)" % max_jump)
+	_check(on_grid, "kamera konumu hep tam piksel")
+	_check(max_jump <= 4.0, "kamera yumuşak kayıyor (bir karede en çok %.0f px)" % max_jump)
 	var origin := root.get_canvas_transform().origin
 	_check((origin - origin.round()).length() < 0.01, "ekran kayması tam piksel (%s)" % origin)
 
@@ -221,7 +224,14 @@ func _test_talk_point(room: GFRoom, memory: Node) -> void:
 	var p := room.player
 	var box := room.dialog_box
 	memory.clear()
-	# E: Usta'nın aralığında -> konuşma noktası 1570'e yürü, Usta'ya dön, sonra diyalog
+	# E: Usta'nın aralığında -> konuşma noktası 1444'e yürü (sağ taraf dolaba denk geliyor), Usta'ya dön, sonra diyalog
+	var talk: Dictionary = room._hotspot_by_id("usta")
+	var npc_w := GFRoom.visible_width(room.usta.sprite_frames, room.usta.animation)
+	var player_w := GFRoom.visible_width(p.sprite.sprite_frames, GFRoomPlayer.ANIM_IDLE)
+	var distance := npc_w * 0.5 + player_w * 0.5 + room.settings.talk_gap
+	_check(npc_w == 64.0 and player_w == 60.0, "görünen genişlikler: Usta %.0f, oyuncu %.0f" % [npc_w, player_w])
+	_check(talk["talk_x"] == 1530.0 - distance and distance == 86.0, "konuşma noktası 1530 - 86 = %.0f" % talk["talk_x"])
+	_check(talk["x_min"] == 1530.0 - 116.0 and talk["x_max"] == 1530.0 + 116.0, "ipucu aralığı ±(86 + 30)")
 	p.position.x = 1520
 	await _frames(3)
 	_check(room._current.get("id") == "usta", "1520 Usta'nın ipucu aralığında")
@@ -229,7 +239,9 @@ func _test_talk_point(room: GFRoom, memory: Node) -> void:
 	_check(not box.is_open() and p.is_walking_to_target(), "E: önce yürüyor, diyalog hemen açılmıyor")
 	var ok := await _wait_until(func() -> bool: return box.is_open(), 3.0)
 	_check(ok and box.current_node_id() == "giris_1", "varınca giris_1 açıldı")
-	_check(p.position.x == 1570.0 and p.is_facing_left() and p.sprite.flip_h, "konuşma noktasında Usta'ya dönük")
+	_check(p.position.x == 1444.0 and not p.is_facing_left() and not p.sprite.flip_h, "konuşma noktasında Usta'ya dönük")
+	var gap := _visible_gap(p.sprite, room.usta)
+	_check(gap >= 20.0, "konuşurken görünen sprite'lar arasında en az 20 px boşluk (%.0f)" % gap)
 	box.close()
 	await _frames(2)
 	# Tıklama: uzaktan Usta'ya tıkla
@@ -239,7 +251,8 @@ func _test_talk_point(room: GFRoom, memory: Node) -> void:
 	await _click(usta_screen)
 	_check(p.is_walking_to_target() and not box.is_open(), "Usta'ya tıklandı: yürüyor")
 	ok = await _wait_until(func() -> bool: return box.is_open(), 6.0)
-	_check(ok and p.position.x == 1570.0 and p.is_facing_left(), "tıklama: konuşma noktasına yürüdü ve döndü")
+	_check(ok and p.position.x == 1444.0 and not p.is_facing_left(), "tıklama: konuşma noktasına yürüdü ve döndü")
+	_check(_visible_gap(p.sprite, room.usta) >= 20.0, "tıklamayla da en az 20 px boşluk")
 	box.close()
 	await _frames(2)
 	# Eşya: dolaba tıkla -> ortasına (1619) yürü, sonra aç
@@ -257,3 +270,21 @@ func _test_talk_point(room: GFRoom, memory: Node) -> void:
 	_check(box.is_open() and box.current_node_id() == "dolap_once", "eşyada E hemen açıyor")
 	box.close()
 	await _frames(2)
+
+
+## Bir AnimatedSprite2D'nin şu anki animasyonunun bütün karelerinde şeffaf olmayan piksellerinin dünyadaki yatay
+## aralığı (flip ve offset dahil).
+func _visible_world_span(spr: AnimatedSprite2D) -> Vector2:
+	var span := GFRoom.visible_span(spr.sprite_frames, spr.animation)
+	var w := float(spr.sprite_frames.get_frame_texture(spr.animation, 0).get_width())
+	if spr.flip_h:
+		span = Vector2(w - span.y, w - span.x)
+	var left := spr.global_position.x + spr.offset.x
+	return Vector2(left + span.x, left + span.y)
+
+
+## İki karakterin görünen sprite'ları arasındaki yatay boşluk (üst üste biniyorsa negatif).
+func _visible_gap(a: AnimatedSprite2D, b: AnimatedSprite2D) -> float:
+	var sa := _visible_world_span(a)
+	var sb := _visible_world_span(b)
+	return maxf(sb.x - sa.y, sa.x - sb.y)

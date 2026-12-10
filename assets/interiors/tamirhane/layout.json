@@ -165,8 +165,12 @@
       ],
       "kind": "konus",
       "konusma_noktasi": {
-        "x": 1570,
-        "note": "Usta'nin bir adim (40 px) sagi, kapi tarafi; oyuncu burada durur ve Usta'ya doner"
+        "taraf": "sag",
+        "kacin": [
+          "dolap",
+          "giris_kapisi"
+        ],
+        "note": "mesafe kodda: NPC ve oyuncunun gorunen genisliklerinin yarilari + talk_gap; 'taraf' (kapi tarafi) kacin'daki bir hotspot'a denk gelirse diger tarafa gecilir"
       }
     }
   ],

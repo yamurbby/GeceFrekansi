@@ -30,6 +30,11 @@ extends Resource
 @export var camera_follow_speed: float = 0.0
 
 @export_group("NPC")
+## Konuşma noktası: NPC ile oyuncunun görünen (şeffaf olmayan) sprite'ları arasında bırakılan boşluk (piksel).
+## Nokta = NPC x'i ± (NPC görünen genişliği / 2 + oyuncu görünen genişliği / 2 + talk_gap).
+@export var talk_gap: float = 0.0
+## NPC'nin [E] Konuş ipucu, oyuncu NPC'ye konuşma mesafesi + bu kadar yakınken çıkar (piksel).
+@export var talk_hint_margin: float = 0.0
 ## Odadaki karakterin (Usta) animasyon hızı (kare/saniye).
 @export var npc_fps: float = 0.0
 
