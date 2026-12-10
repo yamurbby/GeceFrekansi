@@ -2,8 +2,9 @@ extends SceneTree
 ## Headless test: tamirhane sahnesini yükler; yürüme, sınır, flip, animasyon, hotspot seçimi ve ipucu etiketini
 ## (konum, tür metni, kutu) kontrol eder. Usta girişin yakınında (anim_parca_silme); giriş kapısının etiketi sadece
 ## battaniye_alindi doğruyken görünür ("[E] Arabaya dön"). Kamera yakınlaşmaz, ölü bölgeyle izler, oda kenarlarında
-## durur. Usta'da E ya da tıklama oyuncuyu konuşma noktasına yürütür; konuşurken görünen sprite'lar arasında en az
-## 20 px boşluk kalır.
+## durur. Usta'da E ya da tıklama oyuncuyu kendi tarafındaki konuşma noktasına yürütür (mesafedeyse yürümez, yakınsa
+## geri adım atar), asla Usta'nın öbür tarafına geçmez; konuşurken iki karakter birbirine bakar, görünen sprite'lar
+## arasında en az 20 px boşluk kalır; konuşma bitince Usta başlangıç yönüne ve animasyonuna döner.
 ## Çalıştırma: --headless --path . --script res://tests/test_tamirhane.gd
 
 var _fails := 0
@@ -66,9 +67,9 @@ func _run() -> void:
 	_check(room._find_hotspot(670).get("id") == "mavi_araba", "670 artık mavi araba")
 	_check(room._find_hotspot(1530).get("id") == "usta", "çakışmada usta (alet_panosu içinde)")
 	_check(room._find_hotspot(1574).get("id") == "usta", "1574 Usta (alet panosunun içinde, daha dar)")
-	_check(room._find_hotspot(1580).get("id") == "usta", "1580 Usta (ipucu aralığı 1414-1646)")
+	_check(room._find_hotspot(1580).get("id") == "usta", "1580 Usta (ipucu aralığı 1409-1651)")
 	_check(room._find_hotspot(1610).get("id") == "dolap", "1610 dolap (merkezi Usta'dan yakın)")
-	_check(room._find_hotspot(1405).is_empty(), "1405 boş (takvim 1402'de bitiyor, Usta 1414'te başlıyor)")
+	_check(room._find_hotspot(1405).is_empty(), "1405 boş (takvim 1402'de bitiyor, Usta 1409'da başlıyor)")
 	_check(room._find_hotspot(1420).get("id") == "alet_panosu", "1420 alet panosu (merkezi Usta'dan yakın)")
 	_check(room._find_hotspot(1100).is_empty(), "1100'de hotspot yok")
 	var box := room.hint.get_theme_stylebox(&"normal") as StyleBoxFlat
@@ -224,14 +225,17 @@ func _test_talk_point(room: GFRoom, memory: Node) -> void:
 	var p := room.player
 	var box := room.dialog_box
 	memory.clear()
-	# E: Usta'nın aralığında -> konuşma noktası 1444'e yürü (sağ taraf dolaba denk geliyor), Usta'ya dön, sonra diyalog
+	# E: Usta'nın solunda (1520) -> sol taraftaki konuşma noktası 1439'a yürü, Usta'ya dön, sonra diyalog
+	# Noktalar birbirine bakan sprite'ların görünen kenarlarından (flip dahil) hesaplanır; ikisinde de aralarında tam
+	# talk_gap (24) kalır: sol 1439, sağ 1621.
 	var talk: Dictionary = room._hotspot_by_id("usta")
 	var npc_w := GFRoom.visible_width(room.usta.sprite_frames, room.usta.animation)
 	var player_w := GFRoom.visible_width(p.sprite.sprite_frames, GFRoomPlayer.ANIM_IDLE)
-	var distance := npc_w * 0.5 + player_w * 0.5 + room.settings.talk_gap
 	_check(npc_w == 64.0 and player_w == 60.0, "görünen genişlikler: Usta %.0f, oyuncu %.0f" % [npc_w, player_w])
-	_check(talk["talk_x"] == 1530.0 - distance and distance == 86.0, "konuşma noktası 1530 - 86 = %.0f" % talk["talk_x"])
-	_check(talk["x_min"] == 1530.0 - 116.0 and talk["x_max"] == 1530.0 + 116.0, "ipucu aralığı ±(86 + 30)")
+	_check(talk["talk_left"] == 1439.0 and talk["talk_right"] == 1621.0, "konuşma noktaları sol %.0f, sağ %.0f (beklenen 1439, 1621)" % [talk["talk_left"], talk["talk_right"]])
+	_check(room.talk_point_for(talk, 1400) == 1439.0 and room.talk_point_for(talk, 1700) == 1621.0, "konuşma noktası oyuncunun tarafında")
+	_check(room.talk_point_for(talk, 1530) == 1621.0, "tam Usta'nın x'inde 'taraf' (sağ) kullanılıyor")
+	_check(talk["x_min"] == 1439.0 - 30.0 and talk["x_max"] == 1621.0 + 30.0, "ipucu aralığı noktaların 30 px dışı (%.0f-%.0f)" % [talk["x_min"], talk["x_max"]])
 	p.position.x = 1520
 	await _frames(3)
 	_check(room._current.get("id") == "usta", "1520 Usta'nın ipucu aralığında")
@@ -239,7 +243,7 @@ func _test_talk_point(room: GFRoom, memory: Node) -> void:
 	_check(not box.is_open() and p.is_walking_to_target(), "E: önce yürüyor, diyalog hemen açılmıyor")
 	var ok := await _wait_until(func() -> bool: return box.is_open(), 3.0)
 	_check(ok and box.current_node_id() == "giris_1", "varınca giris_1 açıldı")
-	_check(p.position.x == 1444.0 and not p.is_facing_left() and not p.sprite.flip_h, "konuşma noktasında Usta'ya dönük")
+	_check(p.position.x == 1439.0 and not p.is_facing_left() and not p.sprite.flip_h, "konuşma noktasında Usta'ya dönük")
 	var gap := _visible_gap(p.sprite, room.usta)
 	_check(gap >= 20.0, "konuşurken görünen sprite'lar arasında en az 20 px boşluk (%.0f)" % gap)
 	box.close()
@@ -251,10 +255,11 @@ func _test_talk_point(room: GFRoom, memory: Node) -> void:
 	await _click(usta_screen)
 	_check(p.is_walking_to_target() and not box.is_open(), "Usta'ya tıklandı: yürüyor")
 	ok = await _wait_until(func() -> bool: return box.is_open(), 6.0)
-	_check(ok and p.position.x == 1444.0 and not p.is_facing_left(), "tıklama: konuşma noktasına yürüdü ve döndü")
+	_check(ok and p.position.x == 1439.0 and not p.is_facing_left(), "tıklama: konuşma noktasına yürüdü ve döndü")
 	_check(_visible_gap(p.sprite, room.usta) >= 20.0, "tıklamayla da en az 20 px boşluk")
 	box.close()
 	await _frames(2)
+	await _test_talk_sides(room)
 	# Eşya: dolaba tıkla -> ortasına (1619) yürü, sonra aç
 	p.position.x = 1450
 	await _settle(room)
@@ -270,6 +275,54 @@ func _test_talk_point(room: GFRoom, memory: Node) -> void:
 	_check(box.is_open() and box.current_node_id() == "dolap_once", "eşyada E hemen açıyor")
 	box.close()
 	await _frames(2)
+
+
+## Usta'nın solundan ve sağından konuşma: oyuncu öbür tarafa geçmez, birbirlerine bakarlar, en az 20 px boşluk kalır;
+## konuşma bitince Usta başlangıç yönüne ve animasyonuna döner.
+func _test_talk_sides(room: GFRoom) -> void:
+	var p := room.player
+	var npc_x := room.usta.position.x
+	# [başlangıç x, beklenen bitiş x, nasıl başlıyor, açıklama]
+	var cases := [
+		[1350.0, 1439.0, "click", "solda uzak: sağa yürüyüp 1439'da duruyor"],
+		[1500.0, 1439.0, "e", "solda çok yakın: geri (sola) adım atıyor"],
+		[1430.0, 1430.0, "click", "solda mesafede (1439'a 9 px): yürümüyor"],
+		[1700.0, 1621.0, "click", "sağda uzak (kapının önü): sola yürüyüp 1621'de duruyor"],
+		[1580.0, 1621.0, "e", "sağda çok yakın: geri (sağa) adım atıyor"],
+		[1630.0, 1630.0, "click", "sağda mesafede (1621'e 9 px): yürümüyor"],
+	]
+	for c in cases:
+		var start: float = c[0]
+		var expected: float = c[1]
+		var label: String = c[3]
+		var start_side := signf(start - npc_x)
+		p.position.x = start
+		await _settle(room)
+		if c[2] == "e":
+			_check(room._current.get("id") == "usta", "%s: E için Usta seçili" % label)
+			await _press(&"interact")
+		else:
+			await _click(root.get_canvas_transform() * Vector2(npc_x, 300))
+		var crossed := false
+		var walked := false
+		var end := Time.get_ticks_msec() + 6000
+		while not room.dialog_box.is_open() and Time.get_ticks_msec() < end:
+			crossed = crossed or signf(p.position.x - npc_x) != start_side
+			walked = walked or p.position.x != start
+			await process_frame
+		_check(room.dialog_box.is_open(), "%s: diyalog açıldı" % label)
+		_check(not crossed and signf(p.position.x - npc_x) == start_side, "%s: Usta'nın öbür tarafına geçmedi" % label)
+		_check(p.position.x == expected, "%s: x=%.0f (beklenen %.0f)" % [label, p.position.x, expected])
+		if start == expected:
+			_check(not walked, "%s: hiç yürümedi" % label)
+		var player_left := p.position.x > npc_x
+		_check(p.is_facing_left() == player_left and p.sprite.flip_h == player_left, "%s: oyuncu Usta'ya bakıyor" % label)
+		_check(room.usta.flip_h == (not player_left), "%s: Usta oyuncuya bakıyor" % label)
+		var gap := _visible_gap(p.sprite, room.usta)
+		_check(gap >= 20.0, "%s: aralarında en az 20 px boşluk (%.0f)" % [label, gap])
+		room.dialog_box.close()
+		await _frames(2)
+		_check(not room.usta.flip_h and room.usta.animation == &"parca_silme" and room.usta.is_playing() 			and room.usta.offset == Vector2(-45, -161), "%s: konuşma bitince Usta başlangıç yönünde ve pozunda" % label)
 
 
 ## Bir AnimatedSprite2D'nin şu anki animasyonunun bütün karelerinde şeffaf olmayan piksellerinin dünyadaki yatay

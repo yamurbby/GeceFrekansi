@@ -19,4 +19,5 @@ camera_step = 1
 camera_dead_zone = 48.0
 camera_follow_speed = 6.0
 talk_gap = 24.0
+talk_distance_tolerance = 20.0
 talk_hint_margin = 30.0

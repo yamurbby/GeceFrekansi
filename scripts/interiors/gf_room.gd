@@ -5,10 +5,13 @@ extends Node2D
 ## gösterir; interact basılınca o hotspot'un diyaloğunu başlatır. Aralıklar çakışırsa en dar aralık kazanır.
 ## Hotspot'ta "hint_if" bayrağı varsa etiket sadece o bayrak doğruyken görünür (E yine çalışır).
 ## Usta'nın pozu layout'taki usta_start.sheet sayfasıdır (karakterler.json).
-## NPC hotspot'larının "konusma_noktasi" vardır: konuşma başlayınca (E ya da tıklama) oyuncu o noktaya yürür, durunca
-## NPC'ye döner, sonra diyalog açılır. Nokta NPC'nin x'inden NPC ve oyuncunun görünen (şeffaf olmayan) genişliklerinin
-## yarıları + talk_gap kadar uzaktadır; "taraf" yönündedir, "kacin"daki bir hotspot'a denk gelirse diğer tarafa geçer.
-## NPC'nin ipucu aralığı bu mesafe + talk_hint_margin'dir; bir eşyayla çakışırsa merkezi oyuncuya en yakın olan kazanır. Eşya hotspot'unda E diyaloğu hemen açar; tıklanınca oyuncu ortasına yürür.
+## NPC hotspot'larının "konusma_noktasi" vardır. Her taraf için bir konuşma noktası vardır: orada birbirine bakan NPC
+## ile oyuncunun görünen (şeffaf olmayan, flip dahil) sprite'ları arasında tam talk_gap kalır. Konuşma başlayınca
+## (E ya da tıklama) oyuncu NPC'nin hangi tarafındaysa o tarafta kalır, asla NPC'nin etrafından dolaşmaz: kendi
+## tarafındaki noktaya talk_distance_tolerance kadar yakınsa yürümez, NPC'ye daha yakınsa geri adım atar, daha uzaksa
+## noktaya kadar yürür; sonra NPC'ye döner ve diyalog açılır. Oyuncu tam NPC'nin x'indeyse "taraf" yönü kullanılır.
+## Diyalog açılınca NPC oyuncuya döner; kapanınca başlangıç yönüne ve animasyonuna döner.
+## NPC'nin ipucu aralığı iki konuşma noktasının talk_hint_margin kadar dışına uzanır; bir eşyayla çakışırsa merkezi oyuncuya en yakın olan kazanır. Eşya hotspot'unda E diyaloğu hemen açar; tıklanınca oyuncu ortasına yürür.
 ## İpucu etiketi arayüz katmanındadır (kamera yakınlaşmasından etkilenmez); her kare hotspot'un ekrandaki yerine konur.
 ## Diyalog açıkken ya da sahne geçişi sürerken (GFFlow) oyuncu yürümez, ipucu gizlenir ve E yok sayılır.
 
@@ -29,8 +32,8 @@ const TALK_SIDE_RIGHT := "sag"
 @export var dialog_box: GFDialogBox
 
 ## { "id", "kind", "x_min", "x_max", "y_top", "hint_if": String, "rect": Rect2 (tıklama alanı),
-##   "talk_x": float (konuşma noktası; NPC değilse NAN), "npc_x": float (NPC'nin x'i, dönüş için),
-##   "npc": bool }
+##   "talk_left" / "talk_right": float (NPC'nin solundaki / sağındaki konuşma noktası; NPC değilse NAN), "talk_side": float (oyuncu tam NPC'nin
+##   x'indeyse kullanılan taraf: 1 sağ, -1 sol), "npc_x": float (NPC'nin x'i, dönüş için), "npc": bool }
 var _hotspots: Array[Dictionary] = []
 ## Hotspot türü -> ipucu çeviri anahtarı (layout.json "hotspot_kinds").
 var _kind_keys: Dictionary = {}
@@ -41,6 +44,14 @@ var _gf: Node = null
 var _memory: Node = null
 ## Yürünmekte olan hotspot (konuşma noktasına ya da fareyle seçilene); varınca diyalog açılır.
 var _pending: Dictionary = {}
+## Usta'nın sayfaları ve başlangıç yönü/animasyonu (konuşma bitince geri dönmek için).
+var _usta_sheets: GFCharacterSheets = null
+## Oyuncunun sayfaları (konuşma noktasında görünen kenarlarını hesaplamak için).
+var _player_sheets: GFCharacterSheets = null
+var _usta_start_left: bool = false
+var _usta_start_anim: StringName = &""
+## Diyalog sırasında oyuncuya dönmüş NPC (yoksa null).
+var _talking_npc: AnimatedSprite2D = null
 
 
 func _ready() -> void:
@@ -74,6 +85,7 @@ func _setup_player(layout: Dictionary) -> void:
 		"anim_yurume": {"anim": GFRoomPlayer.ANIM_WALK, "fps": settings.walk_fps},
 		"anim_bekleme": {"anim": GFRoomPlayer.ANIM_IDLE, "fps": settings.idle_fps},
 	})
+	_player_sheets = sheets
 	var floor_data: Dictionary = layout["floor"]
 	var spawn: Dictionary = layout["player_spawn"]
 	player.setup(
@@ -93,13 +105,20 @@ func _setup_usta(layout: Dictionary) -> void:
 	var sheet := String(start["sheet"])
 	var anim := StringName(sheet.trim_prefix(SHEET_PREFIX))
 	sheets.build(USTA_ID, {sheet: {"anim": anim, "fps": settings.npc_fps}})
-	var facing_left: bool = start.get("facing", "right") == "left"
+	_usta_sheets = sheets
+	_usta_start_left = start.get("facing", "right") == "left"
+	_usta_start_anim = anim
 	usta.position = Vector2(start["x"], start["y_feet"])
 	usta.centered = false
 	usta.sprite_frames = sheets.frames
-	usta.flip_h = facing_left
-	usta.offset = sheets.feet_offset(anim, facing_left)
+	_face_npc(usta, _usta_start_left)
 	usta.play(anim)
+
+
+## NPC sprite'ını yatayda çevirir; ayak noktası yerinde kalsın diye offset'i yeniden hesaplar.
+func _face_npc(npc: AnimatedSprite2D, facing_left: bool) -> void:
+	npc.flip_h = facing_left
+	npc.offset = _usta_sheets.feet_offset(npc.animation, facing_left)
 
 
 func _setup_hotspots(layout: Dictionary) -> void:
@@ -118,37 +137,42 @@ func _setup_hotspots(layout: Dictionary) -> void:
 			"y_top": float(rect[1]),
 			"hint_if": String(h.get("hint_if", "")),
 			"rect": Rect2(Vector2(rect[0], rect[1]), Vector2(float(rect[2]) - float(rect[0]), float(rect[3]) - float(rect[1]))),
-			"talk_x": NAN,
+			"talk_left": NAN,
+			"talk_right": NAN,
+			"talk_side": 1.0,
 			"npc_x": (float(rect[0]) + float(rect[2])) * 0.5,
 			"npc": false,
 		})
-	var floor_data: Dictionary = layout["floor"]
 	for i in _hotspots.size():
 		var source: Dictionary = layout["hotspots"][i]
 		if source.has(TALK_POINT_KEY):
-			_setup_talk_point(_hotspots[i], source[TALK_POINT_KEY], float(floor_data["x_min"]), float(floor_data["x_max"]))
+			_setup_talk_point(_hotspots[i], source[TALK_POINT_KEY])
 
 
-## NPC hotspot'unun konuşma noktasını ve ipucu aralığını görünen sprite genişliklerinden hesaplar.
-func _setup_talk_point(h: Dictionary, talk: Dictionary, floor_min: float, floor_max: float) -> void:
+## NPC hotspot'unun iki konuşma noktasını ve ipucu aralığını, birbirine bakan iki karakterin görünen kenarlarından
+## hesaplar: noktada aralarında tam talk_gap kalır.
+func _setup_talk_point(h: Dictionary, talk: Dictionary) -> void:
 	var npc := _npc_sprite(String(h["id"]))
-	if npc == null:
-		push_error("GFRoom: '%s' için NPC sprite'ı yok." % h["id"])
+	if npc == null or _player_sheets == null:
+		push_error("GFRoom: '%s' için NPC ya da oyuncu sprite'ı yok." % h["id"])
 		return
 	var npc_x := npc.position.x
-	var distance := visible_width(npc.sprite_frames, npc.animation) * 0.5 		+ visible_width(player.sprite.sprite_frames, GFRoomPlayer.ANIM_IDLE) * 0.5 + settings.talk_gap
-	var side := 1.0 if String(talk.get("taraf", TALK_SIDE_RIGHT)) == TALK_SIDE_RIGHT else -1.0
-	var x := npc_x + side * distance
-	for avoid in talk.get("kacin", []):
-		var other := _hotspot_by_id(String(avoid))
-		if not other.is_empty() and x >= float(other["x_min"]) and x <= float(other["x_max"]):
-			x = npc_x - side * distance
-			break
-	h["talk_x"] = clampf(x, floor_min, floor_max)
+	var npc_anim := npc.animation
+	var idle := GFRoomPlayer.ANIM_IDLE
+	var p_frames := player.sprite.sprite_frames
+	# Oyuncu sağda: NPC sağa, oyuncu sola bakar.
+	var npc_right := visible_edges(npc.sprite_frames, npc_anim, _usta_sheets.feet_offset(npc_anim, false), false).y
+	var player_left := visible_edges(p_frames, idle, _player_sheets.feet_offset(idle, true), true).x
+	# Oyuncu solda: NPC sola, oyuncu sağa bakar.
+	var npc_left := visible_edges(npc.sprite_frames, npc_anim, _usta_sheets.feet_offset(npc_anim, true), true).x
+	var player_right := visible_edges(p_frames, idle, _player_sheets.feet_offset(idle, false), false).y
+	h["talk_right"] = npc_x + npc_right + settings.talk_gap - player_left
+	h["talk_left"] = npc_x + npc_left - settings.talk_gap - player_right
+	h["talk_side"] = 1.0 if String(talk.get("taraf", TALK_SIDE_RIGHT)) == TALK_SIDE_RIGHT else -1.0
 	h["npc_x"] = npc_x
 	h["npc"] = true
-	h["x_min"] = npc_x - distance - settings.talk_hint_margin
-	h["x_max"] = npc_x + distance + settings.talk_hint_margin
+	h["x_min"] = float(h["talk_left"]) - settings.talk_hint_margin
+	h["x_max"] = float(h["talk_right"]) + settings.talk_hint_margin
 
 
 func _npc_sprite(hotspot_id: String) -> AnimatedSprite2D:
@@ -160,6 +184,15 @@ func _hotspot_by_id(id: String) -> Dictionary:
 		if h["id"] == id:
 			return h
 	return {}
+
+
+## Sprite'ın orijinine (ayak noktasına) göre görünen piksellerin sol ve sağ kenarı (x = sol, y = sağ); offset ve flip dahil.
+static func visible_edges(frames: SpriteFrames, anim: StringName, offset: Vector2, flipped: bool) -> Vector2:
+	var span := visible_span(frames, anim)
+	if flipped:
+		var w := float(frames.get_frame_texture(anim, 0).get_width())
+		span = Vector2(w - span.y, w - span.x)
+	return Vector2(offset.x + span.x, offset.x + span.y)
 
 
 ## Bir animasyonun bütün karelerindeki şeffaf olmayan piksellerin birleşik genişliği.
@@ -233,19 +266,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		if target.is_empty():
 			return
 		get_viewport().set_input_as_handled()
-		if is_nan(float(target["talk_x"])):
+		if not target["npc"]:
 			_walk_then_open(target, (float(target["x_min"]) + float(target["x_max"])) * 0.5)
 		else:
 			interact_with(target)
 
 
-## E ile etkileşim: NPC'de konuşma noktasına yürüyüp ona döner, sonra açar; eşyada hemen açar.
+## E ile etkileşim: NPC'de oyuncunun bulunduğu taraftaki konuşma noktasına yürüyüp (mesafedeyse yürümeden) ona
+## döner, sonra açar; eşyada hemen açar.
 func interact_with(h: Dictionary) -> void:
-	var talk_x := float(h["talk_x"])
-	if is_nan(talk_x):
+	if not h["npc"]:
 		start_dialogue(String(h["id"]))
+		return
+	var target := talk_point_for(h, player.position.x)
+	if absf(player.position.x - target) <= settings.talk_distance_tolerance:
+		_pending = h
+		_on_player_arrived()
 	else:
-		_walk_then_open(h, talk_x)
+		_walk_then_open(h, target)
+
+
+## NPC hotspot'unda, x'teki oyuncunun kendi tarafında kalan konuşma noktası (oyuncu tam NPC'nin x'indeyse "taraf").
+func talk_point_for(h: Dictionary, x: float) -> float:
+	var npc_x := float(h["npc_x"])
+	var side := signf(x - npc_x)
+	if side == 0.0:
+		side = float(h["talk_side"])
+	return float(h["talk_right"]) if side > 0.0 else float(h["talk_left"])
 
 
 func _walk_then_open(h: Dictionary, x: float) -> void:
@@ -258,8 +305,14 @@ func _on_player_arrived() -> void:
 		return
 	var h := _pending
 	_pending = {}
-	if not is_nan(float(h["talk_x"])):
+	if h["npc"]:
 		player.face_towards(float(h["npc_x"]))
+		var npc := _npc_sprite(String(h["id"]))
+		start_dialogue(String(h["id"]))
+		if npc != null and dialog_box.is_open():
+			_talking_npc = npc
+			_face_npc(npc, player.position.x < npc.position.x)
+		return
 	start_dialogue(String(h["id"]))
 
 
@@ -296,6 +349,11 @@ func _on_dialog_started() -> void:
 
 func _on_dialog_finished() -> void:
 	_current = {}
+	if _talking_npc != null:
+		var npc := _talking_npc
+		_talking_npc = null
+		npc.play(_usta_start_anim)
+		_face_npc(npc, _usta_start_left)
 
 
 ## Etiketi aktif hotspot'un türüne göre doldurur ve dikdörtgeninin üst kenarının ortasına, hint_gap kadar yukarı koyar.

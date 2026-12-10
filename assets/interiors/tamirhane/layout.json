@@ -166,11 +166,7 @@
       "kind": "konus",
       "konusma_noktasi": {
         "taraf": "sag",
-        "kacin": [
-          "dolap",
-          "giris_kapisi"
-        ],
-        "note": "mesafe kodda: NPC ve oyuncunun gorunen genisliklerinin yarilari + talk_gap; 'taraf' (kapi tarafi) kacin'daki bir hotspot'a denk gelirse diger tarafa gecilir"
+        "note": "mesafe kodda: NPC ve oyuncunun gorunen genisliklerinin yarilari + talk_gap; oyuncu NPC'nin hangi tarafindaysa o tarafta kalir, 'taraf' sadece oyuncu tam NPC'nin x'indeyse kullanilir"
       }
     }
   ],
