@@ -1,17 +1,24 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/street/gf_outside_scene.gd" id="scr_outside"]
+[ext_resource type="Resource" path="res://resources/street/cadde_varis_settings.tres" id="settings"]
 [ext_resource type="PackedScene" path="res://scenes/street/cadde_1.tscn" id="cadde_1"]
 [ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
 
-[node name="DisTamirhane" type="Node2D" node_paths=PackedStringArray("street", "street_debug_camera", "camera")]
+[node name="DisTamirhane" type="Node2D" node_paths=PackedStringArray("street", "street_debug_camera", "camera", "player", "usta")]
 script = ExtResource("scr_outside")
+settings = ExtResource("settings")
 street = NodePath("Street")
 street_debug_camera = NodePath("Street/DebugCamera")
 camera = NodePath("Camera")
-street_layout_path = "res://assets/street/cadde_1/layout.json"
+player = NodePath("Player")
+usta = NodePath("Usta")
 
 [node name="Street" parent="." instance=ExtResource("cadde_1")]
+
+[node name="Player" type="AnimatedSprite2D" parent="."]
+
+[node name="Usta" type="AnimatedSprite2D" parent="."]
 
 [node name="Camera" type="Camera2D" parent="."]
 

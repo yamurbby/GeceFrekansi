@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="GFStreetSceneSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/street/gf_street_scene_settings.gd" id="1_settings"]
+[ext_resource type="Resource" path="res://resources/street/cadde_player_settings.tres" id="2_player"]
+
+[resource]
+script = ExtResource("1_settings")
+layout_path = "res://assets/street/cadde_1/layout.json"
+characters_path = "res://assets/characters/karakterler.json"
+dialogue_path = "res://data/dialogues/gece1_acilis.json"
+start_event = "cadde_varis_basla"
+player_settings = ExtResource("2_player")
+ground_y = 326.0
+walk_margin = 12.0
+camera_drag_margin = 0.2
+car_speed = 120.0
+car_brake_distance = 60.0
+player_spawn_gap = 4.0
+hotspots = Array[Dictionary]([{
+"id": "pembe_araba",
+"kind": "incele",
+"target": "car"
+}, {
+"id": "plakci",
+"kind": "incele",
+"target": "plakci_kapali"
+}, {
+"id": "tamirhane",
+"kind": "gir",
+"target": "tamirhane"
+}])
+hotspot_kinds = {
+"gir": "HINT_ENTER",
+"incele": "HINT_INSPECT"
+}
+walk_hint_key = "HINT_WALK"
+walk_hint_font_size = 8
+walk_hint_bottom_margin = 8
+walk_hint_bg_color = Color(0.05882353, 0.047058824, 0.16470589, 0.7)
+walk_hint_padding = Vector2i(2, 1)
+outside_player_gap = 8.0
+outside_pair_gap = 24.0

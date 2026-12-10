@@ -47,7 +47,8 @@ func _ready() -> void:
 	_flow = get_node(FLOW_PATH)
 	_memory = get_node(MEMORY_PATH)
 	_gf = get_node(SETTINGS_PATH)
-	var left := GFParkedView.camera_left(street_layout_path, get_viewport_rect().size.x)
+	var left := GFParkedView.camera_left(street_layout_path, get_viewport_rect().size.x,
+		street_settings.car_texture.get_width())
 	far_layer.position = Vector2(GFParkedView.layer_screen_x(left, street_settings.far_parallax_ratio), 0.0)
 	dialogue.load_file(radio_settings.dialogue_path)
 	dial.setup(dialogue.radio_data(), radio_settings.start_mhz, radio_settings.repeat_delay,

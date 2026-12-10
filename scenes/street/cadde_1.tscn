@@ -23,15 +23,16 @@
 [ext_resource type="Texture2D" path="res://assets/street/cadde_1/props/agac.png" id="tex_17"]
 [ext_resource type="Texture2D" path="res://assets/street/cadde_1/props/saksi_1.png" id="tex_18"]
 [ext_resource type="Texture2D" path="res://assets/street/cadde_1/props/saksi_2.png" id="tex_19"]
-[ext_resource type="Texture2D" path="res://assets/street/cadde_1/car/pembe_araba.png" id="tex_20"]
+[ext_resource type="Texture2D" path="res://assets/car/pembe_araba_cadde.png" id="tex_20"]
 
-[node name="Cadde1" type="Node2D" node_paths=PackedStringArray("far_layer", "back_layer", "garage_sign", "records_sign")]
+[node name="Cadde1" type="Node2D" node_paths=PackedStringArray("far_layer", "back_layer", "garage_sign", "records_sign", "car")]
 script = ExtResource("scr_street")
 settings = ExtResource("settings")
 far_layer = NodePath("Far")
 back_layer = NodePath("Back")
 garage_sign = NodePath("Signs/GarageSign")
 records_sign = NodePath("Signs/RecordsSign")
+car = NodePath("Car")
 
 [node name="Sky" type="CanvasLayer" parent="."]
 layer = -1

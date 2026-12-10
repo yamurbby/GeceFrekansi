@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="GFStreetSettings" format=3]
 
 [ext_resource type="Script" path="res://scripts/street/gf_street_settings.gd" id="1_settings"]
+[ext_resource type="Texture2D" path="res://assets/car/pembe_araba_cadde.png" id="2_car"]
 
 [resource]
 script = ExtResource("1_settings")
@@ -11,6 +12,7 @@ sky_bottom_color = Color(0.2, 0.09411765, 0.32941177, 1)
 star_count = 140
 star_max_y = 190
 star_seed = 7
+car_texture = ExtResource("2_car")
 sign_color_garage = Color(1, 0.8039216, 0.50980395, 1)
 sign_color_records = Color(1, 0.50980395, 0.7058824, 1)
 debug_pan_speed = 120.0

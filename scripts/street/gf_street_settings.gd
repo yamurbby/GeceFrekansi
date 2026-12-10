@@ -20,6 +20,10 @@ extends Resource
 ## Yıldız yerleşiminin rastgele tohumu; aynı tohum her açılışta aynı gökyüzünü verir.
 @export var star_seed: int = 0
 
+@export_group("Car")
+## Pembe arabanın caddedeki görseli (Car düğümü ve park görüşü bunu kullanır).
+@export var car_texture: Texture2D
+
 @export_group("Signs")
 ## Tamirhane tabelasının yazı rengi.
 @export var sign_color_garage: Color = Color.WHITE

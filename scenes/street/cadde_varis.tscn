@@ -1,7 +1,38 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/street/gf_street_scene.gd" id="scr_scene"]
+[ext_resource type="Script" path="res://scripts/interiors/gf_room_player.gd" id="scr_player"]
+[ext_resource type="Resource" path="res://resources/street/cadde_varis_settings.tres" id="settings"]
+[ext_resource type="Resource" path="res://resources/street/cadde_player_settings.tres" id="player_settings"]
+[ext_resource type="PackedScene" path="res://scenes/street/cadde_1.tscn" id="cadde_1"]
 [ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
 
-[node name="CaddeVaris" type="Node2D"]
+[node name="CaddeVaris" type="Node2D" node_paths=PackedStringArray("street", "street_debug_camera", "camera", "player", "hint", "walk_hint", "dialog_box")]
+script = ExtResource("scr_scene")
+settings = ExtResource("settings")
+street = NodePath("Street")
+street_debug_camera = NodePath("Street/DebugCamera")
+camera = NodePath("Camera")
+player = NodePath("Player")
+hint = NodePath("Hint")
+walk_hint = NodePath("WalkHintLayer/WalkHint")
+dialog_box = NodePath("DialogBox")
+
+[node name="Street" parent="." instance=ExtResource("cadde_1")]
+
+[node name="Player" type="Node2D" parent="." node_paths=PackedStringArray("sprite")]
+script = ExtResource("scr_player")
+settings = ExtResource("player_settings")
+sprite = NodePath("Sprite")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Player"]
+
+[node name="Camera" type="Camera2D" parent="."]
+
+[node name="Hint" type="Label" parent="."]
+
+[node name="WalkHintLayer" type="CanvasLayer" parent="."]
+
+[node name="WalkHint" type="Label" parent="WalkHintLayer"]
 
 [node name="DialogBox" parent="." instance=ExtResource("dialog_box")]

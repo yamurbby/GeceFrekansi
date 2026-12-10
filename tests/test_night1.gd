@@ -112,7 +112,7 @@ func _run() -> void:
 
 	# --- Bölüm 2-5: dış sahne
 	var outside := current_scene as GFOutsideScene
-	_check(outside.camera.is_current() and outside.camera.position == Vector2(41, 0), "kamera araba ortada sabit (%s)" % outside.camera.position)
+	_check(outside.camera.is_current() and outside.camera.position == Vector2(42, 0), "kamera araba ortada sabit (%s)" % outside.camera.position)
 	_check(not outside.street_debug_camera.enabled, "caddenin test kamerası kapalı")
 	var far_outside := _far_screen_x()
 	_check(_flow.fade.modulate.a == 0.0, "ekran açıldı")

@@ -1,13 +1,15 @@
 class_name GFStreet
 extends Node2D
 ## Bir caddenin kök düğümü. Ayar dosyasındaki parallax oranlarını far ve back katmanlarına,
-## tabela renklerini tabela yazılarına uygular.
+## tabela renklerini tabela yazılarına, arabanın görselini Car düğümüne uygular.
 
 @export var settings: GFStreetSettings
 @export var far_layer: Parallax2D
 @export var back_layer: Parallax2D
 @export var garage_sign: Label
 @export var records_sign: Label
+## Pembe araba (sol üst köşesi park yeri; görseli ayardan).
+@export var car: Sprite2D
 
 
 func _ready() -> void:
@@ -15,3 +17,4 @@ func _ready() -> void:
 	back_layer.scroll_scale = Vector2.ONE * settings.back_parallax_ratio
 	garage_sign.add_theme_color_override(&"font_color", settings.sign_color_garage)
 	records_sign.add_theme_color_override(&"font_color", settings.sign_color_records)
+	car.texture = settings.car_texture

@@ -181,9 +181,14 @@ func _update_hint() -> void:
 
 ## x'i yatay aralığında içeren en dar hotspot; yoksa boş sözlük.
 func _find_hotspot(x: float) -> Dictionary:
+	return find_hotspot(_hotspots, x)
+
+
+## hotspots listesinde ("x_min", "x_max" anahtarlı) x'i içeren en dar hotspot; yoksa boş sözlük.
+static func find_hotspot(hotspots: Array[Dictionary], x: float) -> Dictionary:
 	var best: Dictionary = {}
 	var best_width := INF
-	for h in _hotspots:
+	for h in hotspots:
 		if x >= h["x_min"] and x <= h["x_max"]:
 			var width: float = h["x_max"] - h["x_min"]
 			if width < best_width:
