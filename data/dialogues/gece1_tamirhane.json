@@ -1,6 +1,6 @@
 {
  "scene": "gece1_tamirhane",
- "note": "speaker 'oyuncu' sağda, diğerleri solda. portrait = assets/characters/<speaker>/<portrait>.png. 'set' hafıza bayraklarını yazar.",
+ "note": "speaker 'oyuncu' sağda, diğerleri solda. portrait = assets/characters/<speaker>/<portrait>.png. 'set' hafıza bayraklarını yazar. hotspot_start case'lerinde 'equals' verilirse bayrak o değere eşit olmalı.",
  "hotspot_start": {
   "usta": {
    "cases": [
@@ -15,24 +15,81 @@
    ],
    "else": "usta_tekrar"
   },
-  "ilan_panosu": "afis_1",
-  "radyo": "radyo_1",
-  "takvim": "takvim_1",
-  "mavi_araba": "mavi_1",
+  "ilan_panosu": {
+   "cases": [
+    {
+     "if_not": "usta_ilk_konusma_bitti",
+     "start": "afis_once"
+    },
+    {
+     "if": "usta_araba_soruldu",
+     "start": "afis_araba_1"
+    }
+   ],
+   "else": "afis_1"
+  },
+  "radyo": {
+   "cases": [
+    {
+     "if_not": "usta_ilk_konusma_bitti",
+     "start": "radyo_once"
+    }
+   ],
+   "else": "radyo_1"
+  },
+  "takvim": {
+   "cases": [
+    {
+     "if_not": "usta_ilk_konusma_bitti",
+     "start": "takvim_once"
+    }
+   ],
+   "else": "takvim_1"
+  },
+  "mavi_araba": {
+   "cases": [
+    {
+     "if_not": "usta_ilk_konusma_bitti",
+     "start": "mavi_once"
+    }
+   ],
+   "else": "mavi_1"
+  },
   "alet_panosu": "alet_1",
   "cay": "cay_1",
-  "dolap": "dolap_1",
+  "dolap": {
+   "cases": [
+    {
+     "if_not": "usta_ilk_konusma_bitti",
+     "start": "dolap_once"
+    },
+    {
+     "if": "battaniye_alindi",
+     "start": "dolap_alindi"
+    }
+   ],
+   "else": "dolap_1"
+  },
   "pencere": "pencere_1",
   "hortum_alet": "hortum_1",
   "garaj_kapisi": "garaj_1",
   "giris_kapisi": {
    "cases": [
     {
-     "if": "usta_karar_bitti",
-     "start": "kapanis_1"
+     "if_not": "usta_ilk_konusma_bitti",
+     "start": "kapi_1"
+    },
+    {
+     "if_not": "battaniye_alindi",
+     "start": "kapi_battaniye"
+    },
+    {
+     "if": "usta_giris",
+     "equals": "uyumuyor",
+     "start": "kapanis_uyumuyor"
     }
    ],
-   "else": "kapi_1"
+   "else": "kapanis_1"
   }
  },
  "nodes": {
@@ -54,15 +111,24 @@
    "choices": [
     {
      "text": "G1_SEC_ISIK",
-     "next": "giris_a"
+     "next": "giris_a",
+     "set": {
+      "usta_giris": "isik"
+     }
     },
     {
      "text": "G1_SEC_SANS",
-     "next": "giris_b"
+     "next": "giris_b",
+     "set": {
+      "usta_giris": "uyumuyor"
+     }
     },
     {
      "text": "G1_SEC_SAAT",
-     "next": "giris_c"
+     "next": "giris_c",
+     "set": {
+      "usta_giris": "saat"
+     }
     }
    ]
   },
@@ -204,7 +270,10 @@
    "speaker": "oyuncu",
    "portrait": "portre_normal",
    "text": "G1_DOLAP",
-   "next": null
+   "next": null,
+   "set": {
+    "battaniye_alindi": true
+   }
   },
   "pencere_1": {
    "speaker": "oyuncu",
@@ -227,7 +296,7 @@
   "kapi_1": {
    "speaker": "oyuncu",
    "portrait": "portre_normal",
-   "text": "G1_KAPI",
+   "text": "G1_KAPI_ONCE",
    "next": null
   },
   "araba_1": {
@@ -361,10 +430,10 @@
      }
     },
     {
-     "text": "G1_SEC_KAPATIR",
+     "text": "G1_SEC_HAL",
      "next": "sinyal_c",
      "set": {
-      "usta_radyo": "kapatti"
+      "usta_radyo": "hal_sordu"
      }
     }
    ]
@@ -384,7 +453,7 @@
   "sinyal_c": {
    "speaker": "usta",
    "portrait": "portre_huzunlu",
-   "text": "G1_USTA_SAGOL",
+   "text": "G1_USTA_YORGUNUM",
    "next": "karar_1"
   },
   "karar_1": {
@@ -462,7 +531,8 @@
    "text": "G1_USTA_BATTANIYE",
    "next": null,
    "set": {
-    "usta_karar_bitti": true
+    "usta_karar_bitti": true,
+    "usta_ilk_konusma_bitti": true
    },
    "action": {
     "type": "fade_to",
@@ -496,6 +566,77 @@
    "portrait": "portre_ciddi",
    "text": "G1_USTA_SONRA",
    "next": null
+  },
+  "afis_once": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_AFIS_ONCE",
+   "next": null
+  },
+  "afis_araba_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_AFIS_O",
+   "next": "afis_araba_2"
+  },
+  "afis_araba_2": {
+   "speaker": "usta",
+   "portrait": "portre_huzunlu",
+   "text": "G1_AFIS_U1",
+   "next": "afis_araba_3"
+  },
+  "afis_araba_3": {
+   "speaker": "usta",
+   "portrait": "portre_huzunlu",
+   "text": "G1_AFIS_U2_ARABA",
+   "next": null
+  },
+  "radyo_once": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_RADYO_ONCE",
+   "next": null
+  },
+  "takvim_once": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_TAKVIM_ONCE",
+   "next": null
+  },
+  "mavi_once": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_MAVI_ONCE",
+   "next": null
+  },
+  "dolap_once": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_DOLAP_ONCE",
+   "next": null
+  },
+  "dolap_alindi": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_DOLAP_ALINDI",
+   "next": null
+  },
+  "kapi_battaniye": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_KAPI_BATTANIYE",
+   "next": null
+  },
+  "kapanis_uyumuyor": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_UYUMAM",
+   "next": "kapanis_2",
+   "action": {
+    "type": "fade_to",
+    "target": "araba_ici",
+    "start": null
+   }
   }
  },
  "speakers": {

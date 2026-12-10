@@ -95,7 +95,7 @@ func _run() -> void:
 	_check(not _box.is_open(), "başta diyalog kapalı")
 
 	# --- Usta: ilk kez -> giris_1
-	await _go_to(670)
+	await _go_to(1530)
 	_check(_room.hint.visible, "usta ipucu görünüyor")
 	await _press(&"interact")
 	_check(_box.is_open() and _box.current_node_id() == "giris_1", "usta ilk başlangıç giris_1 (%s)" % _box.current_node_id())
@@ -193,10 +193,40 @@ func _run() -> void:
 	_check(d.start_node_for("usta", _memory) == "usta_tekrar", "usta: giriş bitti, karar yok -> usta_tekrar (else)")
 	_memory.set_flag("usta_karar_bitti", true)
 	_check(d.start_node_for("usta", _memory) == "usta_sonra", "usta: karar bitti -> usta_sonra")
-	_check(d.start_node_for("giris_kapisi", _memory) == "kapanis_1", "giris_kapisi: karar bitti -> kapanis_1")
 	_memory.clear()
-	_check(d.start_node_for("giris_kapisi", _memory) == "kapi_1", "giris_kapisi: karar yok -> kapi_1")
-	_check(d.start_node_for("radyo", _memory) == "radyo_1", "düz başlangıç radyo_1")
+	_check(d.start_node_for("alet_panosu", _memory) == "alet_1", "düz başlangıç alet_1")
+	# İncelemeler: usta_ilk_konusma_bitti'den önce sadece iç ses, sonra Usta da konuşur
+	var once := {"ilan_panosu": "afis_once", "radyo": "radyo_once", "takvim": "takvim_once",
+		"mavi_araba": "mavi_once", "dolap": "dolap_once", "giris_kapisi": "kapi_1"}
+	for id: String in once:
+		_check(d.start_node_for(id, _memory) == once[id], "önce: %s -> %s" % [id, once[id]])
+	_memory.set_flag("usta_ilk_konusma_bitti", true)
+	var after := {"ilan_panosu": "afis_1", "radyo": "radyo_1", "takvim": "takvim_1",
+		"mavi_araba": "mavi_1", "dolap": "dolap_1", "giris_kapisi": "kapi_battaniye"}
+	for id: String in after:
+		_check(d.start_node_for(id, _memory) == after[id], "sonra: %s -> %s" % [id, after[id]])
+	_memory.set_flag("usta_araba_soruldu", true)
+	_check(d.start_node_for("ilan_panosu", _memory) == "afis_araba_1", "araba soruldu: afişin uzun sürümü")
+	_memory.set_flag("usta_araba_soruldu", false)
+	_check(d.start_node_for("ilan_panosu", _memory) == "afis_1", "araba sorulmadı (false): kısa sürüm")
+	_memory.set_flag("battaniye_alindi", true)
+	_check(d.start_node_for("dolap", _memory) == "dolap_alindi", "battaniye alındı: dolap_alindi")
+	_check(d.start_node_for("giris_kapisi", _memory) == "kapanis_1", "battaniye alındı: kapı -> kapanis_1")
+	for v in ["isik", "saat"]:
+		_memory.set_flag("usta_giris", v)
+		_check(d.start_node_for("giris_kapisi", _memory) == "kapanis_1", "usta_giris %s -> kapanis_1" % v)
+	_memory.set_flag("usta_giris", "uyumuyor")
+	_check(d.start_node_for("giris_kapisi", _memory) == "kapanis_uyumuyor", "usta_giris uyumuyor -> kapanis_uyumuyor")
+	_check(d.get_node_data("kapanis_uyumuyor")["text"] == "G1_USTA_UYUMAM"
+		and d.get_node_data("kapanis_uyumuyor")["next"] == "kapanis_2", "uyumuyor kapanışı radyoya devam ediyor")
+	_check(d.get_node_data("dolap_1")["set"] == {"battaniye_alindi": true}, "dolap_1 battaniye_alindi yazıyor")
+	_check(d.get_node_data("karar_5")["set"].get("usta_ilk_konusma_bitti") == true, "battaniye satırı usta_ilk_konusma_bitti yazıyor")
+	var radio_c: Dictionary = d.get_node_data("sinyal_secim")["choices"][2]
+	_check(radio_c["text"] == "G1_SEC_HAL" and radio_c["set"] == {"usta_radyo": "hal_sordu"}, "radyo C: hal_sordu")
+	var giris: Array = d.get_node_data("giris_secim")["choices"]
+	_check(giris[0]["set"] == {"usta_giris": "isik"} and giris[1]["set"] == {"usta_giris": "uyumuyor"}
+		and giris[2]["set"] == {"usta_giris": "saat"}, "giriş seçimi usta_giris yazıyor")
+	_memory.clear()
 	# Eski biçim
 	var old := GFDialogue.new()
 	old._starts = {"x": {"if_not": "f", "start": "a", "else": "b"}}

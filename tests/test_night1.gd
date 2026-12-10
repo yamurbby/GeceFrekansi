@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless test: 1. gecenin baştan sona akışı, gerçek tuş olaylarıyla.
-## Tamirhane içi (Usta ile giriş) -> dis_tamirhane (araba, sinyal, karar) -> ic_tamirhane (bayraklar korunur,
-## giriş kapısında kapanış) -> araba_ici (radyo) -> end_night (gece başlığı ekranı "2. GECE") -> ana menü.
+## Tamirhane içi (incelemelerin "önce" sürümü, Usta ile giriş) -> dis_tamirhane (araba, sinyal, karar) ->
+## ic_tamirhane (bayraklar korunur, incelemelerin "sonra" sürümü, battaniyesiz kapı, dolaptan battaniye, kapıda
+## "[E] Arabaya dön", usta_giris = uyumuyor kapanışı) -> araba_ici (radyo) -> end_night ("2. GECE") -> ana menü.
 ## Çalıştırma: --headless --path . --script res://tests/test_night1.gd
 
 const TAMIRHANE := "res://scenes/interiors/tamirhane.tscn"
@@ -69,6 +70,16 @@ func _choose(index: int) -> void:
 	await _press(&"dialog_next")
 
 
+## Hotspot'a gider, E ile açar, düğümleri sırayla okur ve kapatır.
+func _inspect(room: GFRoom, x: float, expected: Array[String]) -> void:
+	room.player.position.x = x
+	await _frames(2)
+	await _press(&"interact")
+	await _read_through(expected)
+	await _press(&"dialog_next")
+	_check(not _box().is_open(), "%s kapandı" % expected[expected.size() - 1])
+
+
 func _scene_path() -> String:
 	return current_scene.scene_file_path if current_scene != null else ""
 
@@ -96,21 +107,36 @@ func _run() -> void:
 	await scene_changed
 	await _frames(2)
 
-	# --- Bölüm 1: tamirhane içi, Usta ile giriş
+	# --- Bölüm 1: tamirhane içi. Usta girişin yakınında, ilk ekranda; önce incelemeler (sadece iç ses)
 	var room := current_scene as GFRoom
-	room.player.position.x = 670
+	_check(room.usta.position == Vector2(1530, 352) and room.usta.animation == &"parca_silme", "Usta girişin yakınında, tezgah pozunda")
+	_check(absf(room.usta.position.x - room.camera.get_screen_center_position().x) < 320.0, "Usta ilk ekranda")
+	await _inspect(room, 1210, ["afis_once"])
+	await _inspect(room, 1265, ["radyo_once"])
+	await _inspect(room, 1370, ["takvim_once"])
+	await _inspect(room, 800, ["mavi_once"])
+	await _inspect(room, 1619, ["dolap_once"])
+	_check(_memory.get_flag("battaniye_alindi") == null, "konuşmadan önce dolap battaniye vermiyor")
+	room.player.position.x = 1730
+	await _frames(2)
+	_check(room._current.get("id") == "giris_kapisi" and not room.hint.visible, "kapıda etiket yok")
+	await _inspect(room, 1730, ["kapi_1"])
+	_check(_scene_path() == TAMIRHANE and not _flow.is_busy(), "konuşmadan önce kapı geceyi bitirmiyor")
+	# Usta ile giriş
+	room.player.position.x = 1530
 	await _frames(2)
 	await _press(&"interact")
 	await _read_through(["giris_1", "giris_2", "giris_secim"])
-	await _choose(0)
-	await _read_through(["giris_a", "giris_3", "giris_4", "giris_5"])
+	await _choose(1)
+	_check(_memory.get_flag("usta_giris") == "uyumuyor", "usta_giris = uyumuyor")
+	await _read_through(["giris_b", "giris_3", "giris_4", "giris_5"])
 	await _press(&"dialog_next")
 	_check(_flow.is_busy(), "giris_5 geçilince kararma başladı")
 	_check(_memory.get_flag("usta_giris_bitti") == true, "usta_giris_bitti yazıldı")
 	var ok := await _wait_until(func() -> bool: return not _flow.is_busy(), 3.0)
 	_check(ok and _scene_path() == "res://scenes/street/dis_tamirhane.tscn", "dis_tamirhane'ye geçildi (%s)" % _scene_path())
 
-	# --- Bölüm 2-5: dış sahne
+	# --- Bölüm 2-4: dış sahne
 	var outside := current_scene as GFOutsideScene
 	_check(outside.camera.is_current() and outside.camera.position == Vector2(42, 0), "kamera araba ortada sabit (%s)" % outside.camera.position)
 	_check(not outside.street_debug_camera.enabled, "caddenin test kamerası kapalı")
@@ -123,36 +149,49 @@ func _run() -> void:
 	await _choose(0)
 	_check(_memory.get_flag("usta_araba_soruldu") == true, "usta_araba_soruldu = true")
 	await _read_through(["araba_d", "sinyal_1", "sinyal_2", "sinyal_3", "sinyal_secim"])
-	await _choose(1)
-	_check(_memory.get_flag("usta_radyo") == "soru", "usta_radyo = soru")
-	await _read_through(["sinyal_b", "karar_1", "karar_2", "karar_secim"])
+	_check(_box().choices_box.count() == 3, "radyo seçimi açık")
+	await _choose(2)
+	_check(_memory.get_flag("usta_radyo") == "hal_sordu", "usta_radyo = hal_sordu")
+	await _read_through(["sinyal_c", "karar_1", "karar_2", "karar_secim"])
 	await _choose(2)
 	_check(_memory.get_flag("ilk_gece_cevap") == "kisa", "ilk_gece_cevap = kisa")
 	await _read_through(["karar_c", "karar_3", "karar_4", "karar_5"])
 	_check(_memory.get_flag("usta_karar_bitti") == true, "usta_karar_bitti yazıldı")
+	_check(_memory.get_flag("usta_ilk_konusma_bitti") == true, "battaniye satırından sonra usta_ilk_konusma_bitti")
 	await _press(&"dialog_next")
 	ok = await _wait_until(func() -> bool: return not _flow.is_busy(), 3.0)
 	_check(ok and _scene_path() == TAMIRHANE, "ic_tamirhane'ye geçildi")
 
-	# --- İç: bayraklar korunur, oyuncu giriş kapısının yanında, diyalog yok
+	# --- Bölüm 5: içeride incelemelerin "sonra" sürümleri, battaniye, sonra kapı
 	room = current_scene as GFRoom
 	_check(not _box().is_open(), "içeride diyalog kapalı (start null)")
 	_check(room.player.position == Vector2(1640, 352), "oyuncu giriş kapısının yanında (%s)" % room.player.position)
 	_check(_memory.get_flag("usta_giris_bitti") == true and _memory.get_flag("ilk_gece_cevap") == "kisa", "bayraklar korundu")
-	room.player.position.x = 670
+	await _inspect(room, 1530, ["usta_sonra"])
+	await _inspect(room, 1210, ["afis_araba_1", "afis_araba_2", "afis_araba_3"])
+	await _inspect(room, 1265, ["radyo_1", "radyo_2", "radyo_3", "radyo_4"])
+	await _inspect(room, 1370, ["takvim_1", "takvim_2"])
+	await _inspect(room, 800, ["mavi_1", "mavi_2", "mavi_3"])
+	# Battaniye alınmadan kapı: iç ses, gece bitmez, etiket yok
+	room.player.position.x = 1730
 	await _frames(2)
-	await _press(&"interact")
-	_check(_node() == "usta_sonra", "Usta artık usta_sonra")
-	await _press(&"dialog_next")
-	_check(not _box().is_open(), "usta_sonra kapandı")
-	# Giriş kapısına yürü
+	_check(not room.hint.visible, "battaniye yokken kapıda etiket yok")
+	await _inspect(room, 1730, ["kapi_battaniye"])
+	_check(_scene_path() == TAMIRHANE and not _flow.is_busy(), "battaniyesiz gece bitmedi")
+	# Dolap: battaniyeyi al
+	await _inspect(room, 1619, ["dolap_1"])
+	_check(_memory.get_flag("battaniye_alindi") == true, "battaniye_alindi = true")
+	await _inspect(room, 1619, ["dolap_alindi"])
+	# Kapıya yürü: "[E] Arabaya dön"
 	room.player.position.x = 1650
 	Input.action_press(&"move_right")
 	ok = await _wait_until(func() -> bool: return room._current.get("id") == "giris_kapisi", 2.0)
 	Input.action_release(&"move_right")
+	await _frames(2)
 	_check(ok, "yürüyerek giriş kapısına gelindi (x=%.0f)" % room.player.position.x)
+	_check(room.hint.visible and room.hint.tr(room.hint.text) == "[E] Arabaya dön", "kapıda [E] Arabaya dön")
 	await _press(&"interact")
-	_check(_node() == "kapanis_1", "giriş kapısı -> kapanis_1")
+	_check(_node() == "kapanis_uyumuyor", "usta_giris uyumuyor: kapanis_uyumuyor (%s)" % _node())
 	await _press(&"dialog_next")
 	ok = await _wait_until(func() -> bool: return not _flow.is_busy(), 3.0)
 	_check(ok and _scene_path() == "res://scenes/car/araba_ici.tscn", "araba_ici'ne geçildi (%s)" % _scene_path())

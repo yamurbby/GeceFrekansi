@@ -1,6 +1,7 @@
 extends SceneTree
 ## Headless test: tamirhane sahnesini yükler; yürüme, sınır, flip, animasyon, hotspot seçimi ve ipucu etiketini
-## (konum, tür metni, kutu) kontrol eder.
+## (konum, tür metni, kutu) kontrol eder. Usta girişin yakınında (anim_parca_silme); giriş kapısının etiketi sadece
+## battaniye_alindi doğruyken görünür ("[E] Arabaya dön").
 ## Çalıştırma: --headless --path . --script res://tests/test_tamirhane.gd
 
 var _fails := 0
@@ -34,6 +35,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var memory := root.get_node("GFMemory")
+	memory.clear()
 	var room: GFRoom = load("res://scenes/interiors/tamirhane.tscn").instantiate()
 	root.add_child(room)
 	await _frames(2)
@@ -44,26 +47,43 @@ func _run() -> void:
 	_check(spr.animation == &"bekleme" and spr.is_playing(), "bekleme oynuyor")
 	_check(spr.sprite_frames.get_frame_count(&"yurume") == 8, "yurume 8 kare")
 	_check(spr.sprite_frames.get_frame_count(&"bekleme") == 4, "bekleme 4 kare")
-	_check(room.usta.position == Vector2(670, 352) and room.usta.is_playing() and not room.usta.flip_h, "usta yerinde, oynuyor, sağa bakıyor")
-	_check(room.usta.offset == Vector2(-30, -174), "usta feet offset %s" % room.usta.offset)
+	_check(room.usta.position == Vector2(1530, 352) and room.usta.is_playing() and not room.usta.flip_h, "usta girişin yakınında, oynuyor, sağa bakıyor")
+	_check(room.usta.animation == &"parca_silme" and room.usta.sprite_frames.get_frame_count(&"parca_silme") == 4, "usta tezgah pozunda (parca_silme)")
+	_check(room.usta.offset == Vector2(-45, -161), "usta feet offset %s" % room.usta.offset)
+	var view_left := 1640.0 - 320.0
+	_check(room.usta.position.x - 45.0 >= view_left, "usta ilk ekranda (sol kenar %.0f)" % view_left)
 	_check(room.camera.limit_right == 1811 and room.camera.limit_bottom == 360, "kamera sınırları")
 	# 1640 dolap aralığında (1590-1648, üst kenar 138), tür incele
 	_check(room._current.get("id") == "dolap" and room.hint.visible, "dolap ipucu görünüyor")
 	_check_hint(room, "HINT_INSPECT", "[E] İncele", 1619.0, 138.0)
 	_check(room._find_hotspot(1260).get("id") == "radyo", "çakışmada radyo")
 	_check(room._find_hotspot(1450).get("id") == "cay", "çakışmada cay")
-	_check(room._find_hotspot(670).get("id") == "usta", "çakışmada usta (mavi_araba içinde)")
+	_check(room._find_hotspot(670).get("id") == "mavi_araba", "670 artık mavi araba")
+	_check(room._find_hotspot(1530).get("id") == "usta", "çakışmada usta (alet_panosu içinde)")
+	_check(room._find_hotspot(1565).get("id") == "alet_panosu", "1565 alet panosu")
 	_check(room._find_hotspot(1100).is_empty(), "1100'de hotspot yok")
 	var box := room.hint.get_theme_stylebox(&"normal") as StyleBoxFlat
 	_check(box != null and box.bg_color == room.settings.hint_bg_color, "kutu rengi ayardan")
 	_check(box != null and box.content_margin_left == 2 and box.content_margin_top == 1, "kutu kenar boşluğu ayardan")
-	# Usta: 610-730, üst kenar 180, tür konus
-	p.position.x = 670
+	# Usta: 1500-1560, üst kenar 190, tür konus
+	p.position.x = 1530
 	await _frames(2)
-	_check_hint(room, "HINT_TALK", "[E] Konuş", 670.0, 180.0)
+	_check_hint(room, "HINT_TALK", "[E] Konuş", 1530.0, 190.0)
 	TranslationServer.set_locale("en")
 	_check(room.hint.tr(room.hint.text) == "[E] Talk", "en: [E] Talk")
 	TranslationServer.set_locale("tr")
+	# Giriş kapısı (1660-1800, üst kenar 82): battaniye alınmadan etiket yok, alınınca "[E] Arabaya dön"
+	p.position.x = 1730
+	await _frames(2)
+	_check(room._current.get("id") == "giris_kapisi" and not room.hint.visible, "battaniye yokken kapıda etiket yok")
+	memory.set_flag("battaniye_alindi", true)
+	room._current = {}
+	await _frames(2)
+	_check_hint(room, "HINT_BACK_TO_CAR", "[E] Arabaya dön", 1730.0, 82.0)
+	TranslationServer.set_locale("en")
+	_check(room.hint.tr(room.hint.text) == "[E] Back to the car", "en: [E] Back to the car")
+	TranslationServer.set_locale("tr")
+	memory.clear()
 	p.position.x = 1640
 	await _frames(2)
 

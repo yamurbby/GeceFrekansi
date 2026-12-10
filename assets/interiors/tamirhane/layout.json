@@ -37,10 +37,11 @@
     "note": "1. gece araba tamirhanenin ONUNDE (caddede) kalir; 2. gece garaj kapisindan iceri alinmis olur ve burada durur"
   },
   "usta_start": {
-    "x": 670,
+    "x": 1530,
     "y_feet": 352,
     "facing": "right",
-    "pose": "liftteki arabanin on tekerleginde calisiyor (araba yukari tasindi, Usta onunde durur)"
+    "sheet": "anim_parca_silme",
+    "pose": "1. gece: giris kapisinin yakininda, dolabin solunda, elindeki parcayi bezle siliyor (tezgah pozu); mavi araba liftte kalir"
   },
   "hotspots": [
     {
@@ -151,14 +152,15 @@
         1800,
         330
       ],
-      "kind": "incele"
+      "kind": "arabaya_don",
+      "hint_if": "battaniye_alindi"
     },
     {
       "id": "usta",
       "rect": [
-        610,
-        180,
-        730,
+        1500,
+        190,
+        1560,
         352
       ],
       "kind": "konus"
@@ -174,6 +176,7 @@
   ],
   "hotspot_kinds": {
     "incele": "HINT_INSPECT",
-    "konus": "HINT_TALK"
+    "konus": "HINT_TALK",
+    "arabaya_don": "HINT_BACK_TO_CAR"
   }
 }

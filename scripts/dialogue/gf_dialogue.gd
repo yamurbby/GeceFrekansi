@@ -6,6 +6,8 @@ extends RefCounted
 ##   { "if_not": "<bayrak>", "start": "<id>", "else": "<id>" }  — eski biçim
 ##   { "cases": [ { "if" | "if_not": "<bayrak>", "start": "<id>" }, ... ], "else": "<id>" }
 ##     — sırayla ilk uyan case çalışır; hiçbiri uymazsa else.
+##     Case'te "equals" da varsa ("if" ile): bayrak o değere eşit olmalı (örn. { "if": "usta_giris",
+##     "equals": "uyumuyor", "start": ... }).
 ## Bir bayrak "doğru" sayılır: true, boş olmayan metin, sıfır olmayan sayı. Yazılmamış ya da false ise yanlış.
 ## Hafıza (GFMemory autoload'u) parametre olarak gelir; autoload adı --script/--check-only modlarında derlenmediği için
 ## sınıf içinde global adla kullanılmaz.
@@ -102,7 +104,10 @@ static func is_flag_true(value: Variant) -> bool:
 
 func _case_matches(c: Dictionary, memory: Node) -> bool:
 	if c.has("if"):
-		return is_flag_true(memory.get_flag(String(c["if"])))
+		var value: Variant = memory.get_flag(String(c["if"]))
+		if c.has("equals"):
+			return value != null and typeof(value) == typeof(c["equals"]) and value == c["equals"]
+		return is_flag_true(value)
 	if c.has("if_not"):
 		return not is_flag_true(memory.get_flag(String(c["if_not"])))
 	push_error("GFDialogue: case'te if ya da if_not yok.")

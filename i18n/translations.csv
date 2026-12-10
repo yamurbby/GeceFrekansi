@@ -55,3 +55,16 @@ ACT_DIALOG_UP,Yukarı,Up
 ACT_DIALOG_DOWN,Aşağı,Down
 HINT_PRESS_KEY,Bir tuşa bas (Esc: iptal),Press a key (Esc: cancel)
 HINT_SETTINGS_KEYS,Q/E: Sekme   W/S: Gez   A/D: Değiştir   Esc: Geri,Q/E: Tab   W/S: Navigate   A/D: Change   Esc: Back
+G1_AFIS_ONCE,Gece Frekansı… Sabaha kadar buradayız. Eski bir radyo programının afişi. Güneşten solmuş ama kimse indirmemiş.,"Night Frequency… Here till morning. A poster for an old radio show. Faded by the sun, but nobody ever took it down."
+G1_AFIS_U2_ARABA,…Bu arabanın radyosu da hep bu kanala ayarlıydı.,…This car's radio was always tuned to this station too.
+G1_RADYO_ONCE,Fişi takılı ama kapalı. Tamircilerin radyosu hep açık olur sanırdım.,It's plugged in but switched off. I thought a mechanic's radio was always on.
+G1_TAKVIM_ONCE,Birkaç yıl geride kalmış. Ya burada zaman durmuş ya da kimse sayfayı çevirmeye üşenmiş.,A few years behind. Either time stopped in here or nobody could be bothered to turn the page.
+G1_MAVI_ONCE,"Lastikleri inmiş, üstü toz. Sahibi onu uzun zamandır görmeye gelmemiş.","Flat tyres, covered in dust. Its owner hasn't come to see it in a long time."
+G1_DOLAP_ONCE,Kapalı bir dolap. Başkasının dolabını karıştıracak kadar samimi değiliz henüz.,A closed locker. We're not close enough yet for me to go through his things.
+G1_DOLAP_ALINDI,Etiketli battaniyeler. Birini aldım bile.,Labelled blankets. I've already taken one.
+G1_SEC_HAL,Sen iyi misin? Yüzün bembeyaz oldu.,Are you okay? You've gone white as a sheet.
+G1_USTA_YORGUNUM,Yorgunum. Kapat şunu.,I'm tired. Turn that off.
+G1_KAPI_ONCE,Battaniyeyi almayı unuttum. Ne kadar unutkan oldum son günlerde.,I forgot to take the blanket. I've been so forgetful lately.
+G1_KAPI_BATTANIYE,Battaniyeyi unutmayayım. Gölge üşür.,Mustn't forget the blanket. Gölge will get cold.
+G1_USTA_UYUMAM,Ben de uyumam zaten. Sen uyu. Yarın gece.,I don't sleep anyway. You get some sleep. Tomorrow night.
+HINT_BACK_TO_CAR,[E] Arabaya dön,[E] Back to the car

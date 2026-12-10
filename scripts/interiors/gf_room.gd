@@ -3,10 +3,14 @@ extends Node2D
 ## Bir iç mekânın kök düğümü. layout.json'dan zemini, oyuncu başlangıcını, Usta'nın yerini ve hotspot'ları okur.
 ## Oyuncunun x'i bir hotspot'un yatay aralığındaysa o hotspot'un üstünde, türüne göre çevrilmiş ipucu etiketini
 ## gösterir; interact basılınca o hotspot'un diyaloğunu başlatır. Aralıklar çakışırsa en dar aralık kazanır.
+## Hotspot'ta "hint_if" bayrağı varsa etiket sadece o bayrak doğruyken görünür (E yine çalışır).
+## Usta'nın pozu layout'taki usta_start.sheet sayfasıdır (karakterler.json).
 ## Diyalog açıkken ya da sahne geçişi sürerken (GFFlow) oyuncu yürümez, ipucu gizlenir ve E yok sayılır.
 
 const PLAYER_ID := "oyuncu"
 const USTA_ID := "usta"
+## Sayfa adından animasyon adı: "anim_parca_silme" -> "parca_silme".
+const SHEET_PREFIX := "anim_"
 
 @export var settings: GFRoomSettings
 @export var player: GFRoomPlayer
@@ -16,7 +20,7 @@ const USTA_ID := "usta"
 @export var hint: Label
 @export var dialog_box: GFDialogBox
 
-## { "id": String, "kind": String, "x_min": float, "x_max": float, "y_top": float }
+## { "id": String, "kind": String, "x_min": float, "x_max": float, "y_top": float, "hint_if": String }
 var _hotspots: Array[Dictionary] = []
 ## Hotspot türü -> ipucu çeviri anahtarı (layout.json "hotspot_kinds").
 var _kind_keys: Dictionary = {}
@@ -24,10 +28,12 @@ var _current: Dictionary = {}
 var _dialogue: GFDialogue = null
 var _flow: Node = null
 var _gf: Node = null
+var _memory: Node = null
 
 
 func _ready() -> void:
 	_gf = get_node(^"/root/GFSettings")
+	_memory = get_node(GFDialogBox.MEMORY_PATH)
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(settings.layout_path))
 	if not parsed is Dictionary:
 		push_error("GFRoom: %s okunamadı." % settings.layout_path)
@@ -74,16 +80,17 @@ func _setup_usta(layout: Dictionary) -> void:
 	var sheets := GFCharacterSheets.new()
 	if not sheets.load_file(settings.characters_path):
 		return
-	const ANIM := &"anahtar"
-	sheets.build(USTA_ID, {"anim_anahtar": {"anim": ANIM, "fps": settings.npc_fps}})
 	var start: Dictionary = layout["usta_start"]
+	var sheet := String(start["sheet"])
+	var anim := StringName(sheet.trim_prefix(SHEET_PREFIX))
+	sheets.build(USTA_ID, {sheet: {"anim": anim, "fps": settings.npc_fps}})
 	var facing_left: bool = start.get("facing", "right") == "left"
 	usta.position = Vector2(start["x"], start["y_feet"])
 	usta.centered = false
 	usta.sprite_frames = sheets.frames
 	usta.flip_h = facing_left
-	usta.offset = sheets.feet_offset(ANIM, facing_left)
-	usta.play(ANIM)
+	usta.offset = sheets.feet_offset(anim, facing_left)
+	usta.play(anim)
 
 
 func _setup_hotspots(layout: Dictionary) -> void:
@@ -100,6 +107,7 @@ func _setup_hotspots(layout: Dictionary) -> void:
 			"x_min": float(rect[0]),
 			"x_max": float(rect[2]),
 			"y_top": float(rect[1]),
+			"hint_if": String(h.get("hint_if", "")),
 		})
 
 
@@ -166,7 +174,7 @@ func _on_dialog_finished() -> void:
 ## Etiketi aktif hotspot'un türüne göre doldurur ve dikdörtgeninin üst kenarının ortasına, hint_gap kadar yukarı koyar.
 ## Ayarlar'da etkileşim ipuçları gizliyse göstermez.
 func _update_hint() -> void:
-	if _current.is_empty() or not _gf.hints_visible():
+	if _current.is_empty() or not _gf.hints_visible() or not _hint_allowed(_current):
 		hint.visible = false
 		return
 	hint.text = String(_kind_keys.get(_current["kind"], ""))
@@ -177,6 +185,12 @@ func _update_hint() -> void:
 		roundf(_current["y_top"] - settings.hint_gap - hint.size.y)
 	)
 	hint.visible = true
+
+
+## Hotspot'un hint_if bayrağı yoksa ya da doğruysa true.
+func _hint_allowed(h: Dictionary) -> bool:
+	var flag := String(h.get("hint_if", ""))
+	return flag.is_empty() or GFDialogue.is_flag_true(_memory.get_flag(flag))
 
 
 ## x'i yatay aralığında içeren en dar hotspot; yoksa boş sözlük.
