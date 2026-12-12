@@ -43,6 +43,16 @@
     "sheet": "anim_parca_silme",
     "pose": "1. gece: giris kapisinin yakininda, dolabin solunda, elindeki parcayi bezle siliyor (tezgah pozu); mavi araba liftte kalir"
   },
+  "dolap_acik": {
+    "hotspot": "dolap",
+    "x": 1581,
+    "y": 138,
+    "dolu": "dolap_dolu.png",
+    "bos": "dolap_bos.png",
+    "acilir_if": "usta_ilk_konusma_bitti",
+    "alindi_bayragi": "battaniye_alindi",
+    "note": "acik dolap gorsellerinin sol ust kosesi. Sol kenar (x=1581) arka plandaki kapali dolabin sol dis cizgisiyle, govdenin alt kenari (gorselde y=183) kapali dolabin govde alt kenariyla (y=321) ayni hizada."
+  },
   "hotspots": [
     {
       "id": "garaj_kapisi",

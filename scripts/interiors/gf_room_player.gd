@@ -3,14 +3,22 @@ extends Node2D
 ## İç mekânda yalnızca yatayda yürüyen oyuncu. Düğümün orijini ayak noktasıdır.
 ## Çizimler sağa bakar; sola giderken flip_h kullanılır.
 ## walk_to(x) ile bir hedefe kendiliğinden yürür (fare); A/D'ye basılınca hedef iptal olur.
+## carrying açıkken (battaniye elde) yürüme/bekleme yerine ANIM_WALK_CARRY / ANIM_IDLE_CARRY oynar.
+## play_once(anim) bir animasyonu bir kez oynatır; bitene kadar oyuncu yürümez ve animasyonu başka bir şey değiştirmez.
 
 const ANIM_WALK := &"yurume"
 const ANIM_IDLE := &"bekleme"
+const ANIM_WALK_CARRY := &"battaniye_yurume"
+const ANIM_IDLE_CARRY := &"battaniye_bekleme"
+## Dolaptan battaniye alma; bir kez oynar.
+const ANIM_TAKE := &"battaniye_alma"
 
 ## walk_to hedefine varınca.
 signal arrived
 ## Oyuncu yerinden her kıpırdadığında (A/D ya da walk_to).
 signal moved
+## play_once ile oynayan animasyon bitince.
+signal one_shot_finished
 
 @export var settings: GFRoomSettings
 @export var sprite: AnimatedSprite2D
@@ -23,6 +31,10 @@ var _facing_left: bool = false
 var movement_enabled: bool = true
 var _has_target: bool = false
 var _target_x: float = 0.0
+## Battaniye elde mi (yürüme/bekleme animasyonlarını seçer).
+var carrying: bool = false
+## play_once animasyonu sürüyor mu.
+var _one_shot: bool = false
 
 
 ## Oyuncuyu kurar. sheets: oyuncunun SpriteFrames'i kurulmuş GFCharacterSheets.
@@ -34,11 +46,12 @@ func setup(sheets: GFCharacterSheets, spawn: Vector2, x_min: float, x_max: float
 	position = spawn
 	sprite.centered = false
 	sprite.sprite_frames = sheets.frames
-	_set_animation(ANIM_IDLE)
+	sprite.animation_finished.connect(_on_animation_finished)
+	_set_animation(_idle_anim())
 
 
 func _process(delta: float) -> void:
-	if _sheets == null:
+	if _sheets == null or _one_shot:
 		return
 	var direction := Input.get_axis(&"move_left", &"move_right") if movement_enabled else 0.0
 	if not is_zero_approx(direction):
@@ -47,11 +60,11 @@ func _process(delta: float) -> void:
 		_step_to_target(delta)
 		return
 	if is_zero_approx(direction):
-		_set_animation(ANIM_IDLE)
+		_set_animation(_idle_anim())
 		return
 	_facing_left = direction < 0.0
 	_move_to(clampf(position.x + direction * settings.walk_speed * delta, _x_min, _x_max))
-	_set_animation(ANIM_WALK)
+	_set_animation(_walk_anim())
 
 
 ## Oyuncuyu yürüme sınırları içinde x'e yürütür; varınca arrived yayılır. Zaten oradaysa hemen yayılır.
@@ -76,7 +89,27 @@ func cancel_walk() -> void:
 func face_towards(x: float) -> void:
 	if not is_equal_approx(x, position.x):
 		_facing_left = x < position.x
-	_set_animation(ANIM_IDLE)
+	_set_animation(_idle_anim())
+
+
+## anim'i bir kez oynatır (sayfa döngüsüz kurulmuş olmalı); bitince one_shot_finished yayılır.
+func play_once(anim: StringName) -> void:
+	_has_target = false
+	_one_shot = true
+	sprite.flip_h = _facing_left
+	sprite.offset = _sheets.feet_offset(anim, _facing_left)
+	sprite.play(anim)
+
+
+func is_playing_once() -> bool:
+	return _one_shot
+
+
+## Battaniyeyi eline alır/bırakır; play_once sürmüyorsa animasyon hemen değişir.
+func set_carrying(value: bool) -> void:
+	carrying = value
+	if not _one_shot:
+		_set_animation(_idle_anim())
 
 
 func is_facing_left() -> bool:
@@ -90,17 +123,33 @@ func _step_to_target(delta: float) -> void:
 	if absf(diff) <= step:
 		_move_to(_target_x)
 		_has_target = false
-		_set_animation(ANIM_IDLE)
+		_set_animation(_idle_anim())
 		arrived.emit()
 		return
 	_move_to(position.x + signf(diff) * step)
-	_set_animation(ANIM_WALK)
+	_set_animation(_walk_anim())
 
 
 func _move_to(x: float) -> void:
 	if x != position.x:
 		position.x = x
 		moved.emit()
+
+
+func _idle_anim() -> StringName:
+	return ANIM_IDLE_CARRY if carrying else ANIM_IDLE
+
+
+func _walk_anim() -> StringName:
+	return ANIM_WALK_CARRY if carrying else ANIM_WALK
+
+
+func _on_animation_finished() -> void:
+	if not _one_shot:
+		return
+	_one_shot = false
+	_set_animation(_idle_anim())
+	one_shot_finished.emit()
 
 
 func _set_animation(anim: StringName) -> void:

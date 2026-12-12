@@ -6,6 +6,9 @@ extends SceneTree
 ## Aralığın dışından tıklanırsa oyuncu Usta'ya doğru kendi tarafındaki konuşma noktasına yürür (araları en az 20 px).
 ## Oyuncu asla Usta'dan uzaklaşan yönde yürümez ve öbür tarafına geçmez; konuşurken iki karakter birbirine bakar;
 ## konuşma bitince Usta başlangıç yönüne ve animasyonuna döner.
+## Dolap ve battaniye: Usta'nın ilk konuşmasından önce dolap kapalı (iç ses); sonra E ile oyuncu cabinet_stand_x'e
+## yürür, dolaba döner, dolu dolap görünür, battaniye_alma bir kez oynar, take_grab_frame karesinde dolap boşalır,
+## sonra iç ses (dolap_1) ve battaniye_alindi; oyuncu battaniyeli yürür/bekler, dolap açık ve boş kalır.
 ## Çalıştırma: --headless --path . --script res://tests/test_tamirhane.gd
 
 var _fails := 0
@@ -122,6 +125,10 @@ func _run() -> void:
 
 	await _test_camera(room)
 	await _test_talk_point(room, memory)
+	await _test_blanket(room, memory)
+	room.queue_free()
+	await _frames(2)
+	await _test_blanket_restart(memory)
 
 	print("SONUC: %d hata" % _fails)
 	quit(1 if _fails > 0 else 0)
@@ -360,3 +367,88 @@ func _visible_gap(a: AnimatedSprite2D, b: AnimatedSprite2D) -> float:
 	var sa := _visible_world_span(a)
 	var sb := _visible_world_span(b)
 	return maxf(sb.x - sa.y, sa.x - sb.y)
+
+
+## Battaniye alma akışı (aynı oda örneğinde).
+func _test_blanket(room: GFRoom, memory: Node) -> void:
+	var p := room.player
+	var s := room.settings
+	var box := room.dialog_box
+	if box.is_open():
+		box.close()
+		await _frames(2)
+	memory.clear()
+	_check(not room.cabinet.visible, "konuşmadan önce açık dolap görünmüyor")
+	_check(room.cabinet.position == Vector2(1581, 138), "açık dolabın sol üst köşesi (1581, 138) (%s)" % room.cabinet.position)
+	p.position.x = 1619
+	await _frames(2)
+	await _press(&"interact")
+	_check(box.is_open() and box.current_node_id() == "dolap_once" and not room.cabinet.visible, "önce: dolap_once, dolap kapalı")
+	_check(p.position.x == 1619 and not p.carrying, "önce: yürümedi, battaniye yok")
+	box.close()
+	await _frames(2)
+
+	memory.set_flag("usta_ilk_konusma_bitti", true)
+	p.position.x = 1640
+	await _frames(2)
+	await _press(&"interact")
+	_check(room.is_taking() and not box.is_open(), "E: alma başladı, diyalog henüz açılmadı")
+	var ok := await _wait_until(func() -> bool: return room._taking, 3.0)
+	_check(ok and p.position.x == s.cabinet_stand_x, "durma noktasına yürüdü (x=%.0f)" % p.position.x)
+	_check(not p.is_facing_left() and not p.sprite.flip_h, "dolaba dönük (sağa)")
+	_check(room.cabinet.visible and room.cabinet.texture == room._cabinet_full, "dolu dolap görünüyor (kapı açık)")
+	_check(p.sprite.animation == GFRoomPlayer.ANIM_TAKE and p.sprite.frame == 0, "battaniye_alma 0. karede başladı")
+	_check(p.sprite.offset == Vector2(-62, -152), "battaniye_alma ayak offset'i %s" % p.sprite.offset)
+	_check(not room.hint.visible, "alma sürerken ipucu gizli")
+	Input.action_press(&"move_left")
+	await _frames(3)
+	Input.action_release(&"move_left")
+	_check(p.position.x == s.cabinet_stand_x and p.sprite.animation == GFRoomPlayer.ANIM_TAKE, "alma sürerken A ile yürümüyor")
+	var grab_frame := -1
+	var early_empty := false
+	var end := Time.get_ticks_msec() + 3000
+	while room._taking and Time.get_ticks_msec() < end:
+		var empty := room.cabinet.texture == room._cabinet_empty
+		if empty and grab_frame < 0:
+			grab_frame = p.sprite.frame
+		if empty and p.sprite.frame < s.take_grab_frame:
+			early_empty = true
+		await process_frame
+	_check(not room._taking, "alma bitti")
+	_check(grab_frame == s.take_grab_frame and not early_empty, "dolap %d. karede boşaldı (%d)" % [s.take_grab_frame, grab_frame])
+	await _frames(1)
+	_check(box.is_open() and box.current_node_id() == "dolap_1", "sonra iç ses: dolap_1 (%s)" % box.current_node_id())
+	_check(memory.get_flag("battaniye_alindi") == true, "battaniye_alindi = true")
+	_check(p.carrying and p.sprite.animation == GFRoomPlayer.ANIM_IDLE_CARRY, "battaniyeli bekleme (%s)" % p.sprite.animation)
+	_check(room.cabinet.visible and room.cabinet.texture == room._cabinet_empty, "dolap açık ve boş")
+	box.close()
+	await _frames(2)
+	Input.action_press(&"move_right")
+	await _frames(5)
+	_check(p.sprite.animation == GFRoomPlayer.ANIM_WALK_CARRY and p.sprite.offset == Vector2(-44, -152), "battaniyeli yürüme (%s)" % p.sprite.animation)
+	Input.action_release(&"move_right")
+	await _frames(3)
+	_check(p.sprite.animation == GFRoomPlayer.ANIM_IDLE_CARRY, "durunca battaniyeli bekleme")
+	_check(p.sprite.sprite_frames.get_frame_count(GFRoomPlayer.ANIM_WALK_CARRY) == 8 		and p.sprite.sprite_frames.get_frame_count(GFRoomPlayer.ANIM_IDLE_CARRY) == 4 		and p.sprite.sprite_frames.get_frame_count(GFRoomPlayer.ANIM_TAKE) == 4 		and not p.sprite.sprite_frames.get_animation_loop(GFRoomPlayer.ANIM_TAKE), "kare sayıları 8/4/4, alma döngüsüz")
+	p.position.x = 1619
+	await _frames(2)
+	await _press(&"interact")
+	_check(box.is_open() and box.current_node_id() == "dolap_alindi" and p.position.x == 1619, "alındıktan sonra E: dolap_alindi, yürümeden")
+	_check(room.cabinet.texture == room._cabinet_empty, "dolap boş kaldı")
+	box.close()
+	await _frames(2)
+
+
+## Battaniye alınmışken oda yeniden açılırsa dolap açık ve boş, oyuncu battaniyeli.
+func _test_blanket_restart(memory: Node) -> void:
+	memory.clear()
+	memory.set_flag("usta_ilk_konusma_bitti", true)
+	memory.set_flag("battaniye_alindi", true)
+	var room: GFRoom = load("res://scenes/interiors/tamirhane.tscn").instantiate()
+	root.add_child(room)
+	await _frames(2)
+	_check(room.cabinet.visible and room.cabinet.texture == room._cabinet_empty, "yeniden açılış: dolap açık ve boş")
+	_check(room.player.carrying and room.player.sprite.animation == GFRoomPlayer.ANIM_IDLE_CARRY, "yeniden açılış: battaniyeli")
+	room.queue_free()
+	await _frames(2)
+	memory.clear()

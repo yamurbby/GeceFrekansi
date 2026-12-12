@@ -18,6 +18,18 @@ extends Resource
 ## Bekleme animasyonunun hızı (kare/saniye).
 @export var idle_fps: float = 0.0
 
+@export_group("Blanket")
+## Battaniye alınırken oyuncunun yürüyüp durduğu x (dolabın önü, dünya pikseli). Oyuncu sonra dolaba döner.
+@export var cabinet_stand_x: float = 0.0
+## anim_battaniye_alma'nın hızı (kare/saniye); bir kez oynar.
+@export var take_fps: float = 0.0
+## anim_battaniye_alma'da battaniyenin ele geçtiği kare (0'dan sayılır); bu karede dolap boş görsele geçer.
+@export var take_grab_frame: int = 0
+## Battaniyeyle yürüme animasyonunun hızı (kare/saniye).
+@export var carry_walk_fps: float = 0.0
+## Battaniyeyle bekleme animasyonunun hızı (kare/saniye).
+@export var carry_idle_fps: float = 0.0
+
 @export_group("Camera")
 ## İç mekân kamerasının yakınlaşması (1 = yok).
 @export var camera_zoom: float = 1.0

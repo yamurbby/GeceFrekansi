@@ -86,6 +86,42 @@
      11,
      44
     ]
+   },
+   "anim_battaniye_yurume": {
+    "file": "anim_battaniye_yurume.png",
+    "frames": 8,
+    "frame_size": [
+     88,
+     153
+    ],
+    "feet": [
+     44,
+     152
+    ]
+   },
+   "anim_battaniye_bekleme": {
+    "file": "anim_battaniye_bekleme.png",
+    "frames": 4,
+    "frame_size": [
+     78,
+     154
+    ],
+    "feet": [
+     39,
+     153
+    ]
+   },
+   "anim_battaniye_alma": {
+    "file": "anim_battaniye_alma.png",
+    "frames": 4,
+    "frame_size": [
+     124,
+     153
+    ],
+    "feet": [
+     62,
+     152
+    ]
    }
   },
   "portraits": {

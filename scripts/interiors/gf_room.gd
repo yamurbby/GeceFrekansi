@@ -15,6 +15,11 @@ extends Node2D
 ## NPC'nin ipucu aralığı iki konuşma noktasının talk_hint_margin kadar dışına uzanır; bir eşyayla çakışırsa merkezi oyuncuya en yakın olan kazanır. Eşya hotspot'unda E diyaloğu hemen açar; tıklanınca oyuncu ortasına yürür.
 ## İpucu etiketi arayüz katmanındadır (kamera yakınlaşmasından etkilenmez); her kare hotspot'un ekrandaki yerine konur.
 ## Diyalog açıkken ya da sahne geçişi sürerken (GFFlow) oyuncu yürümez, ipucu gizlenir ve E yok sayılır.
+## Açık dolap (layout.json "dolap_acik"): dolabın hotspot'unda "acilir_if" bayrağı doğru ve "alindi_bayragi" yanlışken
+## E ya da tıklama battaniye almayı başlatır: oyuncu cabinet_stand_x'e yürür, dolaba döner, dolu dolap görünür,
+## anim_battaniye_alma bir kez oynar, take_grab_frame karesinde dolap boşalır; bitince oyuncu battaniyeyi taşır ve
+## hotspot'un diyaloğu açılır (bayrağı diyalog yazar). Alma sürerken oyuncu yürümez, ipucu gizlenir, E yok sayılır.
+## Sahne açılırken battaniye zaten alınmışsa dolap açık ve boş, oyuncu battaniyeli başlar.
 
 const PLAYER_ID := "oyuncu"
 const USTA_ID := "usta"
@@ -23,11 +28,15 @@ const SHEET_PREFIX := "anim_"
 ## layout.json'da NPC hotspot'unun durma noktası: { "x": float }.
 const TALK_POINT_KEY := "konusma_noktasi"
 const TALK_SIDE_RIGHT := "sag"
+## layout.json'da açık dolabın bilgisi.
+const CABINET_KEY := "dolap_acik"
 
 @export var settings: GFRoomSettings
 @export var player: GFRoomPlayer
 @export var camera: GFRoomCamera
 @export var usta: AnimatedSprite2D
+## Açık dolabın görseli (dolu/boş); arka planın üstünde, karakterlerin arkasında.
+@export var cabinet: Sprite2D
 ## Aktif hotspot'un üstünde çıkan ipucu etiketi (bir CanvasLayer içinde, ekran koordinatlarında).
 @export var hint: Label
 @export var dialog_box: GFDialogBox
@@ -53,6 +62,14 @@ var _usta_start_left: bool = false
 var _usta_start_anim: StringName = &""
 ## Diyalog sırasında oyuncuya dönmüş NPC (yoksa null).
 var _talking_npc: AnimatedSprite2D = null
+## layout.json "dolap_acik" (yoksa boş) ve açık dolabın dolu/boş görselleri.
+var _cabinet: Dictionary = {}
+var _cabinet_full: Texture2D = null
+var _cabinet_empty: Texture2D = null
+## Oyuncu battaniye almak için dolabın önüne yürüyor.
+var _take_walking: bool = false
+## Battaniye alma animasyonu sürüyor.
+var _taking: bool = false
 
 
 func _ready() -> void:
@@ -67,6 +84,7 @@ func _ready() -> void:
 	_setup_camera(layout)
 	_setup_usta(layout)
 	_setup_hotspots(layout)
+	_setup_cabinet(layout)
 	_setup_hint()
 	_setup_dialogue()
 	# Ayarlar'da ipuçları açılıp kapanınca etiket hemen güncellenir.
@@ -85,7 +103,11 @@ func _setup_player(layout: Dictionary) -> void:
 	sheets.build(PLAYER_ID, {
 		"anim_yurume": {"anim": GFRoomPlayer.ANIM_WALK, "fps": settings.walk_fps},
 		"anim_bekleme": {"anim": GFRoomPlayer.ANIM_IDLE, "fps": settings.idle_fps},
+		"anim_battaniye_yurume": {"anim": GFRoomPlayer.ANIM_WALK_CARRY, "fps": settings.carry_walk_fps},
+		"anim_battaniye_bekleme": {"anim": GFRoomPlayer.ANIM_IDLE_CARRY, "fps": settings.carry_idle_fps},
+		"anim_battaniye_alma": {"anim": GFRoomPlayer.ANIM_TAKE, "fps": settings.take_fps},
 	})
+	sheets.frames.set_animation_loop(GFRoomPlayer.ANIM_TAKE, false)
 	_player_sheets = sheets
 	var floor_data: Dictionary = layout["floor"]
 	var spawn: Dictionary = layout["player_spawn"]
@@ -114,6 +136,73 @@ func _setup_usta(layout: Dictionary) -> void:
 	usta.sprite_frames = sheets.frames
 	_face_npc(usta, _usta_start_left)
 	usta.play(anim)
+
+
+## Açık dolabı kurar: görseller layout.json'un klasöründen okunur. Battaniye zaten alınmışsa dolap açık ve boş
+## görünür, oyuncu battaniyeyi taşır; değilse dolap arka plandaki gibi kapalıdır (açık görsel gizli).
+func _setup_cabinet(layout: Dictionary) -> void:
+	cabinet.visible = false
+	cabinet.centered = false
+	_cabinet = layout.get(CABINET_KEY, {})
+	if _cabinet.is_empty():
+		return
+	var dir := settings.layout_path.get_base_dir() + "/"
+	_cabinet_full = load(dir + String(_cabinet["dolu"]))
+	_cabinet_empty = load(dir + String(_cabinet["bos"]))
+	cabinet.position = Vector2(float(_cabinet["x"]), float(_cabinet["y"]))
+	if _flag(String(_cabinet["alindi_bayragi"])):
+		cabinet.texture = _cabinet_empty
+		cabinet.visible = true
+		player.set_carrying(true)
+
+
+func _flag(name: String) -> bool:
+	return GFDialogue.is_flag_true(_memory.get_flag(name))
+
+
+## Bu hotspot'ta E/tıklama battaniye almayı başlatır mı.
+func is_take_ready(h: Dictionary) -> bool:
+	return not _cabinet.is_empty() and String(h["id"]) == String(_cabinet["hotspot"]) \
+		and _flag(String(_cabinet["acilir_if"])) and not _flag(String(_cabinet["alindi_bayragi"]))
+
+
+## Battaniye alma: önce dolabın önüne yürür (A/D iptal eder), varınca _play_take.
+func _begin_take() -> void:
+	_pending = {}
+	_take_walking = true
+	player.walk_to(settings.cabinet_stand_x)
+
+
+func _play_take() -> void:
+	_taking = true
+	hint.visible = false
+	_current = {}
+	var h := _hotspot_by_id(String(_cabinet["hotspot"]))
+	player.face_towards(_center_x(h))
+	cabinet.texture = _cabinet_full
+	cabinet.visible = true
+	player.play_once(GFRoomPlayer.ANIM_TAKE)
+	_check_grab()
+
+
+## Battaniyenin ele geçtiği kareye gelindiyse dolap boşalır.
+func _check_grab() -> void:
+	if _taking and player.sprite.animation == GFRoomPlayer.ANIM_TAKE and player.sprite.frame >= settings.take_grab_frame:
+		cabinet.texture = _cabinet_empty
+
+
+func _on_take_finished() -> void:
+	if not _taking:
+		return
+	_taking = false
+	cabinet.texture = _cabinet_empty
+	player.set_carrying(true)
+	start_dialogue(String(_cabinet["hotspot"]))
+
+
+## Battaniye alma sürüyor mu (yürüyüş dahil).
+func is_taking() -> bool:
+	return _taking or _take_walking
 
 
 ## NPC sprite'ını yatayda çevirir; ayak noktası yerinde kalsın diye offset'i yeniden hesaplar.
@@ -238,10 +327,12 @@ func _setup_dialogue() -> void:
 	dialog_box.started.connect(_on_dialog_started)
 	dialog_box.finished.connect(_on_dialog_finished)
 	player.arrived.connect(_on_player_arrived)
+	player.one_shot_finished.connect(_on_take_finished)
+	player.sprite.frame_changed.connect(_check_grab)
 
 
 func _process(_delta: float) -> void:
-	var blocked: bool = dialog_box.is_open() or _flow.is_busy()
+	var blocked: bool = dialog_box.is_open() or _flow.is_busy() or _taking
 	player.movement_enabled = not blocked
 	if blocked:
 		hint.visible = false
@@ -249,6 +340,8 @@ func _process(_delta: float) -> void:
 		return
 	if not _pending.is_empty() and not player.is_walking_to_target():
 		_pending = {}
+	if _take_walking and not player.is_walking_to_target():
+		_take_walking = false
 	var found := _find_hotspot(player.position.x)
 	if found != _current:
 		_current = found
@@ -258,6 +351,8 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _taking:
+		return
 	if event.is_action_pressed(&"interact") and not _current.is_empty() and not dialog_box.is_open() 			and not _flow.is_busy():
 		get_viewport().set_input_as_handled()
 		interact_with(_current)
@@ -267,7 +362,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if target.is_empty():
 			return
 		get_viewport().set_input_as_handled()
-		if not target["npc"]:
+		if is_take_ready(target):
+			_begin_take()
+		elif not target["npc"]:
+			_take_walking = false
 			_walk_then_open(target, (float(target["x_min"]) + float(target["x_max"])) * 0.5)
 		else:
 			interact_with(target)
@@ -276,6 +374,10 @@ func _unhandled_input(event: InputEvent) -> void:
 ## E ile etkileşim: NPC'nin ipucu aralığındaysa yerinde ona döner ve hemen açar; aralığın dışındaysa NPC'ye doğru
 ## kendi tarafındaki konuşma noktasına yürür, sonra açar. Eşyada hemen açar.
 func interact_with(h: Dictionary) -> void:
+	if is_take_ready(h):
+		_begin_take()
+		return
+	_take_walking = false
 	if not h["npc"]:
 		start_dialogue(String(h["id"]))
 		return
@@ -302,6 +404,11 @@ func _walk_then_open(h: Dictionary, x: float) -> void:
 
 
 func _on_player_arrived() -> void:
+	if _take_walking:
+		_take_walking = false
+		if not dialog_box.is_open() and not _flow.is_busy():
+			_play_take()
+		return
 	if _pending.is_empty() or dialog_box.is_open() or _flow.is_busy():
 		return
 	var h := _pending
