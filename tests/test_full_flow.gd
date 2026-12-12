@@ -279,6 +279,12 @@ func _run() -> void:
 
 	# --- Araba içi: radyo
 	_check(_node() == "kapanis_2", "diyalog next'ten sürüyor: kapanis_2")
+	# Not defteri: bütün gece oynanınca 1. gecenin beş ana notu sırayla, kenar notları da eklendi.
+	_check(_memory.get_flag(GFNotes.KEY_MAIN) == ["g1_ana_1", "g1_ana_2", "g1_ana_3", "g1_ana_4", "g1_ana_5"],
+		"defter: ana notlar sırayla (%s)" % [_memory.get_flag(GFNotes.KEY_MAIN)])
+	var side: Array = _memory.get_flag(GFNotes.KEY_SIDE, [])
+	for id in ["g1_kenar_sinyal", "g1_kenar_afis", "g1_kenar_araba", "g1_kenar_radyo", "g1_kenar_gunaydin"]:
+		_check(side.has(id), "defter: kenar notu %s" % id)
 	var box := _box()
 	_check(not box.portrait_left.visible and not box.portrait_right.visible, "radyo portresiz")
 	_check(box.text_label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER, "radyo metni ortalı")

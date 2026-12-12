@@ -1,5 +1,115 @@
 {
  "note": "Not defterinin notlari. Bicim scripts/ui/gf_notes.gd'de. Metinler ceviri anahtari (i18n). Notlarin kendisi Documentation/NOT_DEFTERI.md'den gelir.",
- "main": [],
- "side": []
+ "main": [
+  {
+   "id": "g1_ana_1",
+   "text": "NOT_G1_ANA_1",
+   "when": [
+    {
+     "flag": "varis_bitti"
+    }
+   ],
+   "_tetik": "caddeye varis konusmasi bitti (varis_2)"
+  },
+  {
+   "id": "g1_ana_2",
+   "text": "NOT_G1_ANA_2",
+   "when": [
+    {
+     "flag": "usta_giris_bitti"
+    }
+   ],
+   "_tetik": "Usta: Getir bakalim (giris_5)"
+  },
+  {
+   "id": "g1_ana_3",
+   "text": "NOT_G1_ANA_3",
+   "when": [
+    {
+     "node": "karar_1"
+    }
+   ],
+   "_tetik": "karar konusmasi: Usta 'Yakit pompasi...' (karar_1)"
+  },
+  {
+   "id": "g1_ana_4",
+   "text": "NOT_G1_ANA_4",
+   "open": "NOT_G1_ANA_4_ACIK",
+   "when": [
+    {
+     "flag": "usta_ilk_konusma_bitti"
+    }
+   ],
+   "_tetik": "Usta battaniyeden bahsedince (karar_5)"
+  },
+  {
+   "id": "g1_ana_5",
+   "text": "NOT_G1_ANA_5",
+   "when": [
+    {
+     "flag": "battaniye_alindi"
+    }
+   ],
+   "_tetik": "battaniye alininca (dolap_1)"
+  }
+ ],
+ "side": [
+  {
+   "id": "g1_kenar_sinyal",
+   "text": "NOT_G1_KENAR_SINYAL",
+   "when": [
+    {
+     "node": "sinyal_3"
+    }
+   ],
+   "_tetik": "ilk sinyalden sonra, Usta 'Kapat sunu.' (sinyal_3)"
+  },
+  {
+   "id": "g1_kenar_afis",
+   "text": "NOT_G1_KENAR_AFIS",
+   "when": [
+    {
+     "node": [
+      "afis_1",
+      "afis_araba_1"
+     ]
+    },
+    {
+     "node": "sinyal_2"
+    }
+   ],
+   "_tetik": "afise bakinca (konusmadan sonraki iki surum), ilk sinyal duyulduysa (sinyal_2)"
+  },
+  {
+   "id": "g1_kenar_araba",
+   "text": "NOT_G1_KENAR_ARABA",
+   "when": [
+    {
+     "flag": "usta_araba_soruldu",
+     "equals": true
+    }
+   ],
+   "_tetik": "usta_araba_soruldu = true"
+  },
+  {
+   "id": "g1_kenar_radyo",
+   "text": "NOT_G1_KENAR_RADYO",
+   "when": [
+    {
+     "node": "radyo_1"
+    }
+   ],
+   "_tetik": "yagli radyoya bakinca, konusmadan sonra (radyo_1)"
+  },
+  {
+   "id": "g1_kenar_gunaydin",
+   "text": "NOT_G1_KENAR_GUNAYDIN",
+   "when": [
+    {
+     "node": "kapanis_2"
+    }
+   ],
+   "_tetik": "gecenin sonunda, radyo '...Gunaydin.' (kapanis_2)"
+  }
+ ]
 }

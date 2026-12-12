@@ -75,3 +75,14 @@ G1_RADYO_GUNAYDIN,…Günaydın.,…Good morning.
 NIGHT_2_TITLE,2. GECE,NIGHT 2
 G1_USTA_SONRA,Battaniye dolapta. Kapıyı kapatırken çek.,Blankets are in the locker. Pull the door when you leave.
 NAME_RADYO,Radyo,Radio
+NOT_G1_ANA_1,Araba öksürdü ve sustu. Işığı yanan tek yer bir tamirhane. Şansımı deneyeyim.,The car coughed and went quiet. The only place with its lights on is a garage. Worth a try.
+NOT_G1_ANA_2,Tamirci arabaya bakacak. Adı Usta'ymış galiba. Herkes öyle diyor olmalı.,"The mechanic's going to look at the car. His name's Usta, apparently. Everyone must call him that."
+NOT_G1_ANA_3,Yakıt pompası. Parça yarın gece geliyor. Bu gece Gölge'yle arabada uyuyoruz.,Fuel pump. The part comes tomorrow night. Tonight Gölge and I sleep in the car.
+NOT_G1_ANA_4,Usta'nın dolabında battaniye var. Gölge üşümesin.,Usta has a blanket in his locker. Can't let Gölge get cold.
+NOT_G1_ANA_4_ACIK,"Dolap, tamirhanenin giriş kapısının hemen yanında.",The locker is right next to the garage's front door.
+NOT_G1_ANA_5,Battaniye tamam. Usta'ya teşekkür edip arabaya dönebilirim.,Got the blanket. I can thank Usta and head back to the car.
+NOT_G1_KENAR_SINYAL,"Radyo kendiliğinden açıldı. ""Burası Gece Frekansı. Ben Gece Bekçisi… ve yanımda…"" Sonra kesildi. Usta'nın elinden anahtar düştü.","The radio switched on by itself. ""This is Night Frequency. I'm the Night Watchman… and with me…"" Then it cut out. Usta dropped his keys."
+NOT_G1_KENAR_AFIS,"Tamirhanede solmuş bir afiş var: ""Gece Frekansı — Sabaha kadar buradayız."" Radyodaki ses de aynı adı söyledi.","There's a faded poster in the garage: ""NIGHT FREQUENCY — Here till morning."" The voice on the radio said the same name."
+NOT_G1_KENAR_ARABA,"Usta sağ arka kapının zor kapandığını bakmadan bildi. ""Bu şehirde her arabayı bir kere tanırım"" dedi. Hm.","Usta knew the back right door sticks without even looking. ""I've met every car in this city at least once."" Hm."
+NOT_G1_KENAR_RADYO,"Usta'nın radyosu ""bozuk"". Fişi takılı ama.","Usta's radio is ""broken"". It's plugged in, though."
+NOT_G1_KENAR_GUNAYDIN,"Uyurken radyodan bir kadın sesi ""Günaydın"" dedi. Rüya mıydı?","As I fell asleep, a woman's voice on the radio said ""Good morning."" Was I dreaming?"
