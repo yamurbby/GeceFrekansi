@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://resources/street/cadde_player_settings.tres" id="player_settings"]
 [ext_resource type="PackedScene" path="res://scenes/street/cadde_1.tscn" id="cadde_1"]
 [ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
+[ext_resource type="Resource" path="res://resources/ui/dialog_layout_street.tres" id="dialog_layout_street"]
 
 [node name="CaddeVaris" type="Node2D" node_paths=PackedStringArray("street", "street_debug_camera", "camera", "player", "hint", "walk_hint", "dialog_box")]
 script = ExtResource("scr_scene")
@@ -36,3 +37,4 @@ sprite = NodePath("Sprite")
 [node name="WalkHint" type="Label" parent="WalkHintLayer"]
 
 [node name="DialogBox" parent="." instance=ExtResource("dialog_box")]
+layout = ExtResource("dialog_layout_street")

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GFDialogLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/gf_dialog_layout.gd" id="1_layout"]
+
+[resource]
+script = ExtResource("1_layout")
+edge = 0
+use_small_portrait = false
+portrait_inside_box = false

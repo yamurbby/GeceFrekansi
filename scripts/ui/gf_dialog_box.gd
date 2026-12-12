@@ -1,8 +1,12 @@
 class_name GFDialogBox
 extends CanvasLayer
-## Ekranın altındaki diyalog kutusu. Açıkken sahnenin üstüne yarı saydam bir perde iner.
-## Sadece konuşanın portresi görünür; tarafı diyalog verisindeki "speakers"tan gelir (sol, sağ ya da "none" = portresiz).
-## Portre kutunun üst kenarına oturur. Konuşanın adı kutunun sol üst kenarının üstündeki etikette durur.
+## Diyalog kutusu. Açıkken sahnenin üstüne yarı saydam bir perde iner.
+## Düzen sahneye göre "layout"tan (GFDialogLayout) gelir:
+## - Dış düzen (iç mekânlar): kutu altta; portre kutunun üst kenarına oturur, tarafı diyalog verisindeki
+##   "speakers"tan gelir (sol, sağ ya da "none" = portresiz). Ad kutunun sol üst kenarının üstündeki etikette durur.
+## - İç düzen (cadde): kutu üstte; portrenin hazır küçük sürümü (_kucuk.png) 1:1 kutunun içinde solda durur
+##   (alt kenarı kutunun alt kenarında),
+##   ad etiketi ve altında metin/seçenekler portrenin sağında başlar.
 ## Portresiz konuşanın (radyo) metni ortalanır.
 ## dialog_next (Enter, Keypad Enter, Space, sol tık) sonraki satıra geçer; "next" null ise kutu kapanır.
 ## E (interact) diyalogda hiçbir şey yapmaz; sadece dünyada diyalog başlatır.
@@ -19,6 +23,8 @@ signal finished
 signal sfx_requested(sfx_id: String)
 
 const PORTRAIT_DIR := "res://assets/characters/"
+## Küçük portre dosyasının adı: <portre><SMALL_PORTRAIT_SUFFIX>.png (örn. portre_ciddi_kucuk.png).
+const SMALL_PORTRAIT_SUFFIX := "_kucuk"
 const GROUP := &"dialog_box"
 ## Autoload'ların ağaçtaki yolları. Autoload adları --script/--check-only modlarında derlenmediği için
 ## global adla değil, düğüm olarak kullanılır.
@@ -31,6 +37,8 @@ const ACTION_SFX := "sfx"
 const ACTION_END_NIGHT := "end_night"
 
 @export var settings: GFDialogSettings
+## Sahneye göre düzen (kutu üst/alt, portre ölçeği ve yeri). Sahnedeki DialogBox örneği kendi düzenini seçer.
+@export var layout: GFDialogLayout
 @export var dim: ColorRect
 @export var box: Panel
 @export var content: VBoxContainer
@@ -176,8 +184,8 @@ func _show_node(node_id: String) -> void:
 	_apply_set(_node)
 	var speaker := String(_node.get("speaker", ""))
 	var side := _dialogue.speaker_side(speaker)
-	_show_name(_dialogue.speaker_name_key(speaker))
-	_show_portrait(speaker, String(_node.get("portrait", "")), side)
+	var portrait_width := _show_portrait(speaker, String(_node.get("portrait", "")), side)
+	_show_name(_dialogue.speaker_name_key(speaker), portrait_width)
 	choices_box.clear_items()
 	if _has_choices():
 		text_label.visible = false
@@ -210,29 +218,48 @@ func _apply_set(data: Dictionary) -> void:
 		_memory.set_flag(flag, flags[flag])
 
 
-func _show_name(key: String) -> void:
+## Ad etiketini yerleştirir. İç düzende etiket ve içerik, kutunun içinde portrenin (portrait_width) sağından başlar.
+func _show_name(key: String, portrait_width: float) -> void:
 	name_tag.text = key
 	name_tag.reset_size()
-	name_tag.position = Vector2(box.position.x + settings.name_tag_offset_x, box.position.y - name_tag.size.y)
+	if not layout.portrait_inside_box:
+		name_tag.position = Vector2(box.position.x + settings.name_tag_offset_x, box.position.y - name_tag.size.y)
+		return
+	var left := box.position.x + portrait_width + settings.padding
+	var top := box.position.y + settings.padding
+	name_tag.position = Vector2(left, top)
+	content.position = Vector2(left, top + name_tag.size.y + settings.line_gap)
+	var bottom_right := box.position + box.size - Vector2(settings.padding, settings.padding)
+	content.size = bottom_right - content.position
 
 
-func _show_portrait(speaker: String, portrait: String, side: String) -> void:
+## Konuşanın portresini 1:1 gösterir (ölçekleme yok); ekranda kapladığı genişliği (piksel) döner, portre yoksa 0.
+## Düzen küçük portre istiyorsa <portre>_kucuk.png yüklenir; yoksa hata verilir, büyük portre küçültülmez.
+func _show_portrait(speaker: String, portrait: String, side: String) -> float:
 	portrait_left.visible = false
 	portrait_right.visible = false
 	if side == GFDialogue.SIDE_NONE:
-		return
-	var on_right := side == GFDialogue.SIDE_RIGHT
+		return 0.0
+	var inside := layout.portrait_inside_box
+	# İç düzende portre her zaman kutunun solunda durur.
+	var on_right := side == GFDialogue.SIDE_RIGHT and not inside
 	var shown := portrait_right if on_right else portrait_left
-	var path := PORTRAIT_DIR + speaker + "/" + portrait + ".png"
+	var suffix := SMALL_PORTRAIT_SUFFIX if layout.use_small_portrait else ""
+	var path := PORTRAIT_DIR + speaker + "/" + portrait + suffix + ".png"
 	if portrait.is_empty() or not ResourceLoader.exists(path):
 		push_error("GFDialogBox: portre bulunamadı: %s" % path)
-		return
+		return 0.0
 	var texture: Texture2D = load(path)
 	shown.texture = texture
 	shown.size = texture.get_size()
-	var x := _screen_size().x - shown.size.x if on_right else 0.0
-	shown.position = Vector2(x, box.position.y - shown.size.y)
+	var drawn := shown.size
+	if inside:
+		shown.position = Vector2(box.position.x, box.position.y + box.size.y - drawn.y)
+	else:
+		var x := _screen_size().x - drawn.x if on_right else 0.0
+		shown.position = Vector2(x, box.position.y - drawn.y)
 	shown.visible = true
+	return drawn.x
 
 
 func _on_choice_clicked(index: int) -> void:
@@ -262,7 +289,8 @@ func _apply_layout() -> void:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var box_size := Vector2(settings.box_size)
-	box.position = Vector2(roundf((screen.x - box_size.x) * 0.5), screen.y - box_size.y)
+	var box_y := 0.0 if layout.edge == GFDialogLayout.Edge.TOP else screen.y - box_size.y
+	box.position = Vector2(roundf((screen.x - box_size.x) * 0.5), box_y)
 	box.size = box_size
 	_box_style = StyleBoxFlat.new()
 	box.add_theme_stylebox_override(&"panel", _box_style)
