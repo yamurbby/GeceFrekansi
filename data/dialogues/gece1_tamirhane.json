@@ -85,11 +85,16 @@
     },
     {
      "if": "usta_giris",
+     "equals": "isik",
+     "start": "veda_isik_1"
+    },
+    {
+     "if": "usta_giris",
      "equals": "uyumuyor",
-     "start": "kapanis_uyumuyor"
+     "start": "veda_uyumuyor_1"
     }
    ],
-   "else": "kapanis_1"
+   "else": "veda_saat_1"
   }
  },
  "nodes": {
@@ -540,10 +545,86 @@
     "start": null
    }
   },
-  "kapanis_1": {
+  "veda_isik_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_VEDA_SAG_OL",
+   "next": "veda_isik_2"
+  },
+  "veda_isik_2": {
    "speaker": "usta",
    "portrait": "portre_ciddi",
-   "text": "G1_USTA_YARIN_GECE",
+   "text": "G1_VEDA_PARCA",
+   "next": "veda_isik_3"
+  },
+  "veda_isik_3": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_VEDA_ISIK",
+   "next": "veda_isik_4"
+  },
+  "veda_isik_4": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_VEDA_UNUTURUM",
+   "next": "kapanis_2",
+   "action": {
+    "type": "fade_to",
+    "target": "araba_ici",
+    "start": null
+   }
+  },
+  "veda_uyumuyor_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_VEDA_SAG_OL",
+   "next": "veda_uyumuyor_2"
+  },
+  "veda_uyumuyor_2": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_VEDA_PARCA_ERKEN",
+   "next": "veda_uyumuyor_3"
+  },
+  "veda_uyumuyor_3": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_VEDA_SEN_UYUYOR",
+   "next": "veda_uyumuyor_4"
+  },
+  "veda_uyumuyor_4": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_USTA_UYUMAM",
+   "next": "kapanis_2",
+   "action": {
+    "type": "fade_to",
+    "target": "araba_ici",
+    "start": null
+   }
+  },
+  "veda_saat_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_VEDA_SAG_OL",
+   "next": "veda_saat_2"
+  },
+  "veda_saat_2": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_VEDA_PARCA_ERKEN",
+   "next": "veda_saat_3"
+  },
+  "veda_saat_3": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G1_VEDA_SORU_YOK",
+   "next": "veda_saat_4"
+  },
+  "veda_saat_4": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G1_VEDA_YETERINCE",
    "next": "kapanis_2",
    "action": {
     "type": "fade_to",
@@ -626,17 +707,6 @@
    "portrait": "portre_normal",
    "text": "G1_KAPI_BATTANIYE",
    "next": null
-  },
-  "kapanis_uyumuyor": {
-   "speaker": "usta",
-   "portrait": "portre_ciddi",
-   "text": "G1_USTA_UYUMAM",
-   "next": "kapanis_2",
-   "action": {
-    "type": "fade_to",
-    "target": "araba_ici",
-    "start": null
-   }
   }
  },
  "speakers": {

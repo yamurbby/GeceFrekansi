@@ -63,7 +63,14 @@ G1_USTA_HM2,Hm.,Hm.
 G1_USTA_ARKADA,Arkada biri var.,There's someone in the back.
 G1_GOLGE,"Gölge. Kedim. Otele gitmememin asıl sebebi o, kediyi kabul eden otel bulana kadar sabah olur.","Gölge. My cat. She's the real reason I'm not at a hotel. By the time I find one that takes cats, it'll be morning."
 G1_USTA_BATTANIYE,"…Gece soğuk olur. İçeride dolapta battaniye var, al.",…It gets cold at night. There are blankets in the locker inside. Take one.
-G1_USTA_YARIN_GECE,Yarın gece.,Tomorrow night.
+G1_VEDA_SAG_OL,"Battaniye için sağ ol, Usta.","Thanks for the blanket, Usta."
+G1_VEDA_PARCA,Parça yarın gece gelir.,The part comes tomorrow night.
+G1_VEDA_ISIK,Işığı açık bırakırsan bulurum.,Leave the light on and I'll find it.
+G1_VEDA_UNUTURUM,Unuturum zaten.,I always forget to turn it off anyway.
+G1_VEDA_PARCA_ERKEN,"Parça yarın gece gelir. Erken gelme, uyuyor olurum.","The part comes tomorrow night. Don't come early, I'll be asleep."
+G1_VEDA_SEN_UYUYOR,Sen uyuyor musun? Hani hiç uyumuyordun?,You sleep? I thought you never slept.
+G1_VEDA_SORU_YOK,Peki. Başka soru sormuyorum.,Fine. No more questions.
+G1_VEDA_YETERINCE,Bu gece yeterince sordun.,You asked enough for one night.
 G1_RADYO_GUNAYDIN,…Günaydın.,…Good morning.
 NIGHT_2_TITLE,2. GECE,NIGHT 2
 G1_USTA_SONRA,Battaniye dolapta. Kapıyı kapatırken çek.,Blankets are in the locker. Pull the door when you leave.

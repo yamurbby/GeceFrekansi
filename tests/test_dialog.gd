@@ -215,14 +215,29 @@ func _run() -> void:
 	_check(d.start_node_for("ilan_panosu", _memory) == "afis_1", "araba sorulmadı (false): kısa sürüm")
 	_memory.set_flag("battaniye_alindi", true)
 	_check(d.start_node_for("dolap", _memory) == "dolap_alindi", "battaniye alındı: dolap_alindi")
-	_check(d.start_node_for("giris_kapisi", _memory) == "kapanis_1", "battaniye alındı: kapı -> kapanis_1")
-	for v in ["isik", "saat"]:
+	# Veda: usta_giris'e göre üç dal; her dal 4 satır, son satır araba_ici'ne geçip radyoya (kapanis_2) sürer.
+	var veda := {
+		"isik": ["G1_VEDA_SAG_OL", "G1_VEDA_PARCA", "G1_VEDA_ISIK", "G1_VEDA_UNUTURUM"],
+		"uyumuyor": ["G1_VEDA_SAG_OL", "G1_VEDA_PARCA_ERKEN", "G1_VEDA_SEN_UYUYOR", "G1_USTA_UYUMAM"],
+		"saat": ["G1_VEDA_SAG_OL", "G1_VEDA_PARCA_ERKEN", "G1_VEDA_SORU_YOK", "G1_VEDA_YETERINCE"],
+	}
+	var speakers := ["oyuncu", "usta", "oyuncu", "usta"]
+	for v: String in veda:
 		_memory.set_flag("usta_giris", v)
-		_check(d.start_node_for("giris_kapisi", _memory) == "kapanis_1", "usta_giris %s -> kapanis_1" % v)
-	_memory.set_flag("usta_giris", "uyumuyor")
-	_check(d.start_node_for("giris_kapisi", _memory) == "kapanis_uyumuyor", "usta_giris uyumuyor -> kapanis_uyumuyor")
-	_check(d.get_node_data("kapanis_uyumuyor")["text"] == "G1_USTA_UYUMAM"
-		and d.get_node_data("kapanis_uyumuyor")["next"] == "kapanis_2", "uyumuyor kapanışı radyoya devam ediyor")
+		var id := "veda_%s_1" % v
+		_check(d.start_node_for("giris_kapisi", _memory) == id, "usta_giris %s -> %s" % [v, id])
+		var texts: Array = []
+		var who: Array = []
+		var last: Dictionary = {}
+		while not id.is_empty():
+			last = d.get_node_data(id)
+			texts.append(last["text"])
+			who.append(last["speaker"])
+			id = String(last["next"]) if last["next"] != "kapanis_2" else ""
+		_check(texts == veda[v] and who == speakers, "veda %s: satırlar ve konuşanlar (%s)" % [v, texts])
+		_check(last["next"] == "kapanis_2" and last["action"] == {"type": "fade_to", "target": "araba_ici", "start": null},
+			"veda %s: son satır araba_ici'ne geçip radyoya sürüyor" % v)
+	_check(_box.tr("G1_USTA_YARIN_GECE") == "G1_USTA_YARIN_GECE", "G1_USTA_YARIN_GECE çeviri tablosunda yok")
 	_check(d.get_node_data("dolap_1")["set"] == {"battaniye_alindi": true}, "dolap_1 battaniye_alindi yazıyor")
 	_check(d.get_node_data("karar_5")["set"].get("usta_ilk_konusma_bitti") == true, "battaniye satırı usta_ilk_konusma_bitti yazıyor")
 	var radio_c: Dictionary = d.get_node_data("sinyal_secim")["choices"][2]

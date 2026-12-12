@@ -200,10 +200,19 @@ func _run() -> void:
 	_check(ok, "yürüyerek giriş kapısına gelindi (x=%.0f)" % room.player.position.x)
 	_check(room.hint.visible and room.hint.tr(room.hint.text) == "[E] Arabaya dön", "kapıda [E] Arabaya dön")
 	await _press(&"interact")
-	_check(_node() == "kapanis_uyumuyor", "usta_giris uyumuyor: kapanis_uyumuyor (%s)" % _node())
-	var closing := _box().text_label
-	_check(closing.tr(closing.text) == "Sen uyu. Ben buradayım.", "uyumuyor kapanışı: Sen uyu. Ben buradayım.")
-	await _press(&"dialog_next")
+	# Veda (usta_giris = uyumuyor): dört satır içeride, sonra araba_ici
+	var veda := [
+		["veda_uyumuyor_1", "Battaniye için sağ ol, Usta."],
+		["veda_uyumuyor_2", "Parça yarın gece gelir. Erken gelme, uyuyor olurum."],
+		["veda_uyumuyor_3", "Sen uyuyor musun? Hani hiç uyumuyordun?"],
+		["veda_uyumuyor_4", "Sen uyu. Ben buradayım."],
+	]
+	for i in veda.size():
+		var closing := _box().text_label
+		_check(_node() == veda[i][0] and closing.tr(closing.text) == veda[i][1],
+			"veda %d: %s (%s)" % [i + 1, veda[i][1], _node()])
+		_check(_scene_path() == TAMIRHANE, "veda %d tamirhanede" % (i + 1))
+		await _press(&"dialog_next")
 	ok = await _wait_until(func() -> bool: return not _flow.is_busy(), 3.0)
 	_check(ok and _scene_path() == "res://scenes/car/araba_ici.tscn", "araba_ici'ne geçildi (%s)" % _scene_path())
 
