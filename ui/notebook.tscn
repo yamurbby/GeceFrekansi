@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/gf_notebook.gd" id="scr_notebook"]
+[ext_resource type="Resource" path="res://resources/ui/notebook_settings.tres" id="settings"]
+
+[node name="GFNotebook" type="CanvasLayer" node_paths=PackedStringArray("corner", "icon", "icon_key", "book", "dim", "book_bg", "left_page", "right_page", "close_hint")]
+process_mode = 3
+layer = 50
+script = ExtResource("scr_notebook")
+settings = ExtResource("settings")
+corner = NodePath("Corner")
+icon = NodePath("Icon")
+icon_key = NodePath("IconKey")
+book = NodePath("Book")
+dim = NodePath("Book/Dim")
+book_bg = NodePath("Book/Background")
+left_page = NodePath("Book/LeftPage")
+right_page = NodePath("Book/RightPage")
+close_hint = NodePath("Book/CloseHint")
+
+[node name="Corner" type="Label" parent="."]
+visible = false
+
+[node name="Icon" type="TextureRect" parent="."]
+visible = false
+
+[node name="IconKey" type="Label" parent="."]
+visible = false
+
+[node name="Book" type="Control" parent="."]
+visible = false
+
+[node name="Dim" type="ColorRect" parent="Book"]
+
+[node name="Background" type="TextureRect" parent="Book"]
+
+[node name="LeftPage" type="VBoxContainer" parent="Book"]
+
+[node name="RightPage" type="VBoxContainer" parent="Book"]
+
+[node name="CloseHint" type="Label" parent="Book"]

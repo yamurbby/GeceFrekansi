@@ -8,6 +8,8 @@ extends Node2D
 ## Diyalog açıkken ya da geçiş sürerken kadran durur. Boş frekansta listen_seconds kalınca "bos_frekans_bulundu"
 ## olayı başlar ve kadran kilitlenir; diyalog sonundaki fade_to cadde_varis'a götürür.
 ## Başka yoldan gelindiyse (1. gece kapanışı) kadran ve ipucu kapalıdır; camda son frekans yazar.
+## Torpido (radio_settings.glovebox_rect): fareyle tıklanınca ya da E (interact) ile not defteri açılır; diyalog
+## açıkken ya da geçiş sürerken açılmaz. Fare üstündeyken HINT_NOTEBOOK ipucu torpidonun üstünde çıkar.
 
 const FLOW_PATH := ^"/root/GFFlow"
 const MEMORY_PATH := ^"/root/GFMemory"
@@ -18,6 +20,8 @@ const EVENT_FOUND := "bos_frekans_bulundu"
 ## Açılışta bulunan frekansın GFMemory'deki adı.
 const MEMORY_FREQUENCY := "radyo_frekans"
 const HINT_KEY := "HINT_TUNE"
+const GLOVEBOX_HINT_KEY := "HINT_NOTEBOOK"
+const NOTEBOOK_PATH := ^"/root/GFNotebook"
 ## Radyonun durumları: cızırtı ya da boş frekansın uğultusu (ses ve radyo ekranının tepkisi bunlara göre).
 const SOUND_STATIC := GFRadioScreen.STATE_STATIC
 const SOUND_HUM := GFRadioScreen.STATE_HUM
@@ -32,6 +36,8 @@ const SOUND_HUM := GFRadioScreen.STATE_HUM
 ## Radyonun ekranı: cızırtıda titreme, parazit ve dalgalanan ışık; boş frekansta sabit, parlak ışık.
 @export var radio_screen: GFRadioScreen
 @export var tune_hint: Label
+## Fare torpidonun üstündeyken çıkan ipucu.
+@export var glovebox_hint: Label
 
 var dial := GFRadioDial.new()
 var dialogue := GFDialogue.new()
@@ -41,10 +47,15 @@ var _flow: Node = null
 var _memory: Node = null
 var _gf: Node = null
 var _sound_state: String = ""
+var _notebook: Node = null
 
 
 func _ready() -> void:
+	add_to_group(GFNotes.SCENE_GROUP)
+	tune_hint.add_to_group(GFNotes.HINT_GROUP)
+	glovebox_hint.add_to_group(GFNotes.HINT_GROUP)
 	_flow = get_node(FLOW_PATH)
+	_notebook = get_node_or_null(NOTEBOOK_PATH)
 	_memory = get_node(MEMORY_PATH)
 	_gf = get_node(SETTINGS_PATH)
 	var left := GFParkedView.camera_left(street_layout_path, get_viewport_rect().size.x,
@@ -70,7 +81,15 @@ func can_tune() -> bool:
 	return dial_enabled and not dial.is_found() and not dialog_box.is_open() and not _flow.is_busy()
 
 
+## Torpido şu an defteri açabilir mi: diyalog kapalı, geçiş yok, defter açılabilir.
+func can_use_glovebox() -> bool:
+	return _notebook != null and not dialog_box.is_open() and not _flow.is_busy() and _notebook.can_open()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _glovebox_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	if not can_tune() or event.is_echo():
 		return
 	var dir := 0
@@ -85,8 +104,26 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## E ya da torpidoya sol tık defteri açar. Girdiyi kullandıysa true.
+func _glovebox_input(event: InputEvent) -> bool:
+	if not can_use_glovebox():
+		return false
+	var pressed := event.is_action_pressed(&"interact") and not event.is_echo()
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		pressed = is_over_glovebox((event as InputEventMouseButton).position)
+	if pressed:
+		_notebook.open()
+	return pressed
+
+
+## Ekrandaki nokta torpidonun üstünde mi.
+func is_over_glovebox(point: Vector2) -> bool:
+	return Rect2(radio_settings.glovebox_rect).has_point(point)
+
+
 func _process(delta: float) -> void:
 	_update_hint()
+	_update_glovebox_hint()
 	if not can_tune():
 		return
 	var held := int(Input.is_action_pressed(&"move_right")) - int(Input.is_action_pressed(&"move_left"))
@@ -143,6 +180,17 @@ func _update_hint() -> void:
 			_place_hint()
 
 
+## Fare torpidonun üstündeyse (ve defter açılabiliyorsa, ipuçları gizli değilse) ipucunu torpidonun üstünde gösterir.
+func _update_glovebox_hint() -> void:
+	var show: bool = can_use_glovebox() and _gf.hints_visible() 		and is_over_glovebox(get_viewport().get_mouse_position())
+	glovebox_hint.visible = show
+	if show:
+		var r := radio_settings.glovebox_rect
+		glovebox_hint.reset_size()
+		glovebox_hint.position = Vector2(roundf(r.position.x + (r.size.x - glovebox_hint.size.x) * 0.5),
+			r.position.y - radio_settings.glovebox_hint_gap - glovebox_hint.size.y)
+
+
 func _setup_labels() -> void:
 	# Frekans bir sayı: çevrilmez.
 	frequency_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -158,6 +206,11 @@ func _setup_labels() -> void:
 	box.content_margin_bottom = radio_settings.hint_padding.y
 	tune_hint.add_theme_stylebox_override(&"normal", box)
 	tune_hint.visible = false
+	glovebox_hint.text = GLOVEBOX_HINT_KEY
+	glovebox_hint.add_theme_font_size_override(&"font_size", radio_settings.font_size)
+	glovebox_hint.add_theme_stylebox_override(&"normal", box)
+	glovebox_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glovebox_hint.visible = false
 
 
 func _notification(what: int) -> void:

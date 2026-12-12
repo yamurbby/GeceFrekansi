@@ -258,7 +258,7 @@ func _test_game() -> void:
 
 func _test_controls() -> void:
 	await _press_key(KEY_E)
-	_check(_screen.tab_index == 3 and _screen.rows.size() == 7, "Kontroller: 6 eylem + sıfırlama")
+	_check(_screen.tab_index == 3 and _screen.rows.size() == 8, "Kontroller: 7 eylem + sıfırlama")
 	_check(_value() == "A" and _gf.primary_key("move_left") == KEY_A, "Sola yürü: A")
 	await _press_key(KEY_ENTER)
 	_check(_screen.listening_action == "move_left" and _value() == "Bir tuşa bas (Esc: iptal)", "Enter: tuş bekleniyor")

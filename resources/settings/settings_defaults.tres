@@ -48,5 +48,5 @@ dialog_opacity_min = 0
 dialog_opacity_max = 100
 dialog_opacity_step = 10
 hints = true
-rebindable_actions = Array[String](["move_left", "move_right", "interact", "dialog_next", "dialog_up", "dialog_down"])
-action_name_keys = Array[String](["ACT_MOVE_LEFT", "ACT_MOVE_RIGHT", "ACT_INTERACT", "ACT_DIALOG_NEXT", "ACT_DIALOG_UP", "ACT_DIALOG_DOWN"])
+rebindable_actions = Array[String](["move_left", "move_right", "interact", "dialog_next", "dialog_up", "dialog_down", "notebook"])
+action_name_keys = Array[String](["ACT_MOVE_LEFT", "ACT_MOVE_RIGHT", "ACT_INTERACT", "ACT_DIALOG_NEXT", "ACT_DIALOG_UP", "ACT_DIALOG_DOWN", "ACT_NOTEBOOK"])

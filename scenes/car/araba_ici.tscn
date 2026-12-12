@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
 [ext_resource type="Resource" path="res://resources/car/radio_settings.tres" id="radio_settings"]
 
-[node name="ArabaIci" type="Node2D" node_paths=PackedStringArray("far_layer", "dialog_box", "frequency_label", "radio_screen", "tune_hint")]
+[node name="ArabaIci" type="Node2D" node_paths=PackedStringArray("far_layer", "dialog_box", "frequency_label", "radio_screen", "tune_hint", "glovebox_hint")]
 script = ExtResource("scr_car")
 street_settings = ExtResource("street_settings")
 radio_settings = ExtResource("radio_settings")
@@ -18,6 +18,7 @@ dialog_box = NodePath("DialogBox")
 frequency_label = NodePath("Frequency")
 radio_screen = NodePath("RadioScreen")
 tune_hint = NodePath("TuneHint")
+glovebox_hint = NodePath("GloveboxHint")
 street_layout_path = "res://assets/street/cadde_1/layout.json"
 
 [node name="Sky" type="CanvasLayer" parent="."]
@@ -43,5 +44,7 @@ frequency_label = NodePath("../Frequency")
 [node name="Frequency" type="Label" parent="."]
 
 [node name="TuneHint" type="Label" parent="."]
+
+[node name="GloveboxHint" type="Label" parent="."]
 
 [node name="DialogBox" parent="." instance=ExtResource("dialog_box")]

@@ -48,3 +48,9 @@ extends Resource
 @export var hint_bg_color: Color = Color.BLACK
 ## İpucu yazısı ile kutu kenarı arasındaki boşluk (x = sol/sağ, y = üst/alt, piksel).
 @export var hint_padding: Vector2i = Vector2i.ZERO
+
+@export_group("Glovebox")
+## Torpidonun ekrandaki alanı (piksel): fareyle tıklanınca ya da E ile not defteri açılır.
+@export var glovebox_rect: Rect2i = Rect2i()
+## Fare torpidonun üstündeyken çıkan ipucunun alt kenarı ile torpidonun üst kenarı arasındaki boşluk (piksel).
+@export var glovebox_hint_gap: int = 0

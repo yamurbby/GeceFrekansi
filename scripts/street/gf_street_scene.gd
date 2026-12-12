@@ -48,6 +48,9 @@ var _gf: Node = null
 
 
 func _ready() -> void:
+	add_to_group(GFNotes.SCENE_GROUP)
+	hint.add_to_group(GFNotes.HINT_GROUP)
+	walk_hint.add_to_group(GFNotes.HINT_GROUP)
 	_flow = get_node(GFDialogBox.FLOW_PATH)
 	_memory = get_node(GFDialogBox.MEMORY_PATH)
 	_gf = get_node(SETTINGS_PATH)
@@ -222,6 +225,11 @@ func _land() -> void:
 		var node_id := _dialogue.event_node(settings.start_event)
 		if not node_id.is_empty():
 			dialog_box.start(_dialogue, node_id)
+
+
+## Not defteri için sinematik an: pembe arabanın caddeye gelişi.
+func is_cinematic() -> bool:
+	return arriving
 
 
 func _is_blocked() -> bool:

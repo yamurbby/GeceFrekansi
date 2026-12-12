@@ -73,6 +73,8 @@ var _taking: bool = false
 
 
 func _ready() -> void:
+	add_to_group(GFNotes.SCENE_GROUP)
+	hint.add_to_group(GFNotes.HINT_GROUP)
 	_gf = get_node(^"/root/GFSettings")
 	_memory = get_node(GFDialogBox.MEMORY_PATH)
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(settings.layout_path))
@@ -198,6 +200,11 @@ func _on_take_finished() -> void:
 	cabinet.texture = _cabinet_empty
 	player.set_carrying(true)
 	start_dialogue(String(_cabinet["hotspot"]))
+
+
+## Not defteri için sinematik an: battaniye alma animasyonu.
+func is_cinematic() -> bool:
+	return _taking
 
 
 ## Battaniye alma sürüyor mu (yürüyüş dahil).

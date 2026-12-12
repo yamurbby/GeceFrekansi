@@ -1,0 +1,7 @@
+{
+ "file": "not_defteri.png",
+ "size": [512, 328],
+ "note": "640x360 ekranda ortalanır (sol üst 64,16). Yazı alanları defter görselinin kendi koordinatlarında (sol, üst, sağ, alt). Sol sayfanın üstünde polaroid, sol altta pati, sağ altta bilet var; yazı alanları bunlara değmez.",
+ "left_page_text": [26, 82, 226, 288],
+ "right_page_text": [290, 26, 490, 276]
+}

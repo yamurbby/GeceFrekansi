@@ -25,3 +25,5 @@ glow_hum_alpha = 0.22
 hint_bottom_margin = 8
 hint_bg_color = Color(0.05882353, 0.047058824, 0.16470589, 0.7)
 hint_padding = Vector2i(2, 1)
+glovebox_rect = Rect2i(366, 200, 134, 50)
+glovebox_hint_gap = 4

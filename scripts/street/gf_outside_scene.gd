@@ -20,6 +20,7 @@ const ANIM_USTA := &"durus"
 
 
 func _ready() -> void:
+	add_to_group(GFNotes.SCENE_GROUP)
 	street_debug_camera.enabled = false
 	street_debug_camera.set_process(false)
 	street_debug_camera.set_process_unhandled_input(false)
@@ -38,6 +39,11 @@ func _ready() -> void:
 
 
 ## Karakteri tek animasyonla kurar; ayak noktası (x, ground_y)'ye gelir.
+## Not defteri için sinematik an: tamirhanenin önü baştan sona ara sahne.
+func is_cinematic() -> bool:
+	return true
+
+
 func _setup_character(sprite: AnimatedSprite2D, character_id: String, sheet: String, anim: StringName,
 		fps: float, x: float, facing_left: bool) -> void:
 	var sheets := GFCharacterSheets.new()

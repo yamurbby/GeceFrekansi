@@ -21,6 +21,8 @@ extends CanvasLayer
 signal started
 signal finished
 signal sfx_requested(sfx_id: String)
+## Bir düğüm gösterildiğinde (bayrakları yazıldıktan sonra). Not defteri buna bağlanır.
+signal node_shown(node_id: String)
 
 const PORTRAIT_DIR := "res://assets/characters/"
 ## Küçük portre dosyasının adı: <portre><SMALL_PORTRAIT_SUFFIX>.png (örn. portre_ciddi_kucuk.png).
@@ -31,6 +33,7 @@ const GROUP := &"dialog_box"
 const MEMORY_PATH := ^"/root/GFMemory"
 const FLOW_PATH := ^"/root/GFFlow"
 const SETTINGS_PATH := ^"/root/GFSettings"
+const NOTEBOOK_PATH := ^"/root/GFNotebook"
 
 const ACTION_FADE_TO := "fade_to"
 const ACTION_SFX := "sfx"
@@ -65,6 +68,9 @@ func _ready() -> void:
 	_memory = get_node(MEMORY_PATH)
 	_flow = get_node(FLOW_PATH)
 	_gf = get_node(SETTINGS_PATH)
+	var notebook := get_node_or_null(NOTEBOOK_PATH)
+	if notebook != null:
+		node_shown.connect(notebook.on_dialog_node_shown)
 	_apply_layout()
 	_gf.changed.connect(func(_section: String, _key: String) -> void: _apply_opacity())
 	visible = false
@@ -206,6 +212,7 @@ func _show_node(node_id: String) -> void:
 		var sfx_id := String(action.get("id", ""))
 		print("sfx: %s" % sfx_id)
 		sfx_requested.emit(sfx_id)
+	node_shown.emit(node_id)
 
 
 func _has_choices() -> bool:

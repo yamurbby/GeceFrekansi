@@ -53,6 +53,7 @@ ACT_INTERACT,Etkileşim,Interact
 ACT_DIALOG_NEXT,İlerle,Advance
 ACT_DIALOG_UP,Yukarı,Up
 ACT_DIALOG_DOWN,Aşağı,Down
+ACT_NOTEBOOK,Not defteri,Notebook
 HINT_PRESS_KEY,Bir tuşa bas (Esc: iptal),Press a key (Esc: cancel)
 HINT_SETTINGS_KEYS,Q/E: Sekme   W/S: Gez   A/D: Değiştir   Esc: Geri,Q/E: Tab   W/S: Navigate   A/D: Change   Esc: Back
 G1_AFIS_ONCE,Gece Frekansı… Sabaha kadar buradayız. Eski bir radyo programının afişi. Güneşten solmuş ama kimse indirmemiş.,"Night Frequency… Here till morning. A poster for an old radio show. Faded by the sun, but nobody ever took it down."
@@ -68,3 +69,5 @@ G1_KAPI_ONCE,Arabamı burada bırakıp gidemem. Önce tamirciyle konuşayım.,I 
 G1_KAPI_BATTANIYE,Battaniyeyi unutmayayım. Gölge üşür.,Mustn't forget the blanket. Gölge will get cold.
 G1_USTA_UYUMAM,Sen uyu. Ben buradayım.,You sleep. I'll be here.
 HINT_BACK_TO_CAR,[E] Arabaya dön,[E] Back to the car
+HINT_NOTEBOOK,[E] Not defteri,[E] Notebook
+HINT_NOTEBOOK_CLOSE,[J/Esc] Kapat,[J/Esc] Close

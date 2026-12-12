@@ -1,0 +1,14 @@
+{
+ "note": "test_notebook.gd icin sahte notlar (oyunun parcasi degil).",
+ "main": [
+  {"id": "m1", "text": "TEST_ANA_1", "when": []},
+  {"id": "m2", "text": "TEST_ANA_2", "when": [{"flag": "test_a"}]},
+  {"id": "m3", "text": "TEST_ANA_3", "open": "TEST_ANA_3_ACIK", "when": [{"flag": "test_b", "equals": "x"}]},
+  {"id": "m4", "text": "TEST_ANA_4", "when": [{"flag": "test_c"}]}
+ ],
+ "side": [
+  {"id": "s1", "text": "TEST_KENAR_1", "when": [{"node": "giris_1"}]},
+  {"id": "s2", "text": "TEST_KENAR_2", "when": [{"flag": "test_a"}, {"not_flag": "test_d"}]},
+  {"id": "s3", "text": "TEST_KENAR_3", "when": [{"node": "giris_2"}, {"flag": "test_c"}]}
+ ]
+}

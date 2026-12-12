@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="GFNotebookSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/gf_notebook_settings.gd" id="1_settings"]
+[ext_resource type="Texture2D" path="res://assets/ui/not_defteri.png" id="2_book"]
+[ext_resource type="Resource" path="res://resources/ui/dialog_settings.tres" id="3_dialog"]
+[ext_resource type="Texture2D" path="res://assets/ui/defter_simge.png" id="4_icon"]
+
+[resource]
+script = ExtResource("1_settings")
+data_path = "res://data/notes/defter.json"
+book_texture = ExtResource("2_book")
+layout_path = "res://assets/ui/not_defteri.json"
+font_size = 8
+ink_color = Color(0.23529412, 0.14117648, 0.08235294, 1)
+note_gap = 8
+dim_color = Color(0, 0, 0, 0)
+dialog_settings = ExtResource("3_dialog")
+corner_margin = Vector2i(8, 8)
+corner_max_width = 120
+corner_padding = Vector2i(4, 2)
+corner_text_color = Color(1, 1, 1, 1)
+corner_font_size = 8
+corner_fade_in_seconds = 0.4
+corner_show_seconds = 4.0
+corner_fade_out_seconds = 0.6
+icon_texture = ExtResource("4_icon")
+icon_margin = Vector2i(8, 8)
+icon_key_gap = 3
+icon_key_color = Color(1, 1, 1, 1)
+icon_key_font_size = 8
+icon_blink_count = 3
+icon_blink_seconds = 0.4
+icon_blink_min_alpha = 0.3
+close_hint_bottom_margin = 8
+close_hint_bg_color = Color(0.05882353, 0.047058824, 0.16470589, 0.7)
+close_hint_padding = Vector2i(2, 1)
+close_hint_font_size = 8
+open_hint_seconds = 180.0
