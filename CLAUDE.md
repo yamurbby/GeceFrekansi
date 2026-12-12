@@ -80,5 +80,5 @@ $G = "C:\Users\oztur\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable
 - Web'de ses ancak oyuncunun bir girdisinden sonra başlar.
 
 ## Kaynak kontrolü
-- Git, `main` dalı, remote `https://github.com/yamurbby/DriftSignal.git`. Şimdilik LFS yok.
+- Git, `main` dalı, remote `https://github.com/yamurbby/GeceFrekansi.git`. Şimdilik LFS yok.
 - `.godot/` ve export build'leri asla commit edilmez.
