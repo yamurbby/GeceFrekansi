@@ -69,6 +69,7 @@ hotspot_extras = {
 exits = {
 "kapi": {
 "entry": "plakci_onu",
+"save_place": "PLACE_PLAKCI_ONU",
 "target": "cadde_varis"
 }
 }

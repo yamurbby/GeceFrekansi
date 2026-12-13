@@ -11,6 +11,7 @@ MENU_NEW_GAME,Yeni Oyun,New Game
 MENU_SETTINGS,Ayarlar,Settings
 HINT_TITLE_KEYS,Enter: Seç   Esc: Geri,Enter: Select   Esc: Back
 PLACE_TAMIRHANE,Tamirhane,The Garage
+PLACE_PLAKCI_ONU,Plakçı'nın önü,Outside the Record Shop
 SETTINGS_TITLE,AYARLAR,SETTINGS
 TAB_AUDIO,Ses,Audio
 TAB_DISPLAY,Görüntü,Display

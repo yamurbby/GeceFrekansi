@@ -71,7 +71,8 @@ extends Resource
 @export var hotspot_kinds: Dictionary = {}
 ## Hotspot id -> layout'ta olmayan alanlar: "kind", "hint_if", "konusma_noktasi" (NPC). Layout'taki değer kazanır.
 @export var hotspot_extras: Dictionary = {}
-## Hotspot id -> { "target": GFFlow hedefi, "entry": giriş }. Hotspot'un o an diyaloğu yoksa E oraya çıkarır.
+## Hotspot id -> { "target": GFFlow hedefi, "entry": giriş, "save_place": yer adının çeviri anahtarı (isteğe bağlı) }.
+## Hotspot'un o an diyaloğu yoksa E oraya çıkarır; save_place varsa çıkmadan önce ara kayıt yapılır (GFFlow).
 @export var exits: Dictionary = {}
 
 @export_group("Hint")

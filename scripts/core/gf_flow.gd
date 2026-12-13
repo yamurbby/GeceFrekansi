@@ -97,6 +97,17 @@ func end_night(title_key: String) -> void:
 	night_ended.emit(title_key)
 
 
+## Gecenin ortasında ara kayıt: şu anki gece (başlık anahtarı night_starts'tan), devam edilecek hedef ve giriş,
+## kayıt kartındaki yer. Gece night_starts'ta yoksa kaydetmez ve false döner.
+func save_checkpoint(target: String, new_entry: String, place_key: String) -> bool:
+	var night := current_night()
+	for title_key: String in settings.night_starts:
+		if int(settings.night_starts[title_key]["night"]) == night:
+			return get_node(SAVE_PATH).save_game(night, title_key, target, new_entry, place_key)
+	push_warning("GFFlow: %d. gece night_starts'ta yok; ara kayıt yapılmadı." % night)
+	return false
+
+
 ## Şu anki gece (hafızada yazılmamışsa 1).
 func current_night() -> int:
 	return int(get_node(MEMORY_PATH).get_flag(MEMORY_NIGHT, FIRST_NIGHT))

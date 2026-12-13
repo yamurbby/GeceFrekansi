@@ -384,3 +384,6 @@ func _night2() -> void:
 	await _press(&"interact")
 	ok = await _wait_until(func() -> bool: return _scene_path() == VARIS and not _flow.is_busy(), 3.0)
 	_check(ok and _flow.entry == "plakci_onu", "caddeye, Plakçı'nın önüne çıkıldı")
+	var saved: Dictionary = root.get_node("GFSave").read()
+	_check(saved.get("yer") == "PLACE_PLAKCI_ONU" and saved.get("giris") == "plakci_onu"
+		and saved["hafiza"].get("secilen_plak") == "caz", "Plakçı'dan çıkınca ara kayıt")

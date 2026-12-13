@@ -506,6 +506,8 @@ func start_dialogue(hotspot_id: String) -> void:
 	if node_id.is_empty():
 		if settings.exits.has(hotspot_id):
 			var exit: Dictionary = settings.exits[hotspot_id]
+			if exit.has("save_place"):
+				_flow.save_checkpoint(String(exit["target"]), String(exit.get("entry", "")), String(exit["save_place"]))
 			_flow.go_to(String(exit["target"]), null, "", String(exit.get("entry", "")))
 			return
 		push_warning("GFRoom: '%s' için diyalog yok." % hotspot_id)

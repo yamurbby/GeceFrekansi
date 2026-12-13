@@ -308,6 +308,12 @@ func _test_exit() -> void:
 	await _press(&"interact")
 	var ok := await _wait_until(func() -> bool: return _scene_path() == VARIS and not _flow.is_busy(), 3.0)
 	_check(ok and _flow.entry == "plakci_onu", "caddeye çıkıldı (giriş %s)" % _flow.entry)
+	var saved: Dictionary = root.get_node("GFSave").read()
+	_check(not saved.is_empty() and saved["gece"] == 2 and saved["baslik"] == "NIGHT_2_TITLE" and saved["hedef"] == "cadde_varis"
+		and saved["giris"] == "plakci_onu" and saved["yer"] == "PLACE_PLAKCI_ONU", "çıkışta ara kayıt (%s)" % [saved])
+	_check(saved["hafiza"].get("secilen_plak") == "anadolu_rock" and saved["hafiza"].get("ust_gecit_ipucu") == true,
+		"ara kayıtta plak ve ipucu")
+	_check(TranslationServer.translate("PLACE_PLAKCI_ONU") == "Plakçı'nın önü", "yer adı: Plakçı'nın önü")
 	var s := current_scene as GFStreetScene
 	_check(absf(s.player.position.x - (703 + 121 * 0.5)) < 1.0, "oyuncu Plakçı'nın önünde (%.0f)" % s.player.position.x)
 	_check(not s.street.car.visible and s.street.records_open.visible, "araba yok, Plakçı açık")
@@ -319,3 +325,17 @@ func _test_exit() -> void:
 	await _frames(3)
 	_check(not _box().is_open(), "ikinci girişte giriş diyaloğu yok")
 	_check(_memory.get_flag("secilen_plak") == "anadolu_rock" and _memory.get_flag("plak_alindi") == true, "bayraklar korunuyor")
+	# Ara kayıttan devam: hafıza kayıttaki gibi, "2. GECE" ekranı, sonra caddede Plakçı'nın önü.
+	_memory.clear()
+	_flow.reset()
+	_check(_flow.continue_game(), "kayıttan devam")
+	ok = await _wait_until(func() -> bool: return _scene_path() == "res://scenes/title/gece_baslik.tscn" and not _flow.is_busy(), 3.0)
+	_check(ok and (current_scene as GFNightTitle).target == "cadde_varis", "önce 2. GECE ekranı")
+	await _press(&"dialog_next")
+	await _press(&"dialog_next")
+	ok = await _wait_until(func() -> bool: return _scene_path() == VARIS and not _flow.is_busy(), 3.0)
+	s = current_scene as GFStreetScene
+	_check(ok and _flow.entry == "plakci_onu" and absf(s.player.position.x - (703 + 121 * 0.5)) < 1.0,
+		"caddede Plakçı'nın önünde devam")
+	_check(not s.street.car.visible and s.street.records_open.visible and _memory.get_flag("ust_gecit_ipucu") == true,
+		"araba yok, Plakçı açık, hafıza geri geldi")
