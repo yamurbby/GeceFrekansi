@@ -115,8 +115,8 @@ func _run() -> void:
 
 	# --- Bölüm 1: tamirhane içi. Usta girişin yakınında, ilk ekranda; önce incelemeler (sadece iç ses)
 	var room := current_scene as GFRoom
-	_check(room.usta.position == Vector2(1530, 352) and room.usta.animation == &"parca_silme", "Usta girişin yakınında, tezgah pozunda")
-	_check(absf(room.usta.position.x - room.camera.get_screen_center_position().x) < 320.0, "Usta ilk ekranda")
+	_check(room.npc.position == Vector2(1530, 352) and room.npc.animation == &"parca_silme", "Usta girişin yakınında, tezgah pozunda")
+	_check(absf(room.npc.position.x - room.camera.get_screen_center_position().x) < 320.0, "Usta ilk ekranda")
 	await _inspect(room, 1210, ["afis_once"])
 	await _inspect(room, 1265, ["radyo_once"])
 	await _inspect(room, 1370, ["takvim_once"])

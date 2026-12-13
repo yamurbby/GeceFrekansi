@@ -57,11 +57,11 @@ func _run() -> void:
 	_check(spr.animation == &"bekleme" and spr.is_playing(), "bekleme oynuyor")
 	_check(spr.sprite_frames.get_frame_count(&"yurume") == 8, "yurume 8 kare")
 	_check(spr.sprite_frames.get_frame_count(&"bekleme") == 4, "bekleme 4 kare")
-	_check(room.usta.position == Vector2(1530, 352) and room.usta.is_playing() and not room.usta.flip_h, "usta girişin yakınında, oynuyor, sağa bakıyor")
-	_check(room.usta.animation == &"parca_silme" and room.usta.sprite_frames.get_frame_count(&"parca_silme") == 4, "usta tezgah pozunda (parca_silme)")
-	_check(room.usta.offset == Vector2(-45, -161), "usta feet offset %s" % room.usta.offset)
+	_check(room.npc.position == Vector2(1530, 352) and room.npc.is_playing() and not room.npc.flip_h, "usta girişin yakınında, oynuyor, sağa bakıyor")
+	_check(room.npc.animation == &"parca_silme" and room.npc.sprite_frames.get_frame_count(&"parca_silme") == 4, "usta tezgah pozunda (parca_silme)")
+	_check(room.npc.offset == Vector2(-45, -161), "usta feet offset %s" % room.npc.offset)
 	var view_left := 1640.0 - 320.0
-	_check(room.usta.position.x - 45.0 >= view_left, "usta ilk ekranda (sol kenar %.0f)" % view_left)
+	_check(room.npc.position.x - 45.0 >= view_left, "usta ilk ekranda (sol kenar %.0f)" % view_left)
 	_check(room.camera.limit_right == 1811 and room.camera.limit_bottom == 360, "kamera sınırları")
 	# 1640 dolap aralığında (1590-1648, üst kenar 138), tür incele
 	_check(room._current.get("id") == "dolap" and room.hint.visible, "dolap ipucu görünüyor")
@@ -237,7 +237,7 @@ func _test_talk_point(room: GFRoom, memory: Node) -> void:
 	# Noktalar birbirine bakan sprite'ların görünen kenarlarından (flip dahil) hesaplanır; ikisinde de aralarında tam
 	# talk_gap (24) kalır: sol 1439, sağ 1621.
 	var talk: Dictionary = room._hotspot_by_id("usta")
-	var npc_w := GFRoom.visible_width(room.usta.sprite_frames, room.usta.animation)
+	var npc_w := GFRoom.visible_width(room.npc.sprite_frames, room.npc.animation)
 	var player_w := GFRoom.visible_width(p.sprite.sprite_frames, GFRoomPlayer.ANIM_IDLE)
 	_check(npc_w == 64.0 and player_w == 60.0, "görünen genişlikler: Usta %.0f, oyuncu %.0f" % [npc_w, player_w])
 	_check(talk["talk_left"] == 1439.0 and talk["talk_right"] == 1621.0, "konuşma noktaları sol %.0f, sağ %.0f (beklenen 1439, 1621)" % [talk["talk_left"], talk["talk_right"]])
@@ -260,7 +260,7 @@ func _test_talk_point(room: GFRoom, memory: Node) -> void:
 	_check(p.is_walking_to_target() and not box.is_open(), "Usta'ya tıklandı: yürüyor")
 	var ok := await _wait_until(func() -> bool: return box.is_open(), 6.0)
 	_check(ok and p.position.x == 1439.0 and not p.is_facing_left(), "tıklama: konuşma noktasına yürüdü ve döndü")
-	_check(_visible_gap(p.sprite, room.usta) >= 20.0, "tıklamayla da en az 20 px boşluk")
+	_check(_visible_gap(p.sprite, room.npc) >= 20.0, "tıklamayla da en az 20 px boşluk")
 	box.close()
 	await _frames(2)
 	await _test_talk_sides(room)
@@ -287,7 +287,7 @@ func _test_talk_point(room: GFRoom, memory: Node) -> void:
 ## Her durumda iki karakter birbirine bakar; konuşma bitince Usta başlangıç yönüne ve animasyonuna döner.
 func _test_talk_sides(room: GFRoom) -> void:
 	var p := room.player
-	var npc_x := room.usta.position.x
+	var npc_x := room.npc.position.x
 	# Konuşma noktalarında E mevcut çakışma kuralıyla Usta'yı değil yanındaki eşyayı seçer (merkezi daha yakın).
 	p.position.x = 1439
 	await _frames(3)
@@ -342,13 +342,13 @@ func _test_talk_sides(room: GFRoom) -> void:
 			_check(not walked, "%s: x hiç değişmedi" % label)
 		var player_left := p.position.x > npc_x
 		_check(p.is_facing_left() == player_left and p.sprite.flip_h == player_left, "%s: oyuncu Usta'ya bakıyor" % label)
-		_check(room.usta.flip_h == (not player_left), "%s: Usta oyuncuya bakıyor" % label)
+		_check(room.npc.flip_h == (not player_left), "%s: Usta oyuncuya bakıyor" % label)
 		if c[3]:
-			var gap := _visible_gap(p.sprite, room.usta)
+			var gap := _visible_gap(p.sprite, room.npc)
 			_check(gap >= 20.0, "%s: aralarında en az 20 px boşluk (%.0f)" % [label, gap])
 		room.dialog_box.close()
 		await _frames(2)
-		_check(not room.usta.flip_h and room.usta.animation == &"parca_silme" and room.usta.is_playing() 			and room.usta.offset == Vector2(-45, -161), "%s: konuşma bitince Usta başlangıç yönünde ve pozunda" % label)
+		_check(not room.npc.flip_h and room.npc.animation == &"parca_silme" and room.npc.is_playing() 			and room.npc.offset == Vector2(-45, -161), "%s: konuşma bitince Usta başlangıç yönünde ve pozunda" % label)
 
 
 ## Bir AnimatedSprite2D'nin şu anki animasyonunun bütün karelerinde şeffaf olmayan piksellerinin dünyadaki yatay

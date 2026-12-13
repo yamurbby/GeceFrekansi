@@ -46,9 +46,19 @@
     }
    ],
    "else": ""
+  },
+  "vitrin": "g2_vitrin_1",
+  "plakci": {
+   "cases": [
+    {
+     "if": "ust_gecit_ipucu",
+     "start": "g2_plakci_tekrar_sonra"
+    }
+   ],
+   "else": "g2_plakci_tekrar_once"
   }
  },
- "_baslangic": "plakci_ici_basla: dukkana ilk giris (kapi zili). kutular: plak alindiktan sonra bos (diyalog yok). kapi: ipucundan once ic ses; sonra bos baslangic = sahne '[E] Cik' gosterir. Paket dugumunde Plakci anim_paket_uzatma oynatir (sahne yazilinca).",
+ "_baslangic": "plakci_ici_basla: dukkana giris (kapi zili); sahne ust_gecit_ipucu dogruyken (cikip tekrar girince) oynatmaz. kutular: plak alindiktan sonra bos (diyalog yok). kapi: ipucundan once ic ses; sonra bos baslangic = sahne '[E] Cik' gosterir ve caddeye cikarir. plakci: girisi bitince tekrar E; ipucundan once 'Kutulara bak', sonra 'Plagini unutma'. Dugumdeki 'anim': Plakci o animasyonu bir kez oynatir, son karesinde durur; sonraki dugumde yaslanmaya doner.",
  "nodes": {
   "g2_giris_1": {
    "speaker": "plakci",
@@ -145,25 +155,29 @@
    "speaker": "plakci",
    "portrait": "portre_gulumseyen",
    "text": "G2_PLAKCI_SYNTHWAVE",
-   "next": "g2_plak_tepki_secim"
+   "next": "g2_plak_tepki_secim",
+   "anim": "plak_gosterme"
   },
   "g2_plak_caz": {
    "speaker": "plakci",
    "portrait": "portre_gulumseyen",
    "text": "G2_PLAKCI_CAZ",
-   "next": "g2_plak_tepki_secim"
+   "next": "g2_plak_tepki_secim",
+   "anim": "plak_gosterme"
   },
   "g2_plak_ambient": {
    "speaker": "plakci",
    "portrait": "portre_gulumseyen",
    "text": "G2_PLAKCI_AMBIENT",
-   "next": "g2_plak_tepki_secim"
+   "next": "g2_plak_tepki_secim",
+   "anim": "plak_gosterme"
   },
   "g2_plak_anadolu": {
    "speaker": "plakci",
    "portrait": "portre_gulumseyen",
    "text": "G2_PLAKCI_ANADOLU",
-   "next": "g2_plak_tepki_secim"
+   "next": "g2_plak_tepki_secim",
+   "anim": "plak_gosterme"
   },
   "g2_plak_tepki_secim": {
    "speaker": "oyuncu",
@@ -208,7 +222,8 @@
    "next": "g2_paket_secim",
    "set": {
     "plak_alindi": true
-   }
+   },
+   "anim": "paket_uzatma"
   },
   "g2_paket_secim": {
    "speaker": "oyuncu",
@@ -346,6 +361,24 @@
    "speaker": "oyuncu",
    "portrait": "portre_normal",
    "text": "G2_OYUNCU_KAPI",
+   "next": null
+  },
+  "g2_vitrin_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_VITRIN",
+   "next": null
+  },
+  "g2_plakci_tekrar_once": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_TEKRAR_ONCE",
+   "next": null
+  },
+  "g2_plakci_tekrar_sonra": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_TEKRAR_SONRA",
    "next": null
   }
  }

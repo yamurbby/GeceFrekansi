@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="GFRoomSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/interiors/gf_room_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+layout_path = "res://assets/interiors/plakci/layout.json"
+characters_path = "res://assets/characters/karakterler.json"
+dialogue_path = "res://data/dialogues/gece2_plakci.json"
+start_event = "plakci_ici_basla"
+start_event_skip_if = "ust_gecit_ipucu"
+walk_speed = 70.0
+walk_fps = 10.0
+idle_fps = 4.0
+take_fps = 6.0
+carry_walk_fps = 10.0
+carry_idle_fps = 4.0
+camera_zoom = 1.0
+camera_step = 1
+camera_dead_zone = 48.0
+camera_follow_speed = 6.0
+npc_id = "plakci"
+npc_start_key = "npc_anchor"
+npc_idle_sheet = "anim_yaslanma"
+npc_action_sheets = Array[String](["anim_plak_gosterme", "anim_paket_uzatma"])
+npc_sheets_path = "res://assets/characters/plakci/plakci_sprite.json"
+talk_left_only = true
+talk_gap = 24.0
+talk_hint_margin = 30.0
+npc_fps = 4.0
+hotspot_kinds = {
+"cik": "HINT_EXIT",
+"incele": "HINT_INSPECT",
+"konus": "HINT_TALK"
+}
+hotspot_extras = {
+"kapi": {
+"hint_if": "ust_gecit_ipucu",
+"kind": "cik"
+},
+"kasa": {
+"kind": "incele"
+},
+"kutular": {
+"kind": "incele"
+},
+"pano": {
+"kind": "incele"
+},
+"pikap": {
+"kind": "incele"
+},
+"plakci": {
+"kind": "konus",
+"konusma_noktasi": {
+"taraf": "sol"
+}
+},
+"radyo": {
+"kind": "incele"
+},
+"s_bolmesi": {
+"kind": "incele"
+},
+"vitrin": {
+"kind": "incele"
+}
+}
+exits = {
+"kapi": {
+"entry": "plakci_onu",
+"target": "cadde_varis"
+}
+}
+hint_gap = 4.0
+hint_bg_color = Color(0.05882353, 0.047058824, 0.16470589, 0.7)
+hint_padding = Vector2i(2, 1)

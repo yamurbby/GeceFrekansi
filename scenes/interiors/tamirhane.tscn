@@ -7,12 +7,12 @@
 [ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
 [ext_resource type="Script" path="res://scripts/interiors/gf_room_camera.gd" id="scr_camera"]
 
-[node name="Tamirhane" type="Node2D" node_paths=PackedStringArray("player", "camera", "usta", "cabinet", "hint", "dialog_box")]
+[node name="Tamirhane" type="Node2D" node_paths=PackedStringArray("player", "camera", "npc", "cabinet", "hint", "dialog_box")]
 script = ExtResource("scr_room")
 settings = ExtResource("settings")
 player = NodePath("Player")
 camera = NodePath("Camera")
-usta = NodePath("Usta")
+npc = NodePath("Usta")
 cabinet = NodePath("Cabinet")
 hint = NodePath("HintLayer/Hint")
 dialog_box = NodePath("DialogBox")

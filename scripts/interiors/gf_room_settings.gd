@@ -9,6 +9,10 @@ extends Resource
 @export_file("*.json") var characters_path: String = ""
 ## Odanın diyalog verisi (düğümler ve hotspot başlangıçları).
 @export_file("*.json") var dialogue_path: String = ""
+## Sahne açılınca başlayan diyalog olayı (verideki "events"); boşsa yok.
+@export var start_event: String = ""
+## Bu bayrak doğruysa start_event başlamaz (örn. dükkâna ikinci giriş).
+@export var start_event_skip_if: String = ""
 
 @export_group("Player")
 ## Oyuncunun yürüme hızı (piksel/saniye).
@@ -42,6 +46,18 @@ extends Resource
 @export var camera_follow_speed: float = 0.0
 
 @export_group("NPC")
+## Odadaki karakterin kimliği: karakter sayfalarındaki adı ve layout'taki hotspot'unun id'si.
+@export var npc_id: String = ""
+## layout.json'da NPC'nin yerini veren anahtar ({ x, y_feet, facing, sheet? }).
+@export var npc_start_key: String = ""
+## Layout'taki yerde "sheet" yoksa NPC'nin bekleme sayfası.
+@export var npc_idle_sheet: String = ""
+## NPC'nin diyalogda bir kez oynayan sayfaları (düğümdeki "anim" = sayfa adı, "anim_" öneki olmadan).
+@export var npc_action_sheets: Array[String] = []
+## NPC'nin sayfaları başka bir dosyadaysa (karakterin kendi sprite.json'u); boşsa characters_path.
+@export_file("*.json") var npc_sheets_path: String = ""
+## true ise NPC'yle sadece solundan konuşulur (sağ taraf tezgâh arkası gibi): konuşma noktası hep soldadır.
+@export var talk_left_only: bool = false
 ## Konuşma noktası: NPC ile oyuncunun görünen (şeffaf olmayan) sprite'ları arasında bırakılan boşluk (piksel).
 ## Her taraf için ayrı hesaplanır: birbirine bakan iki karakterin görünen kenarları (flip dahil) arası = talk_gap.
 @export var talk_gap: float = 0.0
@@ -49,6 +65,14 @@ extends Resource
 @export var talk_hint_margin: float = 0.0
 ## Odadaki karakterin (Usta) animasyon hızı (kare/saniye).
 @export var npc_fps: float = 0.0
+
+@export_group("Hotspots")
+## Hotspot türü -> ipucu çeviri anahtarı. layout.json'da "hotspot_kinds" varsa o da eklenir (layout'unki kazanır).
+@export var hotspot_kinds: Dictionary = {}
+## Hotspot id -> layout'ta olmayan alanlar: "kind", "hint_if", "konusma_noktasi" (NPC). Layout'taki değer kazanır.
+@export var hotspot_extras: Dictionary = {}
+## Hotspot id -> { "target": GFFlow hedefi, "entry": giriş }. Hotspot'un o an diyaloğu yoksa E oraya çıkarır.
+@export var exits: Dictionary = {}
 
 @export_group("Hint")
 ## Etiket kutusunun alt kenarı ile aktif hotspot dikdörtgeninin üst kenarı arasındaki boşluk (piksel).

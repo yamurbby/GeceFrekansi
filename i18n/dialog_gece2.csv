@@ -21,10 +21,10 @@ G2_SEC_DOLASMAYA,Biraz dolaşmaya geldim. Usta öyle dedi.,Just came to look aro
 G2_PLAKCI_SIRAYLA,"Önce bir plak al, sonra imzalarsın. Sırayla gidelim.","Buy a record first, then you can sign. One thing at a time."
 G2_PLAKCI_ZEVK,Plak zevkimizi beğenmiyor. Neyse! Sen ne dinlersin?,He doesn't approve of our taste in music. Anyway! What do you listen to?
 G2_PLAKCI_KAPI_ARALIK,"Usta biri sana bir yer gösterdiyse kapı aralıktır demektir. Gel, kutulara bak.","If Usta pointed you somewhere, the door's open. Come, have a look through the crates."
-G2_SEC_PLAK_SYNTHWAVE,Synthwave,SYNTHWAVE
-G2_SEC_PLAK_CAZ,Caz,JAZZ
-G2_SEC_PLAK_AMBIENT,Ambient,AMBIENT
-G2_SEC_PLAK_ANADOLU,Anadolu Rock,ANATOLIAN ROCK
+G2_SEC_PLAK_SYNTHWAVE,SYNTHWAVE,SYNTHWAVE
+G2_SEC_PLAK_CAZ,CAZ,JAZZ
+G2_SEC_PLAK_AMBIENT,AMBİYANS,AMBIENT
+G2_SEC_PLAK_ANADOLU,ANADOLU ROCK,ANATOLIAN ROCK
 G2_PLAKCI_SYNTHWAVE,"Neon özlemi. Hiç yaşamadığın seksenleri özleyenlerdensin. Bu şehre tam yakışırsın, o da hiç yaşamadığı bir şeyi özlüyor.","Neon nostalgia. You're one of those who miss an eighties you never lived. You'll fit right in here. This city misses something it never had, too."
 G2_PLAKCI_CAZ,Caz. Ya çok yaşlısın ya da beklemeyi biliyorsun. İkincisi.,Jazz. Either you're very old or you know how to wait. The second one.
 G2_PLAKCI_AMBIENT,Sessizliği seven ama yalnız kalmak istemeyenler alır bunu. Ses olsun ama kimse konuşmasın.,"People who love silence but don't want to be alone buy this one. Something playing, but nobody talking."
@@ -56,6 +56,9 @@ G2_PANO,"Notların hepsi el yazısı. Biri ""Perşembe, 23.00"" diyor, üstü ç
 G2_PIKAP,İğnesi yeni. Plaklar eski ama bakımları yeni.,"New needle. The records are old, but someone looks after them."
 G2_KASA,Çok eski. Herhalde fiyatları da eski kalmıştır.,Ancient. The prices are probably ancient too.
 G2_TABLOLAR,"Hepsi gece manzarası. Bir tek gün doğumu var, o da en ortada.","Night scenes, all of them. Except one sunrise, right in the middle."
+G2_OYUNCU_VITRIN,Vitrinden cadde görünüyor. Tamirhanenin ışığı buradan da seçiliyor.,You can see the street from the window. Even the garage light shows from here.
+G2_PLAKCI_TEKRAR_ONCE,"Kutulara bak, acele etme. Plaklar kaçmaz.","Have a look through the crates, no rush. The records aren't going anywhere."
+G2_PLAKCI_TEKRAR_SONRA,Plağını unutma.,Don't forget your record.
 G2_OYUNCU_KAPI,Usta beni boşuna buraya yollamadı. Önce bir plak bakayım.,Usta didn't send me here for nothing. Let me look at the records first.
 G2_RADYO_HER_GECE,Bu şarkıyı her gece çalardık. Bu gece… ben çalıyorum.,We used to play this song every night. Tonight… I'm playing it.
 G2_SEC_ICERI_GIR,İçeri gir,Go in

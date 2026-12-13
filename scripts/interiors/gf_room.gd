@@ -1,10 +1,15 @@
 class_name GFRoom
 extends Node2D
-## Bir iç mekânın kök düğümü. layout.json'dan zemini, oyuncu başlangıcını, Usta'nın yerini ve hotspot'ları okur.
+## Bir iç mekânın kök düğümü. layout.json'dan zemini, oyuncu başlangıcını, NPC'nin yerini ve hotspot'ları okur.
+## Odadaki NPC (Usta, Plakçı) ayardan gelir: settings.npc_id, layout'taki settings.npc_start_key yeri, bekleme sayfası.
+## Layout'ta olmayan hotspot türleri ve bayrakları settings.hotspot_extras'tan; çıkışlar settings.exits'ten (hotspot'un
+## o an diyaloğu yoksa E/tıklama GFFlow ile o hedefe çıkarır). settings.start_event sahne açılınca başlar.
+## Diyalog düğümündeki "anim": NPC o sayfayı bir kez oynatır, son karesinde durur; sonraki düğümde ya da diyalog
+## bitince bekleme animasyonuna döner. talk_left_only: NPC'yle sadece solundan konuşulur.
 ## Oyuncunun x'i bir hotspot'un yatay aralığındaysa o hotspot'un üstünde, türüne göre çevrilmiş ipucu etiketini
 ## gösterir; interact basılınca o hotspot'un diyaloğunu başlatır. Aralıklar çakışırsa en dar aralık kazanır.
 ## Hotspot'ta "hint_if" bayrağı varsa etiket sadece o bayrak doğruyken görünür (E yine çalışır).
-## Usta'nın pozu layout'taki usta_start.sheet sayfasıdır (karakterler.json).
+## NPC'nin pozu layout'taki yerin "sheet" sayfasıdır (yoksa settings.npc_idle_sheet).
 ## NPC hotspot'larının "konusma_noktasi" vardır. Her taraf için bir konuşma noktası vardır: orada birbirine bakan NPC
 ## ile oyuncunun görünen (şeffaf olmayan, flip dahil) sprite'ları arasında tam talk_gap kalır. Konuşma başlayınca
 ## (E ya da tıklama) oyuncu NPC'nin hangi tarafındaysa o tarafta kalır, asla NPC'nin etrafından dolaşmaz ve asla
@@ -12,7 +17,8 @@ extends Node2D
 ## açılır; aralığın dışındaysa (tıklama) NPC'ye doğru kendi tarafındaki konuşma noktasına yürür, sonra açılır.
 ## NPC için yürüme engeli yoktur (A/D ile NPC'nin önünden geçilebilir). Oyuncu tam NPC'nin x'indeyse "taraf" yönü kullanılır.
 ## Diyalog açılınca NPC oyuncuya döner; kapanınca başlangıç yönüne ve animasyonuna döner.
-## NPC'nin ipucu aralığı iki konuşma noktasının talk_hint_margin kadar dışına uzanır; bir eşyayla çakışırsa merkezi oyuncuya en yakın olan kazanır. Eşya hotspot'unda E diyaloğu hemen açar; tıklanınca oyuncu ortasına yürür.
+## NPC'nin ipucu aralığı iki konuşma noktasının talk_hint_margin kadar dışına uzanır; bir eşyayla çakışırsa merkezi oyuncuya en yakın olan kazanır
+## (talk_left_only'de NPC'nin merkezi yerine konuşma noktası). Eşya hotspot'unda E diyaloğu hemen açar; tıklanınca oyuncu ortasına yürür.
 ## İpucu etiketi arayüz katmanındadır (kamera yakınlaşmasından etkilenmez); her kare hotspot'un ekrandaki yerine konur.
 ## Diyalog açıkken ya da sahne geçişi sürerken (GFFlow) oyuncu yürümez, ipucu gizlenir ve E yok sayılır.
 ## Açık dolap (layout.json "dolap_acik"): dolabın hotspot'unda "acilir_if" bayrağı doğru ve "alindi_bayragi" yanlışken
@@ -22,7 +28,6 @@ extends Node2D
 ## Sahne açılırken battaniye zaten alınmışsa dolap açık ve boş, oyuncu battaniyeli başlar.
 
 const PLAYER_ID := "oyuncu"
-const USTA_ID := "usta"
 ## Sayfa adından animasyon adı: "anim_parca_silme" -> "parca_silme".
 const SHEET_PREFIX := "anim_"
 ## layout.json'da NPC hotspot'unun durma noktası: { "x": float }.
@@ -34,8 +39,9 @@ const CABINET_KEY := "dolap_acik"
 @export var settings: GFRoomSettings
 @export var player: GFRoomPlayer
 @export var camera: GFRoomCamera
-@export var usta: AnimatedSprite2D
-## Açık dolabın görseli (dolu/boş); arka planın üstünde, karakterlerin arkasında.
+## Odadaki NPC (Usta, Plakçı).
+@export var npc: AnimatedSprite2D
+## Açık dolabın görseli (dolu/boş); arka planın üstünde, karakterlerin arkasında. Dolapsız odada boş kalır.
 @export var cabinet: Sprite2D
 ## Aktif hotspot'un üstünde çıkan ipucu etiketi (bir CanvasLayer içinde, ekran koordinatlarında).
 @export var hint: Label
@@ -54,12 +60,12 @@ var _gf: Node = null
 var _memory: Node = null
 ## Yürünmekte olan hotspot (konuşma noktasına ya da fareyle seçilene); varınca diyalog açılır.
 var _pending: Dictionary = {}
-## Usta'nın sayfaları ve başlangıç yönü/animasyonu (konuşma bitince geri dönmek için).
-var _usta_sheets: GFCharacterSheets = null
+## NPC'nin sayfaları ve başlangıç yönü/animasyonu (konuşma bitince geri dönmek için).
+var _npc_sheets: GFCharacterSheets = null
 ## Oyuncunun sayfaları (konuşma noktasında görünen kenarlarını hesaplamak için).
 var _player_sheets: GFCharacterSheets = null
-var _usta_start_left: bool = false
-var _usta_start_anim: StringName = &""
+var _npc_start_left: bool = false
+var _npc_start_anim: StringName = &""
 ## Diyalog sırasında oyuncuya dönmüş NPC (yoksa null).
 var _talking_npc: AnimatedSprite2D = null
 ## layout.json "dolap_acik" (yoksa boş) ve açık dolabın dolu/boş görselleri.
@@ -84,13 +90,25 @@ func _ready() -> void:
 	var layout: Dictionary = parsed
 	_setup_player(layout)
 	_setup_camera(layout)
-	_setup_usta(layout)
+	_setup_npc(layout)
 	_setup_hotspots(layout)
 	_setup_cabinet(layout)
 	_setup_hint()
 	_setup_dialogue()
 	# Ayarlar'da ipuçları açılıp kapanınca etiket hemen güncellenir.
 	_gf.changed.connect(func(_section: String, _key: String) -> void: _update_hint())
+	_start_event()
+
+
+## settings.start_event'in düğümünü açar (start_event_skip_if bayrağı doğruysa açmaz).
+func _start_event() -> void:
+	if settings.start_event.is_empty() or _dialogue == null:
+		return
+	if not settings.start_event_skip_if.is_empty() and _flag(settings.start_event_skip_if):
+		return
+	var node_id := _dialogue.event_node(settings.start_event)
+	if not node_id.is_empty():
+		dialog_box.start(_dialogue, node_id)
 
 
 func _setup_camera(layout: Dictionary) -> void:
@@ -122,27 +140,49 @@ func _setup_player(layout: Dictionary) -> void:
 	)
 
 
-func _setup_usta(layout: Dictionary) -> void:
+func _setup_npc(layout: Dictionary) -> void:
 	var sheets := GFCharacterSheets.new()
-	if not sheets.load_file(settings.characters_path):
+	if settings.npc_sheets_path.is_empty():
+		if not sheets.load_file(settings.characters_path):
+			return
+	elif not sheets.load_character_file(settings.npc_id, settings.npc_sheets_path):
 		return
-	var start: Dictionary = layout["usta_start"]
-	var sheet := String(start["sheet"])
+	var start: Dictionary = layout[settings.npc_start_key]
+	var sheet := String(start.get("sheet", settings.npc_idle_sheet))
 	var anim := StringName(sheet.trim_prefix(SHEET_PREFIX))
-	sheets.build(USTA_ID, {sheet: {"anim": anim, "fps": settings.npc_fps}})
-	_usta_sheets = sheets
-	_usta_start_left = start.get("facing", "right") == "left"
-	_usta_start_anim = anim
-	usta.position = Vector2(start["x"], start["y_feet"])
-	usta.centered = false
-	usta.sprite_frames = sheets.frames
-	_face_npc(usta, _usta_start_left)
-	usta.play(anim)
+	var wanted := {sheet: {"anim": anim, "fps": settings.npc_fps}}
+	for extra in settings.npc_action_sheets:
+		wanted[extra] = {"anim": StringName(extra.trim_prefix(SHEET_PREFIX)), "fps": settings.npc_fps}
+	sheets.build(settings.npc_id, wanted)
+	for extra in settings.npc_action_sheets:
+		sheets.frames.set_animation_loop(StringName(extra.trim_prefix(SHEET_PREFIX)), false)
+	_npc_sheets = sheets
+	_npc_start_left = start.get("facing", "right") == "left"
+	_npc_start_anim = anim
+	npc.position = Vector2(start["x"], start["y_feet"])
+	npc.centered = false
+	npc.sprite_frames = sheets.frames
+	_face_npc(npc, _npc_start_left)
+	npc.play(anim)
+
+
+## Düğüm gösterilince: düğümde "anim" varsa NPC onu bir kez oynatır (son karede durur); yoksa beklemeye döner.
+func _on_node_shown(node_id: String) -> void:
+	if _dialogue == null or npc.sprite_frames == null:
+		return
+	var anim := StringName(String(_dialogue.get_node_data(node_id).get("anim", "")))
+	if anim != &"" and npc.sprite_frames.has_animation(anim):
+		npc.play(anim)
+	elif npc.animation != _npc_start_anim:
+		npc.play(_npc_start_anim)
+	_face_npc(npc, npc.flip_h)
 
 
 ## Açık dolabı kurar: görseller layout.json'un klasöründen okunur. Battaniye zaten alınmışsa dolap açık ve boş
 ## görünür, oyuncu battaniyeyi taşır; değilse dolap arka plandaki gibi kapalıdır (açık görsel gizli).
 func _setup_cabinet(layout: Dictionary) -> void:
+	if cabinet == null:
+		return
 	cabinet.visible = false
 	cabinet.centered = false
 	_cabinet = layout.get(CABINET_KEY, {})
@@ -213,15 +253,21 @@ func is_taking() -> bool:
 
 
 ## NPC sprite'ını yatayda çevirir; ayak noktası yerinde kalsın diye offset'i yeniden hesaplar.
-func _face_npc(npc: AnimatedSprite2D, facing_left: bool) -> void:
-	npc.flip_h = facing_left
-	npc.offset = _usta_sheets.feet_offset(npc.animation, facing_left)
+func _face_npc(sprite: AnimatedSprite2D, facing_left: bool) -> void:
+	sprite.flip_h = facing_left
+	sprite.offset = _npc_sheets.feet_offset(sprite.animation, facing_left)
 
 
 func _setup_hotspots(layout: Dictionary) -> void:
 	_hotspots.clear()
-	_kind_keys = layout.get("hotspot_kinds", {})
-	for h: Dictionary in layout.get("hotspots", []):
+	_kind_keys = settings.hotspot_kinds.duplicate()
+	_kind_keys.merge(layout.get("hotspot_kinds", {}), true)
+	var sources: Array[Dictionary] = []
+	for source: Dictionary in layout.get("hotspots", []):
+		var h: Dictionary = settings.hotspot_extras.get(String(source["id"]), {}).duplicate(true)
+		h.merge(source, true)
+		sources.append(h)
+	for h: Dictionary in sources:
 		var rect: Array = h["rect"]
 		var kind := String(h.get("kind", ""))
 		if not _kind_keys.has(kind):
@@ -241,7 +287,7 @@ func _setup_hotspots(layout: Dictionary) -> void:
 			"npc": false,
 		})
 	for i in _hotspots.size():
-		var source: Dictionary = layout["hotspots"][i]
+		var source: Dictionary = sources[i]
 		if source.has(TALK_POINT_KEY):
 			_setup_talk_point(_hotspots[i], source[TALK_POINT_KEY])
 
@@ -249,23 +295,27 @@ func _setup_hotspots(layout: Dictionary) -> void:
 ## NPC hotspot'unun iki konuşma noktasını ve ipucu aralığını, birbirine bakan iki karakterin görünen kenarlarından
 ## hesaplar: noktada aralarında tam talk_gap kalır.
 func _setup_talk_point(h: Dictionary, talk: Dictionary) -> void:
-	var npc := _npc_sprite(String(h["id"]))
-	if npc == null or _player_sheets == null:
+	var sprite := _npc_sprite(String(h["id"]))
+	if sprite == null or _player_sheets == null:
 		push_error("GFRoom: '%s' için NPC ya da oyuncu sprite'ı yok." % h["id"])
 		return
-	var npc_x := npc.position.x
-	var npc_anim := npc.animation
+	var npc_x := sprite.position.x
+	var npc_anim := _npc_start_anim
 	var idle := GFRoomPlayer.ANIM_IDLE
 	var p_frames := player.sprite.sprite_frames
 	# Oyuncu sağda: NPC sağa, oyuncu sola bakar.
-	var npc_right := visible_edges(npc.sprite_frames, npc_anim, _usta_sheets.feet_offset(npc_anim, false), false).y
+	var npc_right := visible_edges(sprite.sprite_frames, npc_anim, _npc_sheets.feet_offset(npc_anim, false), false).y
 	var player_left := visible_edges(p_frames, idle, _player_sheets.feet_offset(idle, true), true).x
 	# Oyuncu solda: NPC sola, oyuncu sağa bakar.
-	var npc_left := visible_edges(npc.sprite_frames, npc_anim, _usta_sheets.feet_offset(npc_anim, true), true).x
+	var npc_left := visible_edges(sprite.sprite_frames, npc_anim, _npc_sheets.feet_offset(npc_anim, true), true).x
 	var player_right := visible_edges(p_frames, idle, _player_sheets.feet_offset(idle, false), false).y
-	h["talk_right"] = npc_x + npc_right + settings.talk_gap - player_left
 	h["talk_left"] = npc_x + npc_left - settings.talk_gap - player_right
-	h["talk_side"] = 1.0 if String(talk.get("taraf", TALK_SIDE_RIGHT)) == TALK_SIDE_RIGHT else -1.0
+	if settings.talk_left_only:
+		h["talk_right"] = h["talk_left"]
+		h["talk_side"] = -1.0
+	else:
+		h["talk_right"] = npc_x + npc_right + settings.talk_gap - player_left
+		h["talk_side"] = 1.0 if String(talk.get("taraf", TALK_SIDE_RIGHT)) == TALK_SIDE_RIGHT else -1.0
 	h["npc_x"] = npc_x
 	h["npc"] = true
 	h["x_min"] = float(h["talk_left"]) - settings.talk_hint_margin
@@ -273,7 +323,7 @@ func _setup_talk_point(h: Dictionary, talk: Dictionary) -> void:
 
 
 func _npc_sprite(hotspot_id: String) -> AnimatedSprite2D:
-	return usta if hotspot_id == USTA_ID else null
+	return npc if hotspot_id == settings.npc_id else null
 
 
 func _hotspot_by_id(id: String) -> Dictionary:
@@ -333,6 +383,7 @@ func _setup_dialogue() -> void:
 	_flow = get_node(GFDialogBox.FLOW_PATH)
 	dialog_box.started.connect(_on_dialog_started)
 	dialog_box.finished.connect(_on_dialog_finished)
+	dialog_box.node_shown.connect(_on_node_shown)
 	player.arrived.connect(_on_player_arrived)
 	player.one_shot_finished.connect(_on_take_finished)
 	player.sprite.frame_changed.connect(_check_grab)
@@ -397,7 +448,10 @@ func interact_with(h: Dictionary) -> void:
 
 
 ## NPC hotspot'unda, x'teki oyuncunun kendi tarafında kalan konuşma noktası (oyuncu tam NPC'nin x'indeyse "taraf").
+## talk_left_only ise hep sol nokta.
 func talk_point_for(h: Dictionary, x: float) -> float:
+	if settings.talk_left_only:
+		return float(h["talk_left"])
 	var npc_x := float(h["npc_x"])
 	var side := signf(x - npc_x)
 	if side == 0.0:
@@ -422,11 +476,11 @@ func _on_player_arrived() -> void:
 	_pending = {}
 	if h["npc"]:
 		player.face_towards(float(h["npc_x"]))
-		var npc := _npc_sprite(String(h["id"]))
+		var sprite := _npc_sprite(String(h["id"]))
 		start_dialogue(String(h["id"]))
-		if npc != null and dialog_box.is_open():
-			_talking_npc = npc
-			_face_npc(npc, player.position.x < npc.position.x)
+		if sprite != null and dialog_box.is_open():
+			_talking_npc = sprite
+			_face_npc(sprite, player.position.x < sprite.position.x)
 		return
 	start_dialogue(String(h["id"]))
 
@@ -444,11 +498,16 @@ func hotspot_at(point: Vector2) -> Dictionary:
 
 
 ## Hotspot'un diyaloğunu başlangıç düğümünden açar; oyuncuyu durdurur, ipucunu gizler.
+## Diyaloğu yoksa ve settings.exits'te ise o hedefe çıkılır.
 func start_dialogue(hotspot_id: String) -> void:
 	if _dialogue == null:
 		return
 	var node_id := _dialogue.start_node_for(hotspot_id, get_node(GFDialogBox.MEMORY_PATH))
 	if node_id.is_empty():
+		if settings.exits.has(hotspot_id):
+			var exit: Dictionary = settings.exits[hotspot_id]
+			_flow.go_to(String(exit["target"]), null, "", String(exit.get("entry", "")))
+			return
 		push_warning("GFRoom: '%s' için diyalog yok." % hotspot_id)
 		return
 	dialog_box.start(_dialogue, node_id)
@@ -464,11 +523,14 @@ func _on_dialog_started() -> void:
 
 func _on_dialog_finished() -> void:
 	_current = {}
+	if npc != null and npc.sprite_frames != null and npc.animation != _npc_start_anim:
+		npc.play(_npc_start_anim)
+		_face_npc(npc, npc.flip_h)
 	if _talking_npc != null:
-		var npc := _talking_npc
+		var sprite := _talking_npc
 		_talking_npc = null
-		npc.play(_usta_start_anim)
-		_face_npc(npc, _usta_start_left)
+		sprite.play(_npc_start_anim)
+		_face_npc(sprite, _npc_start_left)
 
 
 ## Etiketi aktif hotspot'un türüne göre doldurur ve dikdörtgeninin üst kenarının ortasına, hint_gap kadar yukarı koyar.
@@ -511,10 +573,12 @@ func _find_hotspot(x: float) -> Dictionary:
 		if not h["npc"]:
 			items.append(h)
 	best = find_hotspot(items, x)
-	# NPC ile eşya çakışırsa merkezi oyuncuya en yakın olan kazanır.
+	# NPC ile eşya çakışırsa merkezi oyuncuya en yakın olan kazanır. talk_left_only'de NPC'nin merkezi yerine
+	# konuşma noktası sayılır (tezgâh arkasındaki NPC'yle hep oradan konuşulur).
 	for h in _hotspots:
 		if h["npc"] and x >= h["x_min"] and x <= h["x_max"]:
-			if best.is_empty() or absf(x - float(h["npc_x"])) < absf(x - _center_x(best)):
+			var anchor := float(h["talk_left"]) if settings.talk_left_only else float(h["npc_x"])
+			if best.is_empty() or absf(x - anchor) < absf(x - _center_x(best)):
 				best = h
 	return best
 

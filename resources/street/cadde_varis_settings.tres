@@ -27,6 +27,12 @@ hotspots = Array[Dictionary]([{
 "nights": [1],
 "target": "plakci_kapali"
 }, {
+"enter": "ic_plakci",
+"id": "plakci",
+"kind": "gir",
+"nights": [2],
+"target": "plakci_kapali"
+}, {
 "id": "tamirhane",
 "kind": "gir",
 "target": "tamirhane"

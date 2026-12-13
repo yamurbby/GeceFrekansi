@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interiors/gf_room.gd" id="scr_room"]
+[ext_resource type="Script" path="res://scripts/interiors/gf_room_player.gd" id="scr_player"]
+[ext_resource type="Resource" path="res://resources/interiors/plakci_settings.tres" id="settings"]
+[ext_resource type="Texture2D" path="res://assets/interiors/plakci/oda_arka.png" id="tex_bg"]
+[ext_resource type="Texture2D" path="res://assets/interiors/plakci/oda_tezgah.png" id="tex_counter"]
+[ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
+[ext_resource type="Script" path="res://scripts/interiors/gf_room_camera.gd" id="scr_camera"]
+
+[node name="Plakci" type="Node2D" node_paths=PackedStringArray("player", "camera", "npc", "hint", "dialog_box")]
+script = ExtResource("scr_room")
+settings = ExtResource("settings")
+player = NodePath("Player")
+camera = NodePath("Camera")
+npc = NodePath("Plakci")
+hint = NodePath("HintLayer/Hint")
+dialog_box = NodePath("DialogBox")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("tex_bg")
+centered = false
+
+[node name="Plakci" type="AnimatedSprite2D" parent="."]
+centered = false
+
+[node name="Counter" type="Sprite2D" parent="."]
+texture = ExtResource("tex_counter")
+centered = false
+
+[node name="Player" type="Node2D" parent="." node_paths=PackedStringArray("sprite")]
+script = ExtResource("scr_player")
+settings = ExtResource("settings")
+sprite = NodePath("Sprite")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Player"]
+centered = false
+
+[node name="Camera" type="Camera2D" parent="."]
+script = ExtResource("scr_camera")
+settings = ExtResource("settings")
+
+[node name="HintLayer" type="CanvasLayer" parent="."]
+
+[node name="Hint" type="Label" parent="HintLayer"]
+visible = false
+
+[node name="DialogBox" parent="." instance=ExtResource("dialog_box")]

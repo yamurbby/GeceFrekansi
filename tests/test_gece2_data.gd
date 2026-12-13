@@ -175,10 +175,25 @@ func _test_starts() -> void:
 	_check(p.event_node("plakci_ici_basla") == "g2_giris_1", "dükkâna girince giriş")
 	_check(p.start_node_for("kapi", _memory) == "g2_kapi_once", "ipucundan önce kapı: iç ses")
 	_check(p.start_node_for("kutular", _memory) == "g2_plak_secim", "plak alınmadan kutular: plak seçimi")
+	_check(p.get_node_data(p.start_node_for("vitrin", _memory)).get("text") == "G2_OYUNCU_VITRIN", "vitrin: iç ses")
+	_check(p.get_node_data(p.start_node_for("plakci", _memory)).get("text") == "G2_PLAKCI_TEKRAR_ONCE", "ipucundan önce Plakçı: Kutulara bak")
+	var plak_labels := []
+	for c: Dictionary in p.get_node_data("g2_plak_secim")["choices"]:
+		plak_labels.append([_tr("tr", c["text"]), _tr("en", c["text"])])
+	_check(plak_labels == [["SYNTHWAVE", "SYNTHWAVE"], ["CAZ", "JAZZ"], ["AMBİYANS", "AMBIENT"], ["ANADOLU ROCK", "ANATOLIAN ROCK"]],
+		"plak adları layout.json'daki etiketler")
+	for id in ["g2_plak_synthwave", "g2_plak_caz", "g2_plak_ambient", "g2_plak_anadolu"]:
+		_check(p.get_node_data(id).get("anim") == "plak_gosterme", "%s: plak_gosterme" % id)
+	_check(p.get_node_data("g2_paket_1").get("anim") == "paket_uzatma", "g2_paket_1: paket_uzatma")
+	_check(_tr("en", "G2_OYUNCU_VITRIN") == "You can see the street from the window. Even the garage light shows from here."
+		and _tr("en", "G2_PLAKCI_TEKRAR_ONCE") == "Have a look through the crates, no rush. The records aren't going anywhere."
+		and _tr("en", "G2_PLAKCI_TEKRAR_SONRA") == "Don't forget your record." and _tr("tr", "HINT_EXIT") == "[E] Çık",
+		"yeni satırlar ve [E] Çık")
 	_memory.set_flag("ust_gecit_ipucu", true)
 	_memory.set_flag("plak_alindi", true)
 	_check(p.start_node_for("kapi", _memory) == "", "ipucundan sonra kapı: diyalog yok ([E] Çık sahnede)")
 	_check(p.start_node_for("kutular", _memory) == "", "plak alındıktan sonra kutular: diyalog yok")
+	_check(p.get_node_data(p.start_node_for("plakci", _memory)).get("text") == "G2_PLAKCI_TEKRAR_SONRA", "ipucundan sonra Plakçı: Plağını unutma")
 	var a := _dialogue("gece2_araba")
 	for value in ["girdi", "izledi"]:
 		_memory.set_flag("plakci_kapanis", value)

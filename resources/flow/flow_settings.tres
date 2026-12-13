@@ -23,5 +23,6 @@ targets = {
 "cadde_varis": "res://scenes/street/cadde_varis.tscn",
 "dis_tamirhane": "res://scenes/street/dis_tamirhane.tscn",
 "gece_baslik": "res://scenes/title/gece_baslik.tscn",
+"ic_plakci": "res://scenes/interiors/plakci.tscn",
 "ic_tamirhane": "res://scenes/interiors/tamirhane.tscn"
 }

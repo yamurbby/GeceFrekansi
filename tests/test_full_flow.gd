@@ -106,7 +106,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	create_timer(90.0).timeout.connect(func() -> void:
+	create_timer(150.0).timeout.connect(func() -> void:
 		print("FAIL zaman aşımı")
 		quit(1))
 	_flow = root.get_node("GFFlow")
@@ -176,8 +176,8 @@ func _run() -> void:
 
 	# --- Bölüm 1: tamirhane içi. Usta girişin yakınında, ilk ekranda; önce incelemeler (sadece iç ses)
 	room = current_scene as GFRoom
-	_check(room.usta.position == Vector2(1530, 352) and room.usta.animation == &"parca_silme", "Usta girişin yakınında, tezgah pozunda")
-	_check(absf(room.usta.position.x - room.camera.get_screen_center_position().x) < 320.0, "Usta ilk ekranda")
+	_check(room.npc.position == Vector2(1530, 352) and room.npc.animation == &"parca_silme", "Usta girişin yakınında, tezgah pozunda")
+	_check(absf(room.npc.position.x - room.camera.get_screen_center_position().x) < 320.0, "Usta ilk ekranda")
 	await _inspect(room, 1210, ["afis_once"])
 	await _inspect(room, 1265, ["radyo_once"])
 	await _inspect(room, 1370, ["takvim_once"])
@@ -328,8 +328,59 @@ func _run() -> void:
 	await _press(&"dialog_next")
 	ok = await _wait_until(func() -> bool: return _scene_path() == "res://scenes/car/araba_ici.tscn" and not _flow.is_busy(), 3.0)
 	_check(ok and _flow.entry == "gece2", "Enter ile 2. gece araba içinde başladı (%s)" % _scene_path())
+	await _night2()
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_CFG))
 	root.get_node("GFSave").delete_save()
 	print("SONUC: %d hata" % _fails)
 	quit(1 if _fails > 0 else 0)
+
+
+## 2. gecenin ilk iki bölümü: Usta'nın açılışı (1. gecedeki hal_sordu dalı) ve Plakçı'nın içi; çıkışta caddeye.
+func _night2() -> void:
+	print("--- 2. gece")
+	_check(_node() == "g2_seslenme", "araba içi: Usta dışarıdan sesleniyor (%s)" % _node())
+	await _press(&"dialog_next")
+	var ok := await _wait_until(func() -> bool: return _scene_path() == "res://scenes/street/dis_tamirhane.tscn" and not _flow.is_busy(), 3.0)
+	_check(ok, "tamirhanenin önü")
+	await _read_through(["g2_acilis_hal", "g2_acilis_2"])
+	await _press(&"dialog_next")
+	ok = await _wait_until(func() -> bool: return _scene_path() == VARIS and not _flow.is_busy(), 3.0)
+	var s := current_scene as GFStreetScene
+	_check(ok and not s.street.car.visible and s.street.records_open.visible, "cadde: araba yok, Plakçı açık")
+	await _frames(3)
+	_check((_memory.get_flag(GFNotes.KEY_MAIN, []) as Array).has("g2_ana_1"), "2. gecenin 1. ana notu")
+	# Plakçı'ya yürü ve gir.
+	s.player.position.x = 703 + 121 * 0.5
+	await _frames(3)
+	_check(s._current.get("id") == "plakci" and s.hint.text == "HINT_ENTER", "Plakçı'nın kapısında [E] Gir")
+	await _press(&"interact")
+	ok = await _wait_until(func() -> bool: return _scene_path() == "res://scenes/interiors/plakci.tscn" and not _flow.is_busy(), 3.0)
+	_check(ok, "Plakçı'nın içi")
+	var room := current_scene as GFRoom
+	await _read_through(["g2_giris_1", "g2_giris_2", "g2_giris_3", "g2_giris_secim"])
+	await _choose(0)
+	await _press(&"dialog_next")
+	room.player.position.x = 250
+	await _frames(3)
+	await _press(&"interact")
+	_check(_node() == "g2_plak_secim", "kutular: plak seçimi")
+	await _choose(1)
+	_check(_memory.get_flag("secilen_plak") == "caz", "secilen_plak = caz")
+	await _press(&"dialog_next")
+	await _choose(0)
+	await _read_through(["g2_plak_a", "g2_paket_1", "g2_paket_secim"])
+	await _choose(2)
+	await _read_through(["g2_paket_c", "g2_ipucu_1", "g2_ipucu_2", "g2_ipucu_3"])
+	await _press(&"dialog_next")
+	await _frames(3)
+	_check(_memory.get_flag("plak_alindi") == true and _memory.get_flag("ust_gecit_ipucu") == true, "plak alındı, ipucu alındı")
+	var main_notes: Array = _memory.get_flag(GFNotes.KEY_MAIN, [])
+	_check(main_notes.has("g2_ana_2") and main_notes.has("g2_ana_3"), "2. ve 3. ana notlar")
+	_check((_memory.get_flag(GFNotes.KEY_SIDE, []) as Array).has("g2_kenar_plak_caz"), "kenar notu: caz")
+	room.player.position.x = 60
+	await _frames(3)
+	_check(room.hint.visible and room.hint.text == "HINT_EXIT", "kapıda [E] Çık")
+	await _press(&"interact")
+	ok = await _wait_until(func() -> bool: return _scene_path() == VARIS and not _flow.is_busy(), 3.0)
+	_check(ok and _flow.entry == "plakci_onu", "caddeye, Plakçı'nın önüne çıkıldı")

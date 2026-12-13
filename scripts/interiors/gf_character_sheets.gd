@@ -26,6 +26,17 @@ func load_file(path: String) -> bool:
 	return true
 
 
+## Tek bir karakterin kendi sprite dosyasını (assets/characters/<karakter>/<karakter>_sprite.json gibi) okur:
+## dosyanın kökü o karakterin girdisidir ({ "sheets": { ... } }). Sayfada "file" yoksa sayfa adı + ".png".
+func load_character_file(character_id: String, path: String) -> bool:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		push_error("GFCharacterSheets: %s okunamadı." % path)
+		return false
+	_data = {character_id: parsed}
+	return true
+
+
 ## character_id'nin sheets listesindeki sayfalarından SpriteFrames kurar.
 ## sheets: sayfa adı -> { "anim": animasyon adı, "fps": float }.
 ## Her animasyon döngüdedir.
@@ -43,7 +54,7 @@ func build(character_id: String, sheets: Dictionary) -> SpriteFrames:
 			continue
 		var sheet: Dictionary = all_sheets[sheet_name]
 		var anim: StringName = StringName(sheets[sheet_name]["anim"])
-		var texture: Texture2D = load(CHARACTERS_DIR + character_id + "/" + String(sheet["file"]))
+		var texture: Texture2D = load(CHARACTERS_DIR + character_id + "/" + String(sheet.get("file", sheet_name + ".png")))
 		var frame_size := Vector2(sheet["frame_size"][0], sheet["frame_size"][1])
 		frames.add_animation(anim)
 		frames.set_animation_speed(anim, float(sheets[sheet_name]["fps"]))
