@@ -1,6 +1,6 @@
 class_name GFNotebookSettings
 extends Resource
-## Not defterinin ve köşe notunun ayarları. Değerler resources/ui/notebook_settings.tres'te durur; kod sadece okur.
+## Not defterinin, sağ üstteki harita/defter ikonlarının ve rozetin ayarları. Değerler resources/ui/notebook_settings.tres'te durur; kod sadece okur.
 
 @export_group("Data")
 ## Notların tanımları (GFNotes biçimi).
@@ -21,44 +21,41 @@ extends Resource
 ## Defter açıkken arkasındaki oyun ekranını karartan perdenin rengi (alfa = koyuluk).
 @export var dim_color: Color = Color.TRANSPARENT
 
-@export_group("Corner note")
-## Yeni ana not (ya da açık hâli) gelince sağ üstte kısa süre görünen küçük notun ayarları.
-## Zemini diyalog kutusunun rengi (dialog_settings.box_color).
-@export var dialog_settings: GFDialogSettings
-## Küçük notun ekranın sağ üst köşesinden uzaklığı (x = sağdan, y = üstten, piksel).
-@export var corner_margin: Vector2i = Vector2i.ZERO
-## Küçük notun en fazla genişliği (piksel, kutu dahil); uzun metin alt satıra kayar.
-@export var corner_max_width: int = 0
-## Küçük notun iç boşluğu (x = sol/sağ, y = üst/alt, piksel).
-@export var corner_padding: Vector2i = Vector2i.ZERO
-## Küçük notun yazı rengi.
-@export var corner_text_color: Color = Color.WHITE
-## Küçük notun yazı boyutu (piksel). Gece Piksel için 8'in katı.
-@export var corner_font_size: int = 0
-## Küçük notun belirme süresi (saniye).
-@export var corner_fade_in_seconds: float = 0.0
-## Küçük notun tam göründüğü süre (saniye; belirme ve solma hariç).
-@export var corner_show_seconds: float = 0.0
-## Küçük notun solma süresi (saniye).
-@export var corner_fade_out_seconds: float = 0.0
-
-@export_group("Notebook icon")
-## Köşedeki defter simgesi; 1:1 çizilir (boyutu görselden gelir).
+@export_group("Icons")
+## Sağ üstteki defter ikonu; 1:1 çizilir (boyutu görselden gelir).
 @export var icon_texture: Texture2D
-## Simgenin ekranın sağ üst köşesinden uzaklığı (x = sağdan, y = üstten, piksel).
+## Defter ikonunun (en sağdaki ikon) ekranın sağ üst köşesinden uzaklığı (x = sağdan, y = üstten, piksel).
 @export var icon_margin: Vector2i = Vector2i.ZERO
-## Simgenin solundaki tuş yazısı ("J") ile simge arasındaki boşluk (piksel).
-@export var icon_key_gap: int = 0
-## Tuş yazısının rengi.
-@export var icon_key_color: Color = Color.WHITE
-## Tuş yazısının boyutu (piksel). Gece Piksel için 8'in katı.
-@export var icon_key_font_size: int = 0
-## Yeni not gösterildikten sonra simge kaç kez yanıp söner.
-@export var icon_blink_count: int = 0
-## Bir yanıp sönmenin süresi (saniye; sönme + yanma).
-@export var icon_blink_seconds: float = 0.0
-## Yanıp sönerken simgenin en düşük opaklığı (0–1).
-@export var icon_blink_min_alpha: float = 0.0
+## Harita ikonu ile defter ikonu arasındaki boşluk (piksel). Harita ikonu defterin solunda.
+@export var icon_gap: int = 0
+## Harita ikonu için yer tutucu (görsel gelene kadar): kutunun boyutu (piksel). Defter ikonuyla dikeyde ortalı.
+@export var map_placeholder_size: Vector2i = Vector2i.ZERO
+## Yer tutucunun kutu rengi.
+@export var map_placeholder_color: Color = Color.BLACK
+## Yer tutucunun içindeki harita tuşu yazısının rengi.
+@export var map_placeholder_text_color: Color = Color.WHITE
+## Yer tutucunun yazı boyutu (piksel). Gece Piksel için 8'in katı.
+@export var map_placeholder_font_size: int = 0
+
+@export_group("Glow")
+## Okunmamış not varken defter ikonunun bir parlama nabzının süresi (saniye; parlama + sönme).
+@export var glow_seconds: float = 0.0
+## Parlamanın en parlak anındaki modulate (1 = normal; büyüdükçe daha parlak).
+@export var glow_brightness: float = 1.0
+
+@export_group("Badge")
+## Okunmamış not sayısını gösteren rozetin rengi.
+@export var badge_color: Color = Color.RED
+## Rozetteki sayının rengi.
+@export var badge_text_color: Color = Color.WHITE
+## Rozetteki sayının boyutu (piksel). Gece Piksel için 8'in katı.
+@export var badge_font_size: int = 0
+## Rozetin en küçük boyutu (piksel; tek haneli sayıda daire).
+@export var badge_size: int = 0
+## Rozetin merkezinin defter ikonunun sağ üst köşesine göre kayması (x sağa, y aşağı, piksel).
+@export var badge_offset: Vector2i = Vector2i.ZERO
+## Sayı en fazla bu kadar gösterilir; fazlası "<badge_max>+" olur.
+@export var badge_max: int = 0
 
 @export_group("Close hint")
 ## Defter açıkken altta görünen kapatma ipucunun alt kenarının ekranın altından uzaklığı (piksel). Yatayda ortalı.

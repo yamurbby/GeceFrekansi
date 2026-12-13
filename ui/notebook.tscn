@@ -3,14 +3,15 @@
 [ext_resource type="Script" path="res://scripts/ui/gf_notebook.gd" id="scr_notebook"]
 [ext_resource type="Resource" path="res://resources/ui/notebook_settings.tres" id="settings"]
 
-[node name="GFNotebook" type="CanvasLayer" node_paths=PackedStringArray("corner", "icon", "icon_key", "book", "dim", "book_bg", "left_page", "right_page", "close_hint")]
+[node name="GFNotebook" type="CanvasLayer" node_paths=PackedStringArray("icons", "icon", "badge", "map_icon", "book", "dim", "book_bg", "left_page", "right_page", "close_hint")]
 process_mode = 3
 layer = 50
 script = ExtResource("scr_notebook")
 settings = ExtResource("settings")
-corner = NodePath("Corner")
-icon = NodePath("Icon")
-icon_key = NodePath("IconKey")
+icons = NodePath("Icons")
+icon = NodePath("Icons/NotebookIcon")
+badge = NodePath("Icons/Badge")
+map_icon = NodePath("Icons/MapIcon")
 book = NodePath("Book")
 dim = NodePath("Book/Dim")
 book_bg = NodePath("Book/Background")
@@ -18,13 +19,15 @@ left_page = NodePath("Book/LeftPage")
 right_page = NodePath("Book/RightPage")
 close_hint = NodePath("Book/CloseHint")
 
-[node name="Corner" type="Label" parent="."]
+[node name="Icons" type="Control" parent="."]
 visible = false
+mouse_filter = 2
 
-[node name="Icon" type="TextureRect" parent="."]
-visible = false
+[node name="MapIcon" type="Label" parent="Icons"]
 
-[node name="IconKey" type="Label" parent="."]
+[node name="NotebookIcon" type="TextureRect" parent="Icons"]
+
+[node name="Badge" type="Label" parent="Icons"]
 visible = false
 
 [node name="Book" type="Control" parent="."]

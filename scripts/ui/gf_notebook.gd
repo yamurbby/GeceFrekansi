@@ -1,15 +1,14 @@
 extends CanvasLayer
-## Autoload "GFNotebook" (ui/notebook.tscn): oyuncunun not defteri, köşedeki defter simgesi ve küçük not.
+## Autoload "GFNotebook" (ui/notebook.tscn): oyuncunun not defteri ve sağ üstteki harita/defter ikonları.
 ## class_name yok (autoload adıyla çakışmasın diye). Kurallar ve veri GFNotes'ta; bu düğüm onları gösterir.
 ##
-## Köşe (sadece GFNotes.SCENE_GROUP'taki sahnelerde):
-## - Defter simgesi (icon_texture, 1:1) ve solunda defter tuşu ("J"): her zaman görünür; diyalog açıkken, defter
-##   açıkken ve sinematik anlarda gizli. Sinematik: sahne geçişi (GFFlow) ya da sahnenin is_cinematic() true dönmesi.
-## - Küçük not: yeni ana not (ya da güncel notun açık hâli) gelince sağ üstte corner_fade_in_seconds'ta belirir,
-##   corner_show_seconds görünür, corner_fade_out_seconds'ta solar; bu sürede simge gizlidir. Sonra simge geri gelir ve
-##   icon_blink_count kez yanıp söner. Not köşe gizliyken geldiyse (diyalog vb.) köşe tekrar görünebilir olunca
-##   gösterilir; gösterilirken köşe gizlenirse sonra baştan gösterilir.
-## Defter: notebook eylemi (J) açar/kapatır; açıkken oyun duraklar (get_tree().paused), Esc (menu_back) ve J kapatır.
+## İkonlar (sadece GFNotes.SCENE_GROUP'taki sahnelerde): sağ üstte yan yana harita (solda) ve defter. Sahne boştayken
+## görünür; diyalog açıkken, defter açıkken, sahne geçişinde (GFFlow) ve sahnenin is_cinematic() true döndüğü
+## anlarda gizlidir. Fareyle tıklanır: defter ikonu defteri açar; harita ikonu ve harita eylemi (M) şimdilik sadece
+## map_requested sinyalini verir (harita ekranı ayrı bir adımda).
+## Rozet: yeni ana not, kenar notu ya da açık hâl eklenince okunmamış sayısı (GFNotes, GFMemory'de) artar; defter
+## ikonunun üstünde sayı görünür ve ikon hafifçe parlar. Defter açılınca sayı sıfırlanır, parlama durur.
+## Defter: notebook eylemi (N) açar/kapatır; açıkken oyun duraklar (get_tree().paused), Esc (menu_back) da kapatır.
 ## Açıkken altta HINT_NOTEBOOK_CLOSE ipucu görünür; sahnenin GFNotes.HINT_GROUP'taki ipuçları gizlenir ve kapanınca
 ## eski görünürlüklerine döner.
 ## Görsel ekranda ortalanır; sol sayfada ana notlar (en yenisi üstte, eskilerin üstü çizili), sağ sayfada kenar
@@ -18,6 +17,8 @@ extends CanvasLayer
 
 signal opened
 signal closed
+## Harita istendi (harita ikonu ya da M). Harita ekranı henüz yok; dinleyen yok.
+signal map_requested
 
 const MEMORY_PATH := ^"/root/GFMemory"
 const FLOW_PATH := ^"/root/GFFlow"
@@ -26,14 +27,16 @@ const DIALOG_BOX_GROUP := &"dialog_box"
 const LAYOUT_LEFT := "left_page_text"
 const LAYOUT_RIGHT := "right_page_text"
 const CLOSE_HINT_KEY := "HINT_NOTEBOOK_CLOSE"
-const NOTEBOOK_ACTION := "notebook"
-## Sahne kökünde varsa çağrılır: true dönerse simge ve küçük not gizlenir.
+const NOTEBOOK_ACTION := &"notebook"
+const MAP_ACTION := &"map"
+## Sahne kökünde varsa çağrılır: true dönerse ikonlar gizlenir.
 const CINEMATIC_METHOD := &"is_cinematic"
 
 @export var settings: GFNotebookSettings
-@export var corner: Label
+@export var icons: Control
 @export var icon: TextureRect
-@export var icon_key: Label
+@export var badge: Label
+@export var map_icon: Label
 @export var book: Control
 @export var dim: ColorRect
 @export var book_bg: TextureRect
@@ -46,14 +49,9 @@ var _memory: Node = null
 var _flow: Node = null
 var _gf: Node = null
 var _open: bool = false
-## Köşede gösterilmiş en son metin (güncel ana not + açık hâli); değişince küçük not gösterilir.
-var _corner_text: String = ""
-## Gösterilmeyi bekleyen küçük not var mı.
-var _popup_pending: bool = false
-## Küçük not şu an gösteriliyor mu (belirme, bekleme, solma).
-var _popup_running: bool = false
-var _popup_tween: Tween = null
-var _blink_tween: Tween = null
+var _glow_tween: Tween = null
+## Rozette en son yazılan sayı (değişince rozet yeniden boyutlanır).
+var _badge_count: int = -1
 ## Defter açılırken gizlenen sahne ipuçları ve eski görünürlükleri.
 var _hidden_hints: Dictionary = {}
 
@@ -64,23 +62,18 @@ func _ready() -> void:
 	_flow = get_node(FLOW_PATH)
 	_gf = get_node(SETTINGS_PATH)
 	notes.load_file(settings.data_path)
-	_setup_corner()
-	_setup_icon()
+	_setup_icons()
+	_setup_badge()
 	_setup_book()
 	_setup_close_hint()
 	book.visible = false
-	corner.visible = false
-	icon.visible = false
-	icon_key.visible = false
-	# Defter tuşu Ayarlar'dan değişirse simgenin yanındaki yazı da değişir.
-	_gf.changed.connect(func(_section: String, _key: String) -> void: _update_icon_key())
+	icons.visible = false
+	# Harita tuşu Ayarlar'dan değişirse yer tutucudaki harf de değişir.
+	_gf.changed.connect(func(_section: String, _key: String) -> void: _update_map_label())
 
 
 ## Notları başka bir tanım dosyasından yükler (testler için).
 func load_notes(path: String) -> bool:
-	_corner_text = ""
-	_stop_popup()
-	_popup_pending = false
 	return notes.load_file(path)
 
 
@@ -88,8 +81,17 @@ func is_open() -> bool:
 	return _open
 
 
-func is_popup_running() -> bool:
-	return _popup_running
+func icons_visible() -> bool:
+	return icons.visible
+
+
+func is_glowing() -> bool:
+	return _glow_tween != null
+
+
+## Okunmamış not sayısı (rozetteki sayı).
+func unread() -> int:
+	return notes.unread(_memory)
 
 
 ## Defter şu an açılabilir mi: defter sahnesindeyiz, geçiş yok, defter kapalı.
@@ -115,10 +117,11 @@ func open() -> void:
 		return
 	_open = true
 	notes.update(_memory)
+	notes.mark_read(_memory)
 	_fill_pages()
 	_hide_scene_hints()
 	book.visible = true
-	_hide_corner()
+	_set_icons_visible(false)
 	get_tree().paused = true
 	opened.emit()
 
@@ -146,19 +149,23 @@ func _process(delta: float) -> void:
 	var active: bool = in_notebook_scene() and not _flow.is_busy()
 	if active:
 		notes.add_time(_memory, delta, settings.open_hint_seconds)
-	_update_corner(active and not _dialog_open() and not is_cinematic())
+	_set_icons_visible(active and not _dialog_open() and not is_cinematic())
+	_update_badge()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _open:
-		if event.is_action_pressed(&"notebook") or event.is_action_pressed(&"menu_back"):
+		if event.is_action_pressed(NOTEBOOK_ACTION) or event.is_action_pressed(&"menu_back"):
 			close()
 		# Defter açıkken hiçbir girdi oyuna geçmez.
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed(&"notebook") and can_open():
+	if event.is_action_pressed(NOTEBOOK_ACTION) and can_open():
 		get_viewport().set_input_as_handled()
 		open()
+	elif event.is_action_pressed(MAP_ACTION) and in_notebook_scene():
+		get_viewport().set_input_as_handled()
+		map_requested.emit()
 
 
 func _dialog_open() -> bool:
@@ -166,149 +173,115 @@ func _dialog_open() -> bool:
 	return box != null and box.is_open()
 
 
-## Köşedeki küçük notun metni: en son ana not ve açıldıysa açık hâli.
-func corner_text() -> String:
-	var latest := notes.latest_main(_memory)
-	if latest.is_empty():
-		return ""
-	var text := tr(String(latest["text"]))
-	if latest.has("open") and notes.is_open_unlocked(_memory, String(latest["id"])):
-		text += "\n" + tr(String(latest["open"]))
-	return text
+func _set_icons_visible(show: bool) -> void:
+	if icons.visible != show:
+		icons.visible = show
+	if not show:
+		_stop_glow()
 
 
-## allowed: köşe şu an görünebilir mi (defter sahnesi, geçiş yok, diyalog kapalı, sinematik değil).
-func _update_corner(allowed: bool) -> void:
-	var text := corner_text()
-	if text != _corner_text:
-		_corner_text = text
-		_popup_pending = not text.is_empty()
-		if _popup_running:
-			_stop_popup()
-	if not allowed:
-		if _popup_running:
-			# Yarıda kalan not köşe tekrar görünebilir olunca baştan gösterilir.
-			_stop_popup()
-			_popup_pending = true
-		_hide_corner()
+## Rozet: okunmamış sayısı; 0 ise gizli. Okunmamış varken ve ikonlar görünürken defter ikonu parlar.
+func _update_badge() -> void:
+	var count := notes.unread(_memory)
+	if count != _badge_count:
+		_badge_count = count
+		badge.visible = count > 0
+		if count > 0:
+			badge.text = str(count) if count <= settings.badge_max else "%d+" % settings.badge_max
+			_place_badge()
+	if count > 0 and icons.visible:
+		_start_glow()
+	else:
+		_stop_glow()
+
+
+func _start_glow() -> void:
+	if _glow_tween != null:
 		return
-	if _popup_pending and not _popup_running:
-		_start_popup()
-	elif not _popup_running and not icon.visible:
-		_show_icon(false)
+	var half := settings.glow_seconds * 0.5
+	var bright := Color(settings.glow_brightness, settings.glow_brightness, settings.glow_brightness)
+	_glow_tween = create_tween().set_loops()
+	_glow_tween.tween_property(icon, ^"modulate", bright, half).set_trans(Tween.TRANS_SINE)
+	_glow_tween.tween_property(icon, ^"modulate", Color.WHITE, half).set_trans(Tween.TRANS_SINE)
 
 
-func _hide_corner() -> void:
-	corner.visible = false
-	icon.visible = false
-	icon_key.visible = false
-	if _blink_tween != null:
-		_blink_tween.kill()
-		_blink_tween = null
-	icon.modulate.a = 1.0
+func _stop_glow() -> void:
+	if _glow_tween != null:
+		_glow_tween.kill()
+		_glow_tween = null
+	icon.modulate = Color.WHITE
 
 
-## Küçük notu gösterir: belirir, bekler, solar; sonra simge yanıp sönerek geri gelir.
-func _start_popup() -> void:
-	_popup_pending = false
-	_popup_running = true
-	_hide_corner()
-	_layout_corner()
-	corner.visible = true
-	corner.modulate.a = 0.0
-	_popup_tween = create_tween()
-	_popup_tween.tween_property(corner, ^"modulate:a", 1.0, settings.corner_fade_in_seconds)
-	_popup_tween.tween_interval(settings.corner_show_seconds)
-	_popup_tween.tween_property(corner, ^"modulate:a", 0.0, settings.corner_fade_out_seconds)
-	_popup_tween.tween_callback(_on_popup_finished)
-
-
-func _on_popup_finished() -> void:
-	_popup_tween = null
-	_popup_running = false
-	corner.visible = false
-	_show_icon(true)
-
-
-func _stop_popup() -> void:
-	if _popup_tween != null:
-		_popup_tween.kill()
-		_popup_tween = null
-	_popup_running = false
-	corner.visible = false
-
-
-## Simgeyi gösterir; blink true ise icon_blink_count kez yanıp söner.
-func _show_icon(blink: bool) -> void:
-	_update_icon_key()
-	icon.visible = true
-	icon_key.visible = true
-	icon.modulate.a = 1.0
-	if not blink or settings.icon_blink_count <= 0:
-		return
-	_blink_tween = create_tween()
-	var half := settings.icon_blink_seconds * 0.5
-	for i in settings.icon_blink_count:
-		_blink_tween.tween_property(icon, ^"modulate:a", settings.icon_blink_min_alpha, half)
-		_blink_tween.tween_property(icon, ^"modulate:a", 1.0, half)
-
-
-## Küçük notu metne göre boyutlar (en fazla corner_max_width, uzun metin alt satıra kayar) ve sağ üste koyar.
-func _layout_corner() -> void:
-	corner.text = _corner_text
-	var font := corner.get_theme_font(&"font")
-	var widest := 0.0
-	for line in _corner_text.split("\n"):
-		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, settings.corner_font_size).x)
-	var width := minf(ceilf(widest) + settings.corner_padding.x * 2, settings.corner_max_width)
-	corner.custom_minimum_size = Vector2(width, 0.0)
-	corner.size = Vector2(width, 0.0)
-	corner.size = Vector2(width, corner.get_minimum_size().y)
+## Defter ikonu sağ üste 1:1; harita yer tutucusu solunda icon_gap boşlukla, dikeyde ortalı.
+func _setup_icons() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	corner.position = Vector2(screen.x - settings.corner_margin.x - width, settings.corner_margin.y)
-
-
-func _setup_corner() -> void:
-	# Metin zaten çevrilmiş olarak yazılır.
-	corner.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	corner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var box := StyleBoxFlat.new()
-	box.bg_color = settings.dialog_settings.box_color
-	box.content_margin_left = settings.corner_padding.x
-	box.content_margin_right = settings.corner_padding.x
-	box.content_margin_top = settings.corner_padding.y
-	box.content_margin_bottom = settings.corner_padding.y
-	corner.add_theme_stylebox_override(&"normal", box)
-	corner.add_theme_font_size_override(&"font_size", settings.corner_font_size)
-	corner.add_theme_color_override(&"font_color", settings.corner_text_color)
-
-
-## Simge sağ üste 1:1, tuş yazısı solunda dikeyde ortalı.
-func _setup_icon() -> void:
+	icons.position = Vector2.ZERO
+	icons.size = screen
+	icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.texture = settings.icon_texture
 	icon.expand_mode = TextureRect.EXPAND_KEEP_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.mouse_filter = Control.MOUSE_FILTER_STOP
 	var tex_size := settings.icon_texture.get_size()
 	icon.size = tex_size
-	var screen := get_viewport().get_visible_rect().size
 	icon.position = Vector2(screen.x - settings.icon_margin.x - tex_size.x, settings.icon_margin.y)
+	icon.gui_input.connect(_on_icon_input.bind(false))
+
+	var size := Vector2(settings.map_placeholder_size)
+	map_icon.custom_minimum_size = size
+	map_icon.size = size
+	map_icon.position = Vector2(icon.position.x - settings.icon_gap - size.x,
+		roundf(icon.position.y + (tex_size.y - size.y) * 0.5))
+	map_icon.mouse_filter = Control.MOUSE_FILTER_STOP
 	# Tuş adı çevrilmez.
-	icon_key.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	icon_key.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon_key.add_theme_font_size_override(&"font_size", settings.icon_key_font_size)
-	icon_key.add_theme_color_override(&"font_color", settings.icon_key_color)
-	_update_icon_key()
+	map_icon.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	map_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	map_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var box := StyleBoxFlat.new()
+	box.bg_color = settings.map_placeholder_color
+	map_icon.add_theme_stylebox_override(&"normal", box)
+	map_icon.add_theme_font_size_override(&"font_size", settings.map_placeholder_font_size)
+	map_icon.add_theme_color_override(&"font_color", settings.map_placeholder_text_color)
+	map_icon.gui_input.connect(_on_icon_input.bind(true))
+	_update_map_label()
 
 
-## Simgenin yanındaki yazı: defter eyleminin ana tuşu.
-func _update_icon_key() -> void:
-	icon_key.text = OS.get_keycode_string(_gf.primary_key(NOTEBOOK_ACTION) as Key)
-	icon_key.reset_size()
-	icon_key.position = Vector2(icon.position.x - settings.icon_key_gap - icon_key.size.x,
-		roundf(icon.position.y + (icon.size.y - icon_key.size.y) * 0.5))
+## Yer tutucudaki yazı: harita eyleminin ana tuşu.
+func _update_map_label() -> void:
+	map_icon.text = OS.get_keycode_string(_gf.primary_key(String(MAP_ACTION)) as Key)
+
+
+func _on_icon_input(event: InputEvent, is_map: bool) -> void:
+	var mb := event as InputEventMouseButton
+	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	get_viewport().set_input_as_handled()
+	if is_map:
+		map_requested.emit()
+	else:
+		open()
+
+
+func _setup_badge() -> void:
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var box := StyleBoxFlat.new()
+	box.bg_color = settings.badge_color
+	box.set_corner_radius_all(int(settings.badge_size / 2.0))
+	badge.add_theme_stylebox_override(&"normal", box)
+	badge.add_theme_font_size_override(&"font_size", settings.badge_font_size)
+	badge.add_theme_color_override(&"font_color", settings.badge_text_color)
+	badge.custom_minimum_size = Vector2(settings.badge_size, settings.badge_size)
+
+
+## Rozetin merkezi defter ikonunun sağ üst köşesi + badge_offset.
+func _place_badge() -> void:
+	badge.reset_size()
+	var center := icon.position + Vector2(icon.size.x, 0.0) + Vector2(settings.badge_offset)
+	badge.position = (center - badge.size * 0.5).round()
 
 
 func _setup_close_hint() -> void:

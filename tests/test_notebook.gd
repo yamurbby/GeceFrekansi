@@ -1,9 +1,10 @@
 extends SceneTree
 ## Headless test: not defteri (GFNotes kuralları, GFNotebook autoload'u, torpido).
 ## Ana notların sırası ve üstü çizili eskiler, kenar notlarının koşulları (bayrak, equals, not_flag, düğüm),
-## açık hâl süresi, hafızada kalıcılık, küçük not (sağ üst, diyalog kutusu zemini, belirip kaybolma, diyalogda bekleme)
-## ve defter simgesi (1:1, "J", yanıp sönme, diyalogda/defterde/sinematik anlarda gizli), J ile açma/kapama ve Esc,
-## kapatma ipucu ve sahne ipuçlarının gizlenmesi, açıkken oyunun durması, defter sahnesi dışında açılmaması, araba içinde torpido (E ve tıklama), Kontroller'deki eylem.
+## açık hâl süresi, hafızada kalıcılık, okunmamış sayısı (rozet: artma, sıfırlanma, üst sınır, parlama), sağ üstteki
+## harita ve defter ikonları (konum, 1:1, tıklama; diyalogda/defterde/sinematik anlarda gizli), N ile açma/kapama ve Esc,
+## M ve harita ikonu (şimdilik bir şey açmıyor), "[N] Kapat" ipucu ve sahne ipuçlarının gizlenmesi, açıkken oyunun
+## durması, defter sahnesi dışında açılmaması, araba içinde torpido (E ve tıklama), Kontroller'deki eylemler.
 ## Test notları tests/data/notes_test.json'da (oyunun notlarına dokunmaz).
 ## Çalıştırma: --headless --path . --script res://tests/test_notebook.gd
 
@@ -67,6 +68,7 @@ func _run() -> void:
 	_memory.clear()
 	_check(_nb.load_notes(TEST_NOTES), "test notları yüklendi")
 	_test_rules()
+	_test_unread()
 	await _test_room()
 	await _test_car()
 	await _test_outside_scene()
@@ -129,92 +131,95 @@ func _test_rules() -> void:
 	_memory.clear()
 
 
-## Küçük notun süreleri testte kısaltılır.
-func _fast(s: GFNotebookSettings) -> void:
-	s.corner_fade_in_seconds = 0.1
-	s.corner_show_seconds = 0.2
-	s.corner_fade_out_seconds = 0.1
-	s.icon_blink_seconds = 0.1
-
-
-## Küçük not bitip simge gelene kadar bekler.
-func _wait_popup() -> void:
-	var end := Time.get_ticks_msec() + 3000
-	while _nb.is_popup_running() and Time.get_ticks_msec() < end:
-		await process_frame
-	await _frames(2)
+func _test_unread() -> void:
+	var n := GFNotes.new()
+	n.load_file(TEST_NOTES)
+	_memory.clear()
+	n.update(_memory)
+	_check(n.unread(_memory) == 1, "yeni ana not (m1): okunmamış 1")
+	_memory.set_flag("test_a", true)
+	n.update(_memory)
+	_check(n.unread(_memory) == 3, "ana not m2 + kenar notu s2: okunmamış 3")
+	n.update(_memory)
+	_check(n.unread(_memory) == 3, "yeni not yoksa sayı değişmiyor")
+	_memory.set_flag("test_b", "x")
+	n.update(_memory)
+	n.add_time(_memory, 10.0, 10.0)
+	_check(n.unread(_memory) == 5 and n.is_open_unlocked(_memory, "m3"), "m3 ve açık hâli: okunmamış 5")
+	n.mark_read(_memory)
+	_check(n.unread(_memory) == 0 and _memory.get_flag(GFNotes.KEY_UNREAD) == 0, "okundu: 0 (GFMemory'de)")
+	_memory.clear()
 
 
 func _test_room() -> void:
 	_memory.clear()
 	var s: GFNotebookSettings = _nb.settings
 	var saved := s.duplicate()
-	_fast(s)
 	change_scene_to_file(ROOM)
 	await scene_changed
 	await _frames(3)
 	var room := current_scene as GFRoom
-	var corner: Label = _nb.corner
 	var icon: TextureRect = _nb.icon
+	var map: Label = _nb.map_icon
+	var badge: Label = _nb.badge
 	_check(_nb.in_notebook_scene(), "tamirhane defter sahnesi")
-	_check(_nb.is_popup_running() and corner.visible and corner.text == "TEST_ANA_1" and not icon.visible,
-		"yeni not: köşede küçük not m1, simge gizli")
-	_check(corner.position.y == s.corner_margin.y and is_equal_approx(corner.position.x + corner.size.x, 640.0 - s.corner_margin.x),
-		"küçük not sağ üstte (%s, %s)" % [corner.position, corner.size])
-	_check(corner.size.x <= s.corner_max_width, "küçük not en fazla %d px" % s.corner_max_width)
-	_check(corner.get_theme_font_size(&"font_size") == s.corner_font_size, "küçük notun yazı boyutu %d" % s.corner_font_size)
-	var style := corner.get_theme_stylebox(&"normal") as StyleBoxFlat
-	_check(style.bg_color == s.dialog_settings.box_color, "zemin diyalog kutusunun rengi")
-	_check(corner.modulate.a < 1.0, "küçük not beliriyor (alfa %.2f)" % corner.modulate.a)
-	await _wait_popup()
-	_check(not corner.visible and icon.visible and _nb.icon_key.visible, "süre dolunca not kayboldu, simge göründü")
-	_check(icon.size == s.icon_texture.get_size() and icon.size == Vector2(22, 28), "simge 1:1 (%s)" % icon.size)
-	_check(icon.position == Vector2(640 - s.icon_margin.x - 22, s.icon_margin.y), "simge sağ üstte (%s)" % icon.position)
-	var key: Label = _nb.icon_key
-	_check(key.text == "J" and is_equal_approx(key.position.x + key.size.x, icon.position.x - s.icon_key_gap),
-		"simgenin solunda 'J' (%s)" % key.text)
-	_check(icon.modulate.a < 1.0, "simge yanıp sönüyor (alfa %.2f)" % icon.modulate.a)
-	await create_timer(s.icon_blink_seconds * s.icon_blink_count + 0.2).timeout
-	_check(is_equal_approx(icon.modulate.a, 1.0) and icon.visible, "yanıp sönme bitti, simge duruyor")
+	_check(_nb.icons_visible(), "sahne boşken ikonlar görünüyor")
+	_check(not _nb.has_node("Corner"), "eski köşe notu yok")
+	_check(icon.size == s.icon_texture.get_size() and icon.size == Vector2(22, 28), "defter ikonu 1:1 (%s)" % icon.size)
+	_check(icon.position == Vector2(640 - s.icon_margin.x - 22, s.icon_margin.y), "defter ikonu sağ üstte (%s)" % icon.position)
+	_check(map.size == Vector2(s.map_placeholder_size) and map.position.x + map.size.x == icon.position.x - s.icon_gap,
+		"harita ikonu defterin solunda, %d px boşluk (%s)" % [s.icon_gap, map.position])
+	_check(map.text == "M", "harita yer tutucusunda 'M'")
+	_check(badge.visible and badge.text == "1" and _nb.unread() == 1, "yeni not: rozette 1")
+	var center := badge.position + badge.size * 0.5
+	var expected := icon.position + Vector2(icon.size.x, 0) + Vector2(s.badge_offset)
+	_check(center.distance_to(expected) <= 1.0, "rozet defter ikonunun sağ üst köşesinde (%s)" % center)
+	_check(badge.get_theme_font_size(&"font_size") == s.badge_font_size, "rozet yazı boyutu %d" % s.badge_font_size)
+	_check((badge.get_theme_stylebox(&"normal") as StyleBoxFlat).bg_color == s.badge_color, "rozet rengi .tres'ten")
+	_check(_nb.is_glowing(), "okunmamış varken defter ikonu parlıyor")
+	await create_timer(s.glow_seconds * 0.25).timeout
+	_check(icon.modulate.r > 1.0, "parlama: ikon parlaklaştı (%.2f)" % icon.modulate.r)
 
-	# Diyalog açıkken gelen not diyalog kapanınca gösterilir.
+	# Diyalog açıkken ikonlar gizli; o sırada gelen notlar sayıya eklenir.
 	room.dialog_box.start(room._dialogue, "giris_1")
 	await _frames(2)
-	_check(not icon.visible and not corner.visible, "diyalog açıkken simge ve not gizli")
+	_check(not _nb.icons_visible() and not _nb.is_glowing(), "diyalog açıkken ikonlar gizli, parlama durdu")
 	_check(_memory.get_flag(GFNotes.KEY_NODES) == ["giris_1"], "diyalog düğümü giris_1 kaydedildi")
+	_check(_nb.unread() == 2, "diyalogda kenar notu s1 (giris_1): okunmamış 2")
 	_memory.set_flag("test_a", true)
 	await _frames(2)
-	_check(not corner.visible, "diyalog açıkken yeni not gösterilmiyor")
 	room.dialog_box.close()
 	await _frames(2)
-	_check(corner.visible and corner.text == "TEST_ANA_2", "diyalog kapanınca yeni not m2 gösterildi")
-	# Gösterilirken diyalog açılırsa sonra baştan gösterilir.
-	room.dialog_box.start(room._dialogue, "giris_1")
-	await _frames(2)
-	_check(not corner.visible and not _nb.is_popup_running(), "not yarıda: diyalog açılınca gizlendi")
-	room.dialog_box.close()
-	await _frames(2)
-	_check(corner.visible and _nb.is_popup_running(), "diyalog kapanınca not baştan")
-	await _wait_popup()
+	_check(_nb.icons_visible() and badge.text == "4" and _nb.is_glowing(), "diyalog kapanınca ikonlar; m2 + s2: rozette 4")
 
 	# Sinematik an: battaniye alma
 	room._taking = true
 	await _frames(2)
-	_check(not icon.visible, "battaniye alırken simge gizli")
+	_check(not _nb.icons_visible(), "battaniye alırken ikonlar gizli")
 	room._taking = false
 	await _frames(2)
-	_check(icon.visible, "sonra simge geri geldi")
+	_check(_nb.icons_visible(), "sonra ikonlar geri geldi")
 
-	# Defter ve kapatma ipucu, sahne ipuçları
+	# Harita ikonu: şimdilik bir şey açmıyor, sadece sinyal.
+	var asked := [0]
+	var on_map := func() -> void: asked[0] += 1
+	_nb.map_requested.connect(on_map)
+	await _click(map.position + map.size * 0.5)
+	_check(asked[0] == 1 and not _nb.is_open() and not paused, "harita ikonuna tıklama: bir şey açmıyor")
+	await _press(&"map")
+	_check(asked[0] == 2 and not _nb.is_open(), "M (map): bir şey açmıyor")
+	_nb.map_requested.disconnect(on_map)
+
+	# Defter ikonuna tıklama: açar, rozet sıfırlanır.
 	room.player.position.x = 1619
 	await _frames(3)
 	_check(room.hint.visible, "dolap ipucu görünüyor")
-	await _press(&"notebook")
-	_check(_nb.is_open() and paused and _nb.book.visible and not icon.visible, "J: defter açık, oyun durdu, simge gizli")
+	await _click(icon.position + icon.size * 0.5)
+	_check(_nb.is_open() and paused and _nb.book.visible and not _nb.icons_visible(), "defter ikonuna tıklama: defter açık, oyun durdu, ikonlar gizli")
+	_check(_nb.unread() == 0 and _memory.get_flag(GFNotes.KEY_UNREAD) == 0, "defter açılınca okunmamış 0")
 	var close: Label = _nb.close_hint
-	_check(close.is_visible_in_tree() and close.tr(close.text) == "[J/Esc] Kapat", "altta [J/Esc] Kapat")
-	_check(is_equal_approx(close.position.x + close.size.x * 0.5, 320.0) or absf(close.position.x + close.size.x * 0.5 - 320.0) <= 0.5,
-		"kapatma ipucu ortada")
+	_check(close.is_visible_in_tree() and close.tr(close.text) == "[N] Kapat", "altta [N] Kapat")
+	_check(absf(close.position.x + close.size.x * 0.5 - 320.0) <= 0.5, "kapatma ipucu ortada")
 	_check(close.position.y + close.size.y == 360 - s.close_hint_bottom_margin, "kapatma ipucu altta")
 	var cstyle := close.get_theme_stylebox(&"normal") as StyleBoxFlat
 	_check(cstyle.bg_color == room.settings.hint_bg_color, "kapatma ipucu odadaki ipuçlarıyla aynı zeminde")
@@ -235,30 +240,39 @@ func _test_room() -> void:
 	_check(not room.dialog_box.is_open(), "defter açıkken E bir şey açmıyor")
 	await _press_key(KEY_ESCAPE)
 	_check(not _nb.is_open() and not paused and not _nb.book.visible, "Esc kapattı, oyun sürüyor")
-	_check(room.hint.visible and icon.visible, "kapanınca sahne ipucu ve simge geri geldi")
+	_check(room.hint.visible and _nb.icons_visible(), "kapanınca sahne ipucu ve ikonlar geri geldi")
+	_check(not badge.visible and not _nb.is_glowing() and icon.modulate == Color.WHITE, "rozet gizli, parlama yok")
 	await _press_key(KEY_J)
-	_check(_nb.is_open(), "J tuşu açtı")
-	await _press_key(KEY_J)
-	_check(not _nb.is_open(), "J tuşu kapattı")
+	_check(not _nb.is_open(), "J artık açmıyor")
+	await _press_key(KEY_N)
+	_check(_nb.is_open(), "N tuşu açtı")
+	await _press_key(KEY_N)
+	_check(not _nb.is_open(), "N tuşu kapattı")
 
-	# Açık hâl: küçük not yine gösterilir.
+	# Rozet üst sınırı
+	_memory.set_flag(GFNotes.KEY_UNREAD, s.badge_max + 3)
+	await _frames(2)
+	_check(badge.text == "%d+" % s.badge_max, "çok not: rozette %s" % badge.text)
+	_memory.set_flag(GFNotes.KEY_UNREAD, 0)
+
+	# Açık hâl: sayı artar, ekranda yazı çıkmaz.
 	s.open_hint_seconds = 0.3
 	_memory.set_flag("test_b", "x")
 	await _frames(2)
-	_check(corner.text == "TEST_ANA_3", "m3 güncel, açık hâl henüz yok")
+	_check(_nb.unread() == 1 and badge.text == "1", "m3 eklendi: rozette 1")
 	var end := Time.get_ticks_msec() + 2000
-	while not (_nb.is_popup_running() and corner.text.contains("ACIK")) and Time.get_ticks_msec() < end:
+	while _nb.unread() < 2 and Time.get_ticks_msec() < end:
 		await process_frame
-	_check(_nb.is_popup_running() and corner.text == "TEST_ANA_3\nTEST_ANA_3_ACIK", "açık hâl gelince küçük not yine gösterildi (%s)" % corner.text.c_escape())
-	await _wait_popup()
+	await _frames(1)
+	_check(_nb.unread() == 2 and badge.text == "2" and _nb.is_glowing(), "açık hâl gelince rozette 2, ikon parlıyor")
 	await _press(&"notebook")
 	_check(_nb.page_texts(true).slice(0, 2) == ["TEST_ANA_3", "TEST_ANA_3_ACIK"], "defterde açık hâl en yeninin altında")
 	await _press(&"notebook")
 
-	# Geçiş sürerken açılmaz, simge gizli
+	# Geçiş sürerken açılmaz, ikonlar gizli
 	root.get_node("GFFlow")._busy = true
 	await _press(&"notebook")
-	_check(not _nb.is_open() and not icon.visible, "geçiş sürerken açılmıyor, simge gizli")
+	_check(not _nb.is_open() and not _nb.icons_visible(), "geçiş sürerken açılmıyor, ikonlar gizli")
 	root.get_node("GFFlow")._busy = false
 	for p in saved.get_property_list():
 		if p["usage"] & PROPERTY_USAGE_STORAGE:
@@ -272,8 +286,7 @@ func _test_car() -> void:
 	await _frames(3)
 	var car := current_scene as GFCarInterior
 	_check(_nb.in_notebook_scene() and not car.dialog_box.is_open(), "araba içi defter sahnesi, diyalog yok")
-	await _wait_popup()
-	_check(_nb.icon.visible, "araba içinde simge görünüyor")
+	_check(_nb.icons_visible(), "araba içinde ikonlar görünüyor")
 	car.tune_hint.visible = true
 	await _press(&"interact")
 	_check(_nb.is_open(), "araba içinde E defteri açtı")
@@ -303,25 +316,29 @@ func _test_outside_scene() -> void:
 	await scene_changed
 	await _frames(3)
 	var street := current_scene as GFStreetScene
-	_check(street.arriving and street.is_cinematic() and not _nb.icon.visible, "araba gelirken simge gizli")
+	_check(street.arriving and street.is_cinematic() and not _nb.icons_visible(), "araba gelirken ikonlar gizli")
 	street.arriving = false
 	await _frames(2)
-	_check(_nb.icon.visible or street.dialog_box.is_open(), "geliş bitince simge (ya da diyalog)")
+	_check(_nb.icons_visible() or street.dialog_box.is_open(), "geliş bitince ikonlar (ya da diyalog)")
 	change_scene_to_file("res://scenes/street/dis_tamirhane.tscn")
 	await scene_changed
 	await _frames(3)
-	_check(_nb.in_notebook_scene() and _nb.is_cinematic() and not _nb.icon.visible, "tamirhane önünde simge gizli")
+	_check(_nb.in_notebook_scene() and _nb.is_cinematic() and not _nb.icons_visible(), "tamirhane önünde ikonlar gizli")
 	change_scene_to_file(TITLE)
 	await scene_changed
 	await _frames(3)
-	_check(not _nb.in_notebook_scene() and not _nb.corner.visible and not _nb.icon.visible, "başlık ekranında not ve simge yok")
+	_check(not _nb.in_notebook_scene() and not _nb.icons_visible(), "başlık ekranında ikonlar yok")
 	await _press(&"notebook")
-	_check(not _nb.is_open() and not paused, "başlık ekranında J açmıyor")
+	_check(not _nb.is_open() and not paused, "başlık ekranında N açmıyor")
 
 
 func _test_controls() -> void:
 	var gf := root.get_node("GFSettings")
 	var i: int = gf.defaults.rebindable_actions.find("notebook")
 	_check(i >= 0 and gf.defaults.action_name_keys[i] == "ACT_NOTEBOOK", "Kontroller'de notebook eylemi (ACT_NOTEBOOK)")
-	_check(gf.primary_key("notebook") == KEY_J, "notebook: J")
+	_check(gf.primary_key("notebook") == KEY_N, "notebook: N")
+	var m: int = gf.defaults.rebindable_actions.find("map")
+	_check(m >= 0 and gf.defaults.action_name_keys[m] == "ACT_MAP", "Kontroller'de map eylemi (ACT_MAP)")
+	_check(gf.primary_key("map") == KEY_M, "map: M")
+	_check(TranslationServer.translate("ACT_MAP") == "Harita", "ACT_MAP: Harita")
 	_check(TranslationServer.translate("ACT_NOTEBOOK") == "Not defteri", "ACT_NOTEBOOK: Not defteri")
