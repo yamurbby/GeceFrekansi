@@ -48,10 +48,8 @@ G1_RADYO_BEKCI,Saat gece yarısını geçti. Burası Gece Frekansı. Ben Gece Be
 G1_USTA_KAPAT,Kapat şunu.,Turn that off.
 G1_SEC_KONSER,Arabam beni karşılamak için bir konser ayarlamış galiba.,Looks like my car set up a welcome concert.
 G1_SEC_BUNEYDI,Bekle… Bu neydi? Bu saatte hangi kanal?,Wait… What was that? What station is on at this hour?
-G1_SEC_KAPATIR,(Sessizce radyoyu kapat.),(Quietly turn the radio off.)
 G1_USTA_KOMIK,Komik değil. Kapat.,It's not funny. Turn it off.
 G1_USTA_ESKI,Hiçbir şey. Eski bir kayıt. Kapat dedim.,Nothing. An old recording. I said turn it off.
-G1_USTA_SAGOL,…Sağ ol.,…Thanks.
 G1_USTA_POMPA,"Yakıt pompası. Parça yarın gece gelir. Araba burada kalsın, sabah içeri alırım.","Fuel pump. The part comes tomorrow night. Leave the car here, I'll bring it in in the morning."
 G1_USTA_YER,Kalacak yerin var mı?,Got somewhere to stay?
 G1_SEC_ELEKTRIK,"Var. Duvarları, kapısı, anahtarı var. Elektriği yok sadece. Yarın gelecekmiş, tıpkı senin parçan gibi.","I do. Walls, a door, a key. Just no electricity. It comes tomorrow, just like your part."
