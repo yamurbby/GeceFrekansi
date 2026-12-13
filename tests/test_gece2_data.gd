@@ -9,7 +9,7 @@ extends SceneTree
 ## Çalıştırma: --headless --path . --script res://tests/test_gece2_data.gd
 
 const DIR := "res://data/dialogues/"
-const FILES := ["gece2_usta", "gece2_plakci", "gece2_ust_gecit", "gece2_vitrin", "gece2_araba"]
+const FILES := ["gece2_usta", "gece2_cadde", "gece2_plakci", "gece2_ust_gecit", "gece2_vitrin", "gece2_araba"]
 const ALL_FILES := ["gece1_acilis", "gece1_tamirhane"] + FILES
 const PORTRAIT_DIR := "res://assets/characters/"
 const NOTES := "res://data/notes/defter.json"
@@ -143,6 +143,21 @@ func _test_unique_ids() -> void:
 
 func _test_usta_opening() -> void:
 	var d := _dialogue("gece2_usta")
+	var call := d.get_node_data(d.event_node("araba_ici_basla"))
+	_check(call.get("text") == "G2_USTA_KALK" and call.get("speaker") == "usta" and call.get("sfx") == "cama_vurma",
+		"araba içinde: cama vurma, Usta dışarıdan seslenir (%s)" % _tr("tr", call.get("text", "")))
+	_check(call["action"]["type"] == "fade_to" and call["action"]["target"] == "dis_tamirhane"
+		and call["action"]["start_case"] == "usta_acilis", "seslenmeden sonra tamirhanenin önü, usta_acilis dalı")
+	var parca: Dictionary = d.get_node_data("g2_acilis_2")["action"]
+	_check(parca["type"] == "fade_to" and parca["target"] == "cadde_varis" and parca["entry"] == "tamirhane_onu",
+		"'Parça geldi'den sonra cadde, tamirhanenin önü")
+	var c := _dialogue("gece2_cadde")
+	_memory.clear()
+	_check(c.get_node_data(c.start_node_for("tamirhane", _memory)).get("text") == "G2_OYUNCU_TAMIRHANE_KAPI",
+		"2. gece caddede tamirhane kapısı: iç ses")
+	_check(_tr("en", "G2_USTA_KALK") == "Up you get. Come outside."
+		and _tr("en", "G2_OYUNCU_TAMIRHANE_KAPI") == "Usta's working on the car. I shouldn't bother him till midnight.",
+		"yeni satırların İngilizcesi dokümandaki gibi")
 	var cases := {"soru": ["g2_acilis_soru", "G2_USTA_DUN_SORU"], "hal_sordu": ["g2_acilis_hal", "G2_USTA_DUN_HAL"],
 		"saka": ["g2_acilis_saka", "G2_USTA_DUN_SAKA"]}
 	for value: String in cases:

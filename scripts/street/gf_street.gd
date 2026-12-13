@@ -10,6 +10,9 @@ extends Node2D
 @export var records_sign: Label
 ## Pembe araba (sol üst köşesi park yeri; görseli ayardan).
 @export var car: Sprite2D
+## Plakçının kapalı ve açık (layout'taki night_variant) görselleri.
+@export var records_closed: Sprite2D
+@export var records_open: Sprite2D
 
 
 func _ready() -> void:
@@ -18,3 +21,9 @@ func _ready() -> void:
 	garage_sign.add_theme_color_override(&"font_color", settings.sign_color_garage)
 	records_sign.add_theme_color_override(&"font_color", settings.sign_color_records)
 	car.texture = settings.car_texture
+
+
+## Plakçı açık mı (açık görsel kapalının yerine geçer).
+func set_records_open(open: bool) -> void:
+	records_open.visible = open
+	records_closed.visible = not open

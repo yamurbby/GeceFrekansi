@@ -1,0 +1,22 @@
+{
+ "scene": "gece2_cadde",
+ "note": "2. gece (Documentation/DIYALOG_GECE2_PLAKCI.md). Dugum adlari g2_ onekli: not defteri gosterilen dugumleri gecelerden bagimsiz tek listede tuttugu icin adlar butun oyunda tekil olmali. speaker 'oyuncu' sagda, digerleri solda; portrait = assets/characters/<speaker>/<portrait>.png. Sahne yonergeleri (durur, gulumser...) metne yazilmaz.",
+ "speakers": {
+  "oyuncu": {
+   "name": "NAME_OYUNCU",
+   "side": "right"
+  }
+ },
+ "hotspot_start": {
+  "tamirhane": "g2_tamirhane_kapi"
+ },
+ "_baslangic": "2. gece caddede (araba hazir olana kadar): tamirhanenin kapisi kapali, ic ses.",
+ "nodes": {
+  "g2_tamirhane_kapi": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_TAMIRHANE_KAPI",
+   "next": null
+  }
+ }
+}

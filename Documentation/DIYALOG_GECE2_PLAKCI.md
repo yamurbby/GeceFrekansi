@@ -1,6 +1,6 @@
 # Diyalog — 2. Gece (Usta açılış + Plakçı + üst geçit + arabayı alma)
 
-Durum: taslak, Yağmur onayladı ("çok okey"). 13 Aralık: Usta'nın açılışı 1. gecenin son radyo seçimine göre düzeltildi; paket (hediye), kendiliğinden ipucu, kapı kuralı, üst geçitte Gece Bekçisi satırı, arabayı alma ve gecenin sonu eklendi; ulaşım kararı (bkz. HARITA.md). İngilizce taslağı en altta, onay bekliyor.
+Durum: taslak, Yağmur onayladı ("çok okey"). 13 Aralık: Usta'nın açılışı 1. gecenin son radyo seçimine göre düzeltildi; paket (hediye), kendiliğinden ipucu, kapı kuralı, üst geçitte Gece Bekçisi satırı, arabayı alma ve gecenin sonu eklendi; ulaşım kararı (bkz. HARITA.md); açılışta Usta'nın dışarıdan seslenmesi, tamirhane kapısı, vitrin ve Plakçı'ya tekrar konuşma satırları eklendi. İngilizce taslağı en altta, onay bekliyor.
 
 ## Kararlar
 - Plakçı tezgâha yaslanmış, oyuncuyu bekliyormuş gibi gülümser.
@@ -19,6 +19,10 @@ Durum: taslak, Yağmur onayladı ("çok okey"). 13 Aralık: Usta'nın açılış
 0. Açılış (Usta, arabanın camı) → caddeden yürüyerek Plakçı → 1. Giriş → 2. Kutular (plak seçimi) → 2b. Paket → 4. İpucu → (3. Dükkânda dolaşma, isteğe bağlı, her zaman) → Kapı → haritadan yürüyerek üst geçit (ikinci sinyal) → haritadan dönüş, Plakçı'nın önü → 5. Kapanış → caddeden yürüyerek tamirhane → 6. Arabayı alma → 7. Araba içi, eve giderken → "3. GECE"
 
 ## 0 — Açılış (Usta, arabanın camına vurur)
+*(Araba içi, Usta görünmez. Cama vurma sesi.)*
+- **Usta** (dışarıdan): Kalk bakalım. Dışarı gel.
+- *(Ekran kararır. Caddede, tamirhanenin önü. Usta `cadde_durus` pozunda; konuşma caddede devam eder.)*
+
 İlk cümle `usta_radyo`'ya göre (1. gecenin radyo seçimi):
 - `soru` → **Usta:** Dün sorduğun şey… unut onu.
 - `hal_sordu` → **Usta:** Dün halimi sordun. Pek soran olmaz.
@@ -26,6 +30,9 @@ Durum: taslak, Yağmur onayladı ("çok okey"). 13 Aralık: Usta'nın açılış
 
 Sonra herkes için:
 - **Usta:** Parça geldi. Araba gece yarısı hazır olur. Git biraz dolaş. *(caddeyi gösterir)* Plakçı açık.
+
+## Caddede (2. gece, araba hazır olana kadar)
+- **Tamirhane kapısı** (iç ses): Usta arabayla uğraşıyor. Gece yarısına kadar rahatsız etmeyeyim.
 
 ## 1 — Giriş
 *(Kapı zili. Plakçı tezgâha yaslanmış, hemen gülümser.)*
@@ -66,6 +73,10 @@ Seçim:
 - **Pikap:** İğnesi yeni. Plaklar eski ama bakımları yeni.
 - **Kasa:** Çok eski. Herhalde fiyatları da eski kalmıştır.
 - **Tablolar:** Hepsi gece manzarası. Bir tek gün doğumu var, o da en ortada.
+- **Vitrin** (iç ses): Vitrinden cadde görünüyor. Tamirhanenin ışığı buradan da seçiliyor.
+- **Plakçı'ya tekrar E** (girişten sonra):
+  - Plak seçilmeden önce: **Plakçı** (gülümseyen): Kutulara bak, acele etme. Plaklar kaçmaz.
+  - İpucundan sonra: **Plakçı** (gülümseyen): Plağını unutma.
 
 ## 4 — İpucu (kendiliğinden, paketten hemen sonra)
 *(Plakçı yerinden kafasını vitrine çevirir, dışarıya bakar.)*
@@ -115,10 +126,14 @@ Seçim:
 Kurallar: 1. gecedeki gibi İngiliz yazımı (colour, neighbourhood). Metin içinde "Usta" isim olarak kalır (konuşan etiketi `NAME_USTA` = "Mechanic"). Plakçı metin içinde "the record seller", **konuşan etiketi "Record Seller"** (Yağmur onayladı). "Gece Bekçisi" = "Night Watchman" (1. gecedeki çeviri).
 
 ### 0 — Açılış
+- **Usta** (offscreen): Up you get. Come outside.
 - `soru` → What you asked yesterday… forget it.
 - `hal_sordu` → Yesterday you asked how I was. Not many people do.
 - `saka` → What you laughed at yesterday… don't laugh at it again.
 - The part's here. The car'll be ready by midnight. Go and wander a bit. *(points down the street)* The record shop's open.
+
+### Caddede
+- **Tamirhane kapısı:** Usta's working on the car. I shouldn't bother him till midnight.
 
 ### 1 — Giriş
 - **Plakçı:** You must be Usta's customer with the old car.
@@ -151,6 +166,8 @@ Kurallar: 1. gecedeki gibi İngiliz yazımı (colour, neighbourhood). Metin içi
 - **Pikap:** New needle. The records are old, but someone looks after them.
 - **Kasa:** Ancient. The prices are probably ancient too.
 - **Tablolar:** Night scenes, all of them. Except one sunrise, right in the middle.
+- **Vitrin:** You can see the street from the window. Even the garage light shows from here.
+- **Plakçı'ya tekrar E:** (before picking) Have a look through the crates, no rush. The records aren't going anywhere. / (after the hint) Don't forget your record.
 
 ### 4 — İpucu
 - **Plakçı** *(to himself)*: The only place in this city the radio comes in is by the overpass. That's what they used to say…

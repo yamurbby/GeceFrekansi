@@ -2,6 +2,7 @@ class_name GFOutsideScene
 extends Node2D
 ## Tamirhanenin önü (dis_tamirhane): caddenin görüntüsü, kamera pembe arabayı ortalayarak sabit.
 ## Arabanın sağında cadde boyutunda oyuncu (bekleme) ve Usta (duruş) birbirlerine bakarak durur.
+## Plakçı, caddedeki gibi records_open_from_night'tan itibaren açık.
 ## Yürüme yok; diyalog GFFlow ile gelir. Caddenin geçici test kamerası (A/D kaydırma, L dil) kapatılır.
 
 const PLAYER_ID := "oyuncu"
@@ -27,6 +28,8 @@ func _ready() -> void:
 	var layout := GFParkedView.load_layout(settings.layout_path)
 	if layout.is_empty():
 		return
+	var night: int = get_node(GFDialogBox.FLOW_PATH).current_night()
+	street.set_records_open(settings.records_open_from_night > 0 and night >= settings.records_open_from_night)
 	var car_width := float(street.car.texture.get_width())
 	camera.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	camera.position = Vector2(GFParkedView.camera_left_for(layout, get_viewport_rect().size.x, car_width), 0.0)

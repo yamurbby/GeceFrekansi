@@ -8,6 +8,7 @@ extends Node2D
 ## Diyalog açıkken ya da geçiş sürerken kadran durur. Boş frekansta listen_seconds kalınca "bos_frekans_bulundu"
 ## olayı başlar ve kadran kilitlenir; diyalog sonundaki fade_to cadde_varis'a götürür.
 ## Başka yoldan gelindiyse (1. gece kapanışı) kadran ve ipucu kapalıdır; camda son frekans yazar.
+## Giriş radio_settings.entry_dialogues'ta varsa (2. gecenin başı) o verinin "araba_ici_basla" olayı başlar.
 ## Torpido (radio_settings.glovebox_rect): fareyle tıklanınca ya da E (interact) ile not defteri açılır; diyalog
 ## açıkken ya da geçiş sürerken açılmaz. Fare üstündeyken HINT_NOTEBOOK ipucu torpidonun üstünde çıkar.
 
@@ -71,6 +72,11 @@ func _ready() -> void:
 	else:
 		var last: Variant = _memory.get_flag(MEMORY_FREQUENCY)
 		dial.set_frequency(float(last) if last != null else dial.empty_frequency())
+		var entry_path := String(radio_settings.entry_dialogues.get(String(_flow.entry), ""))
+		if not entry_path.is_empty():
+			var entry_dialogue := GFDialogue.new()
+			if entry_dialogue.load_file(entry_path):
+				dialog_box.start(entry_dialogue, entry_dialogue.event_node(EVENT_START))
 	_show_frequency()
 	_on_radio_state(_sound_for_dial())
 	_update_hint()

@@ -42,8 +42,20 @@
   },
   "usta_araba": "g2_araba_al_1"
  },
- "_baslangic": "usta_acilis: Usta arabanin camina vurur (sahne yazilinca start_node_for ile cagrilir); 1. gecenin radyo secimine (usta_radyo) gore ilk cumle. usta_araba: 6 - arabayi alma (tamirhane).",
+ "_baslangic": "araba_ici_basla: 2. gece araba icinde baslar (GFFlow girisi gece2): cama vurma sesi, Usta disaridan seslenir; sonra tamirhanenin onunde (dis_tamirhane) usta_acilis'in usta_radyo'ya gore dali, sonra 'Parca geldi...', sonra caddede tamirhanenin onunde serbest (giris tamirhane_onu). usta_araba: 6 - arabayi alma (tamirhane).",
  "nodes": {
+  "g2_seslenme": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G2_USTA_KALK",
+   "next": null,
+   "sfx": "cama_vurma",
+   "action": {
+    "type": "fade_to",
+    "target": "dis_tamirhane",
+    "start_case": "usta_acilis"
+   }
+  },
   "g2_acilis_soru": {
    "speaker": "usta",
    "portrait": "portre_ciddi",
@@ -66,7 +78,13 @@
    "speaker": "usta",
    "portrait": "portre_ciddi",
    "text": "G2_USTA_PARCA",
-   "next": null
+   "next": null,
+   "action": {
+    "type": "fade_to",
+    "target": "cadde_varis",
+    "start": null,
+    "entry": "tamirhane_onu"
+   }
   },
   "g2_araba_al_1": {
    "speaker": "usta",
@@ -128,5 +146,8 @@
     "start": null
    }
   }
+ },
+ "events": {
+  "araba_ici_basla": "g2_seslenme"
  }
 }

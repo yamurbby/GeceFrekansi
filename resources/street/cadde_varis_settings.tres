@@ -19,16 +19,26 @@ player_spawn_gap = 4.0
 hotspots = Array[Dictionary]([{
 "id": "pembe_araba",
 "kind": "incele",
+"nights": [1],
 "target": "car"
 }, {
 "id": "plakci",
 "kind": "incele",
+"nights": [1],
 "target": "plakci_kapali"
 }, {
 "id": "tamirhane",
 "kind": "gir",
 "target": "tamirhane"
 }])
+night_dialogues = {
+2: "res://data/dialogues/gece2_cadde.json"
+}
+records_open_from_night = 2
+entry_spawns = {
+"plakci_onu": "plakci_kapali",
+"tamirhane_onu": "tamirhane"
+}
 hotspot_kinds = {
 "gir": "HINT_ENTER",
 "incele": "HINT_INSPECT"

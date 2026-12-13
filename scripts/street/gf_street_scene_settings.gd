@@ -39,6 +39,18 @@ const TARGET_CAR := "car"
 ## Hotspot türü -> ipucu çeviri anahtarı.
 @export var hotspot_kinds: Dictionary = {}
 
+## Hotspot'larda isteğe bağlı alanlar: "nights" (hangi gecelerde var; yoksa her gece), "enter" (E'de diyalog
+## yerine o GFFlow hedefine girilir).
+
+@export_group("Nights")
+## Gece numarası -> o gecenin caddedeki diyalog verisi (yoksa dialogue_path).
+@export var night_dialogues: Dictionary = {}
+## Bu geceden itibaren Plakçı açık (açık görsel).
+@export var records_open_from_night: int = 0
+## GFFlow girişi -> oyuncunun önünde belirdiği bina (layout'taki ad). Bu girişlerde araba gelişi olmaz ve pembe
+## araba caddede yoktur (tamirhanenin içinde); oyuncu binanın ortasında, sağa bakarak belirir.
+@export var entry_spawns: Dictionary = {}
+
 @export_group("Walk hint")
 ## Yürüme ipucunun yazı boyutu, ekranın altından uzaklığı, kutu rengi ve iç boşluğu.
 @export var walk_hint_key: String = ""

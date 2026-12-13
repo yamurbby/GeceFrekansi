@@ -16,7 +16,10 @@ extends CanvasLayer
 ## düğümünde bir şey yapmaz (yanlışlıkla seçim olmasın diye). Seçili satır işaretli ve renkli.
 ## Düğümdeki "set" düğüm gösterilince, seçenekteki "set" seçilince GFMemory'ye yazılır.
 ## Düğümdeki "action": sfx düğüm gösterilince (şimdilik sadece print); fade_to ve end_night oyuncu satırı geçince
-## GFFlow üzerinden çalışır. fade_to'da "start" doluysa diyalog yeni sahnede o düğümden, boşsa "next"ten sürer.
+## GFFlow üzerinden çalışır. fade_to'da "start" doluysa diyalog yeni sahnede o düğümden, boşsa "next"ten sürer;
+## "start_case" verilirse başlangıç düğümü verideki o hotspot_start girdisinden (bayraklara göre) seçilir.
+## fade_to'daki "entry" yeni sahnenin girişidir (GFFlow.entry; örn. caddede nerede belirileceği).
+## Düğümdeki "sfx" (aksiyondan bağımsız) düğüm gösterilince çalar (şimdilik sadece print).
 
 signal started
 signal finished
@@ -37,6 +40,12 @@ const NOTEBOOK_PATH := ^"/root/GFNotebook"
 
 const ACTION_FADE_TO := "fade_to"
 const ACTION_SFX := "sfx"
+## Düğümde aksiyondan bağımsız ses efekti.
+const KEY_SFX := "sfx"
+## fade_to: başlangıç düğümünü verideki bir hotspot_start girdisinden seç.
+const KEY_START_CASE := "start_case"
+## fade_to: yeni sahnenin girişi (GFFlow.entry).
+const KEY_ENTRY := "entry"
 const ACTION_END_NIGHT := "end_night"
 
 @export var settings: GFDialogSettings
@@ -162,9 +171,11 @@ func _leave_node(next_id: String) -> void:
 		ACTION_FADE_TO:
 			var start: Variant = action.get("start")
 			var continue_at := String(start) if start != null else next_id
+			if action.has(KEY_START_CASE):
+				continue_at = _dialogue.start_node_for(String(action[KEY_START_CASE]), _memory)
 			var dialogue := _dialogue
 			close()
-			_flow.go_to(String(action["target"]), dialogue, continue_at)
+			_flow.go_to(String(action["target"]), dialogue, continue_at, String(action.get(KEY_ENTRY, "")))
 		ACTION_END_NIGHT:
 			close()
 			_flow.end_night(String(action["next_title"]))
@@ -209,10 +220,16 @@ func _show_node(node_id: String) -> void:
 		text_label.visible = true
 	var action: Dictionary = _node.get("action", {})
 	if String(action.get("type", "")) == ACTION_SFX:
-		var sfx_id := String(action.get("id", ""))
-		print("sfx: %s" % sfx_id)
-		sfx_requested.emit(sfx_id)
+		_play_sfx(String(action.get("id", "")))
+	if _node.has(KEY_SFX):
+		_play_sfx(String(_node[KEY_SFX]))
 	node_shown.emit(node_id)
+
+
+## Ses efekti. Şimdilik ses yok: print ve sinyal.
+func _play_sfx(sfx_id: String) -> void:
+	print("sfx: %s" % sfx_id)
+	sfx_requested.emit(sfx_id)
 
 
 func _has_choices() -> bool:

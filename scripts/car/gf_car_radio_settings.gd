@@ -6,6 +6,9 @@ extends Resource
 @export_group("Data")
 ## Açılış diyaloğu ve radyo verisi.
 @export_file("*.json") var dialogue_path: String = ""
+## GFFlow girişi -> o girişte araba içinde açılan diyalog verisi (örn. "gece2": Usta'nın seslenmesi). Bu girişlerde
+## verinin "araba_ici_basla" olayı başlar; kadran kapalıdır, camda son frekans yazar.
+@export var entry_dialogues: Dictionary = {}
 
 @export_group("Dial")
 ## Açılışta kadranın frekansı (MHz).

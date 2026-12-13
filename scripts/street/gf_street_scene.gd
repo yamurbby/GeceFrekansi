@@ -7,6 +7,9 @@ extends Node2D
 ## bir aralıktaysa etiket çıkar, E diyaloğu açar (aralıklar çakışırsa en dar kazanır, GFRoom kuralı).
 ## Fareyle bir hotspot'a tıklanınca oyuncu onun ortasına yürür, varınca diyalog açılır.
 ## Diyalog açıkken ya da sahne geçişi sürerken oyuncu yürümez, ipuçları gizlenir ve E/tıklama yok sayılır.
+## Gece (GFFlow.current_night): hotspot'ların "nights" listesine göre seçilir; o gecenin verisi night_dialogues'tan;
+## records_open_from_night'tan itibaren Plakçı açık. GFFlow.entry settings.entry_spawns'ta ise (2. gece) araba gelişi
+## olmaz, araba caddede yoktur ve oyuncu o binanın önünde belirir. "enter"li hotspot'ta E o hedefe geçirir.
 
 const PLAYER_ID := "oyuncu"
 const SHEET_WALK := "cadde_yurume"
@@ -42,6 +45,8 @@ var _layout: Dictionary = {}
 var _car_width: float = 0.0
 var _parked: Vector2 = Vector2.ZERO
 var _dialogue: GFDialogue = null
+## Şu anki gece (GFFlow.current_night).
+var night: int = 1
 var _flow: Node = null
 var _memory: Node = null
 var _gf: Node = null
@@ -57,6 +62,8 @@ func _ready() -> void:
 	_layout = GFParkedView.load_layout(settings.layout_path)
 	if _layout.is_empty():
 		return
+	night = _flow.current_night()
+	street.set_records_open(settings.records_open_from_night > 0 and night >= settings.records_open_from_night)
 	_car_width = street.car.texture.get_width()
 	_parked = GFParkedView.parked_position(_layout)
 	_setup_camera()
@@ -64,7 +71,7 @@ func _ready() -> void:
 	_setup_hotspots()
 	_setup_hints()
 	_dialogue = GFDialogue.new()
-	if not _dialogue.load_file(settings.dialogue_path):
+	if not _dialogue.load_file(String(settings.night_dialogues.get(night, settings.dialogue_path))):
 		_dialogue = null
 	player.visible = false
 	player.arrived.connect(_on_player_arrived)
@@ -73,6 +80,9 @@ func _ready() -> void:
 	_gf.changed.connect(func(_section: String, _key: String) -> void:
 		_update_hint()
 		_update_walk_hint())
+	var spawn := String(settings.entry_spawns.get(String(_flow.entry), ""))
+	if not spawn.is_empty():
+		_spawn_at(spawn)
 
 
 ## Caddenin test kamerası kapanır; kamera park yerini ortalar, sınırlar caddenin kendisi.
@@ -114,6 +124,8 @@ func _setup_hotspots() -> void:
 		buildings[String(b["name"])] = b
 	var door_top := float(_layout["road_top"]) - float(_layout["door_height_px"])
 	for h: Dictionary in settings.hotspots:
+		if h.has("nights") and not (h["nights"] as Array).has(night):
+			continue
 		var target := String(h["target"])
 		var kind := String(h["kind"])
 		if not settings.hotspot_kinds.has(kind):
@@ -137,6 +149,7 @@ func _setup_hotspots() -> void:
 			"x_max": rect.end.x,
 			"y_top": y_top,
 			"rect": rect,
+			"enter": String(h.get("enter", "")),
 		})
 
 
@@ -205,6 +218,28 @@ func _drive(delta: float) -> void:
 ## Araba durdu: oyuncu arabanın sağında belirir, başlangıç diyaloğu açılır.
 func _land() -> void:
 	arriving = false
+	_show_player(_parked.x + _car_width + settings.player_spawn_gap)
+	if _dialogue != null:
+		var node_id := _dialogue.event_node(settings.start_event)
+		if not node_id.is_empty():
+			dialog_box.start(_dialogue, node_id)
+
+
+## Araba gelişi olmadan: araba caddede yok, oyuncu binanın (layout'taki ad) ortasında belirir; kamera onu ortalar.
+func _spawn_at(building: String) -> void:
+	arriving = false
+	street.car.visible = false
+	for b: Dictionary in _layout[LAYERS_KEY][FRONT_KEY]:
+		if String(b["name"]) == building:
+			_show_player(float(b["x"]) + float(b["w"]) * 0.5)
+			camera.align()
+			camera.force_update_scroll()
+			return
+	push_error("GFStreetScene: '%s' layout'ta yok." % building)
+
+
+## Oyuncuyu x'te, kaldırımda, sağa bakarak gösterir.
+func _show_player(x: float) -> void:
 	var sheets := GFCharacterSheets.new()
 	if sheets.load_file(settings.characters_path):
 		var ps := settings.player_settings
@@ -214,17 +249,13 @@ func _land() -> void:
 		})
 		player.setup(
 			sheets,
-			Vector2(_parked.x + _car_width + settings.player_spawn_gap, settings.ground_y),
+			Vector2(x, settings.ground_y),
 			settings.walk_margin,
 			float(_layout["street_end_x"]) - settings.walk_margin,
 			false
 		)
 	player.visible = true
 	camera.position.x = player.position.x
-	if _dialogue != null:
-		var node_id := _dialogue.event_node(settings.start_event)
-		if not node_id.is_empty():
-			dialog_box.start(_dialogue, node_id)
 
 
 ## Not defteri için sinematik an: pembe arabanın caddeye gelişi.
@@ -241,7 +272,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"interact") and not _current.is_empty():
 		get_viewport().set_input_as_handled()
-		start_dialogue(String(_current["id"]))
+		_activate(_current)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var local := make_input_local(event) as InputEventMouseButton
 		var target := hotspot_at(local.position)
@@ -264,6 +295,15 @@ func hotspot_at(point: Vector2) -> Dictionary:
 	return best
 
 
+## Hotspot'u kullanır: "enter"liyse o hedefe girilir, değilse diyaloğu açılır.
+func _activate(h: Dictionary) -> void:
+	var enter := String(h.get("enter", ""))
+	if enter.is_empty():
+		start_dialogue(String(h["id"]))
+	else:
+		_flow.go_to(enter, null, "")
+
+
 ## Hotspot'un diyaloğunu başlangıç düğümünden açar.
 func start_dialogue(hotspot_id: String) -> void:
 	if _dialogue == null:
@@ -280,7 +320,10 @@ func _on_player_arrived() -> void:
 		return
 	var id := _pending_id
 	_pending_id = ""
-	start_dialogue(id)
+	for h in _hotspots:
+		if String(h["id"]) == id:
+			_activate(h)
+			return
 
 
 func _on_player_moved() -> void:
