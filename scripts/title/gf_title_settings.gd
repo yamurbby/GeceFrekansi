@@ -87,9 +87,3 @@ extends Resource
 ## "Ayarlar" seçilince üstte açılan sahne.
 @export var settings_scene: PackedScene
 
-@export_group("Debug")
-## Kayıt sistemi yokken Devam Et'i ve kayıt kartını denemek için sahte kayıt.
-@export var debug_fake_save: bool = false
-@export var fake_night_key: String = ""
-@export var fake_place_key: String = ""
-@export var fake_time: String = ""

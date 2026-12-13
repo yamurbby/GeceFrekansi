@@ -54,7 +54,3 @@ ring_end_radius = 8.0
 ring_time = 0.8
 ring_start_alpha = 0.5
 settings_scene = ExtResource("2_settings_scene")
-debug_fake_save = false
-fake_night_key = "NIGHT_2_TITLE"
-fake_place_key = "PLACE_TAMIRHANE"
-fake_time = "09.12.2026 02:14"

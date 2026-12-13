@@ -4,8 +4,9 @@ extends Node2D
 ## adı (gölge ve parıltıyla) ve frekans yazısı, altında menü (GFTitleMenu), alt solda sürüm ve tuş ipuçları.
 ## Menü: W/S ya da ↑/↓ (dialog_up/dialog_down) gezinir; dialog_next (Enter, Keypad Enter, Space) seçer; fare
 ## üstünde hareket edince seçili olur, tıklayınca seçer.
-## Devam Et sadece kayıt varsa (has_save) görünür; seçiliyken altında kayıt kartı açılır.
-## Yeni Oyun: GFFlow.start_night ile "1. GECE" ekranı, sonra araba içi (açılış). Ayarlar: ayarlar sahnesi üstte
+## Devam Et sadece kayıt varsa (GFSave) görünür; seçiliyken altında kayıt kartı (gece, yer, kayıt saati) açılır.
+## Devam Et: GFFlow.continue_game (kayıttaki gecenin başlık ekranı, sonra kayıttaki yer).
+## Yeni Oyun: hafıza temizlenir, GFFlow.start_night ile "1. GECE" ekranı, sonra araba içi (açılış). Ayarlar: ayarlar sahnesi üstte
 ## açılır, kapanınca buraya dönülür. Çık: oyunu kapatır (Web'de gizli).
 
 const ITEM_CONTINUE := "MENU_CONTINUE"
@@ -20,6 +21,8 @@ const START_ENTRY := "acilis"
 const VERSION_SETTING := "application/config/version"
 const VERSION_PREFIX := "v"
 const FLOW_PATH := ^"/root/GFFlow"
+const SAVE_PATH := ^"/root/GFSave"
+const MEMORY_PATH := ^"/root/GFMemory"
 
 @export var settings: GFTitleSettings
 @export var title_label: Label
@@ -57,17 +60,19 @@ func _ready() -> void:
 	_layout.call_deferred()
 
 
-## Kayıt var mı. Kayıt sistemi henüz yok: sadece ayardaki sahte kayıt açıksa true.
+## Kayıt var mı.
 func has_save() -> bool:
-	return settings.debug_fake_save
+	return get_node(SAVE_PATH).has_save()
 
 
 ## Kayıt kartının satırları: gece, yer, son kayıt saati.
 func _save_card_lines() -> Array:
+	var save := get_node(SAVE_PATH)
+	var data: Dictionary = save.read()
 	return [
-		{"text": settings.fake_night_key, "color": settings.card_night_color},
-		{"text": settings.fake_place_key, "color": settings.card_place_color},
-		{"text": settings.fake_time, "color": settings.card_time_color, "translate": false},
+		{"text": String(data[save.KEY_TITLE]), "color": settings.card_night_color},
+		{"text": String(data[save.KEY_PLACE]), "color": settings.card_place_color},
+		{"text": String(data[save.KEY_TIME]), "color": settings.card_time_color, "translate": false},
 	]
 
 
@@ -95,9 +100,12 @@ func _activate(index: int) -> void:
 		return
 	match items[index]:
 		ITEM_CONTINUE:
-			print("GFTitleScreen: Devam Et (kayıt sistemi henüz yok)")
+			_starting = true
+			if not _flow.continue_game():
+				_starting = false
 		ITEM_NEW_GAME:
 			_starting = true
+			get_node(MEMORY_PATH).clear()
 			_flow.start_night(NIGHT_TITLE_KEY, START_TARGET, START_ENTRY)
 		ITEM_SETTINGS:
 			open_settings()

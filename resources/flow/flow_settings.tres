@@ -9,6 +9,14 @@ fade_in_time = 0.4
 fade_color = Color(0, 0, 0, 1)
 night_screen_target = "gece_baslik"
 end_night_target = "baslik"
+night_starts = {
+"NIGHT_2_TITLE": {
+"entry": "gece2",
+"night": 2,
+"place": "PLACE_TAMIRHANE",
+"target": "araba_ici"
+}
+}
 targets = {
 "araba_ici": "res://scenes/car/araba_ici.tscn",
 "baslik": "res://scenes/title/baslik.tscn",

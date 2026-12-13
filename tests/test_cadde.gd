@@ -9,6 +9,8 @@ const VARIS := "res://scenes/street/cadde_varis.tscn"
 const DIS := "res://scenes/street/dis_tamirhane.tscn"
 const TAMIRHANE := "res://scenes/interiors/tamirhane.tscn"
 const TEST_CFG := "user://test_ayarlar_cadde.cfg"
+## Testin kayıt dosyası (oyuncunun gerçek kaydına dokunulmaz).
+const TEST_SAVE := "user://test_kayit_cadde.cfg"
 
 var _fails := 0
 var _flow: Node
@@ -97,6 +99,8 @@ func _run() -> void:
 		print("FAIL zaman aşımı")
 		quit(1))
 	_flow = root.get_node("GFFlow")
+	root.get_node("GFSave").settings.path = TEST_SAVE
+	root.get_node("GFSave").delete_save()
 	_memory = root.get_node("GFMemory")
 	_gf = root.get_node("GFSettings")
 	_gf.file_path = TEST_CFG
@@ -117,6 +121,7 @@ func _run() -> void:
 	await _test_enter_garage(s)
 	await _test_outside()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_CFG))
+	root.get_node("GFSave").delete_save()
 	print("SONUC: %d hata" % _fails)
 	quit(1 if _fails > 0 else 0)
 

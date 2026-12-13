@@ -21,6 +21,7 @@ run/max_fps=60
 
 GFSettings="*res://ui/settings_layer.tscn"
 GFMemory="*res://scripts/core/gf_memory.gd"
+GFSave="*res://scripts/core/gf_save.gd"
 GFFlow="*res://ui/flow.tscn"
 GFNotebook="*res://ui/notebook.tscn"
 

@@ -12,6 +12,8 @@ const TEST_NOTES := "res://tests/data/notes_test.json"
 const ROOM := "res://scenes/interiors/tamirhane.tscn"
 const CAR := "res://scenes/car/araba_ici.tscn"
 const TITLE := "res://scenes/title/baslik.tscn"
+## Testin kayıt dosyası (oyuncunun gerçek kaydına dokunulmaz).
+const TEST_SAVE := "user://test_kayit_defter.cfg"
 
 var _fails := 0
 var _memory: Node
@@ -65,6 +67,8 @@ func _initialize() -> void:
 func _run() -> void:
 	_memory = root.get_node("GFMemory")
 	_nb = root.get_node("GFNotebook")
+	root.get_node("GFSave").settings.path = TEST_SAVE
+	root.get_node("GFSave").delete_save()
 	_memory.clear()
 	_check(_nb.load_notes(TEST_NOTES), "test notları yüklendi")
 	_test_rules()
@@ -75,6 +79,7 @@ func _run() -> void:
 	_test_controls()
 	_nb.load_notes(_nb.settings.data_path)
 	_memory.clear()
+	root.get_node("GFSave").delete_save()
 	print("SONUC: %d hata" % _fails)
 	quit(1 if _fails > 0 else 0)
 

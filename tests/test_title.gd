@@ -9,6 +9,8 @@ const TITLE := "res://scenes/title/baslik.tscn"
 const NIGHT := "res://scenes/title/gece_baslik.tscn"
 const CAR := "res://scenes/car/araba_ici.tscn"
 const TEST_CFG := "user://test_ayarlar_title.cfg"
+## Testin kayıt dosyası (oyuncunun gerçek kaydına dokunulmaz).
+const TEST_SAVE := "user://test_kayit_baslik.cfg"
 
 var _fails := 0
 var _flow: Node
@@ -85,6 +87,8 @@ func _run() -> void:
 		print("FAIL zaman aşımı")
 		quit(1))
 	_flow = root.get_node("GFFlow")
+	root.get_node("GFSave").settings.path = TEST_SAVE
+	root.get_node("GFSave").delete_save()
 	_memory = root.get_node("GFMemory")
 	_gf = root.get_node("GFSettings")
 	_gf.file_path = TEST_CFG
@@ -102,11 +106,16 @@ func _run() -> void:
 	await _test_ambience(title)
 	await _test_settings(title)
 
-	# --- Sahte kayıtla kayıt kartı
-	s.debug_fake_save = true
+	# --- Kayıtla kayıt kartı ve Devam Et
+	_memory.set_flag("gece", 2)
+	_memory.set_flag("usta_radyo", "saka")
+	root.get_node("GFSave").save_game(2, "NIGHT_2_TITLE", "araba_ici", "gece2", "PLACE_TAMIRHANE")
+	_memory.clear()
 	title = await _open_title()
 	await _test_card(title)
-	s.debug_fake_save = false
+	title = await _open_title()
+	await _test_continue(title)
+	root.get_node("GFSave").delete_save()
 
 	# --- Yeni Oyun -> 1. GECE -> araba içi
 	title = await _open_title()
@@ -132,6 +141,7 @@ func _run() -> void:
 	_check(box.is_open() and box.current_node_id() == "radyo_bas", "radyo_bas açık (%s)" % box.current_node_id())
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_CFG))
+	root.get_node("GFSave").delete_save()
 	print("SONUC: %d hata" % _fails)
 	quit(1 if _fails > 0 else 0)
 
@@ -231,15 +241,37 @@ func _test_settings(title: GFTitleScreen) -> void:
 	_check(menu.selected() == 0, "fareden sonra klavye kaldığı yerden sürüyor")
 
 
+## Devam Et: hafıza kayıttakiyle değişir, "2. GECE" ekranı, sonra kayıttaki yer (araba içi, gece2).
+func _test_continue(title: GFTitleScreen) -> void:
+	_memory.set_flag("baska", true)
+	_check(title.menu.selected() == 0 and title.items[0] == "MENU_CONTINUE", "Devam Et seçili")
+	await _press_key(KEY_ENTER)
+	var ok := await _wait_until(func() -> bool: return _scene_path() == NIGHT and not _flow.is_busy(), 3.0)
+	_check(ok, "Devam Et: gece başlığı ekranı")
+	var night := current_scene as GFNightTitle
+	_check(night.title_label.tr(night.title_label.text) == "2. GECE" and night.target == "araba_ici", "kayıttaki gece: 2. GECE, sonra araba içi")
+	_check(_memory.get_flag("usta_radyo") == "saka" and _memory.get_flag("gece") == 2 and _memory.get_flag("baska") == null,
+		"hafıza kayıttakiyle değişti")
+	await _press_key(KEY_ENTER)
+	await _press_key(KEY_ENTER)
+	ok = await _wait_until(func() -> bool: return _scene_path() == CAR and not _flow.is_busy(), 3.0)
+	_check(ok and _flow.entry == "gece2", "kayıttaki yere geçildi (araba içi, gece2)")
+	_memory.clear()
+
+
 func _test_card(title: GFTitleScreen) -> void:
 	var menu := title.menu
 	var s := title.settings
-	_check(title.items[0] == "MENU_CONTINUE" and title.has_save(), "sahte kayıt: Devam Et ilk sırada")
+	_check(title.items[0] == "MENU_CONTINUE" and title.has_save(), "kayıt var: Devam Et ilk sırada")
 	_check(menu.selected() == 0 and menu.card.visible and menu.openness == 1.0, "Devam Et seçili, kart açık")
 	var texts: Array[String] = []
 	for l in menu.card_labels:
 		texts.append(l.tr(l.text))
-	_check(texts == ["2. GECE", "Tamirhane", "09.12.2026 02:14"], "kart satırları (%s)" % [texts])
+	var when := String(root.get_node("GFSave").read()["zaman"])
+	_check(texts.size() == 3 and texts[0] == "2. GECE" and texts[1] == "Tamirhane" and texts[2] == when,
+		"kart satırları: gece, yer, kayıt saati (%s)" % [texts])
+	var reg := RegEx.create_from_string("^\\d\\d\\.\\d\\d\\.\\d{4} \\d\\d:\\d\\d$")
+	_check(reg.search(when) != null, "kayıt saati gün.ay.yıl saat:dakika (%s)" % when)
 	_check(menu.card_labels[0].get_theme_color(&"font_color") == s.card_night_color
 		and menu.card_labels[2].get_theme_color(&"font_color") == s.card_time_color, "kart renkleri")
 	var r0: Control = menu.row(0)["row"]

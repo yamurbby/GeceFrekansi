@@ -10,6 +10,8 @@ const CAR := "res://scenes/car/araba_ici.tscn"
 const VARIS := "res://scenes/street/cadde_varis.tscn"
 const DATA := "res://data/dialogues/gece1_acilis.json"
 const FRAME := 1.0 / 60.0
+## Testin kayıt dosyası (oyuncunun gerçek kaydına dokunulmaz).
+const TEST_SAVE := "user://test_kayit_radyo.cfg"
 
 var _fails := 0
 var _flow: Node
@@ -62,11 +64,14 @@ func _run() -> void:
 		print("FAIL zaman aşımı")
 		quit(1))
 	_flow = root.get_node("GFFlow")
+	root.get_node("GFSave").settings.path = TEST_SAVE
+	root.get_node("GFSave").delete_save()
 	_memory = root.get_node("GFMemory")
 	TranslationServer.set_locale("tr")
 	_test_dial()
 	await _test_opening()
 	await _test_closing()
+	root.get_node("GFSave").delete_save()
 	print("SONUC: %d hata" % _fails)
 	quit(1 if _fails > 0 else 0)
 

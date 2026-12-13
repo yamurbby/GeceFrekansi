@@ -3,7 +3,10 @@ extends CanvasLayer
 ## go_to(): ekran kararır, hedef sahne açılır, start doluysa diyalog o düğümden yeni sahnenin diyalog kutusunda sürer,
 ## sonra ekran açılır.
 ## start_night(): ekran kararır, gece başlığı ekranı (settings.night_screen_target) açılır; o ekran Enter'da
-## go_to ile asıl hedefe geçer. end_night(): aynı ekran, hedefi settings.end_night_target (şimdilik ana menü).
+## go_to ile asıl hedefe geçer. end_night(): aynı ekran; sonraki gece settings.night_starts'ta varsa hafızada gece
+## numarası (MEMORY_NIGHT) yazılır, gecenin başı kaydedilir (GFSave) ve başlıktan sonra o gecenin hedefine gidilir;
+## yoksa settings.end_night_target'a (ana menü). continue_game(): kayıttaki hafızayı geri yükler, kayıttaki gecenin
+## başlık ekranını açar ve oradan sürer.
 ## Bekleyen gece bilgisi pending_night'ta durur; gece başlığı ekranı _ready'de okur.
 ## entry: sahneye nasıl gelindiği (örn. "acilis"); yeni sahne _ready'de okur. Hedef sahneye her geçişte yenilenir.
 ## Diyalog kutusu "dialog_box" grubundan bulunur. class_name yok (autoload adıyla çakışmasın diye).
@@ -12,6 +15,11 @@ signal transition_finished(target: String)
 signal night_ended(title_key: String)
 
 const DIALOG_BOX_GROUP := &"dialog_box"
+const MEMORY_PATH := ^"/root/GFMemory"
+const SAVE_PATH := ^"/root/GFSave"
+## Hangi gecede olunduğu (GFMemory; yazılmamışsa 1. gece).
+const MEMORY_NIGHT := "gece"
+const FIRST_NIGHT := 1
 
 @export var settings: GFFlowSettings
 @export var fade: ColorRect
@@ -74,11 +82,36 @@ func _open_target(target: String, dialogue: GFDialogue, start_node: String, new_
 	transition_finished.emit(target)
 
 
-## Gece biter: ekran kararır, gece başlığı ekranı title_key ile açılır; ondan sonra end_night_target'a dönülür.
+## Gece biter: ekran kararır, gece başlığı ekranı title_key ile açılır. Sonraki gece night_starts'ta varsa gece
+## numarası yazılır, kaydedilir ve başlıktan sonra o gecenin hedefine gidilir; yoksa end_night_target'a dönülür.
 func end_night(title_key: String) -> void:
-	pending_night = {"title_key": title_key, "target": settings.end_night_target, "entry": ""}
+	var start: Dictionary = settings.night_starts.get(title_key, {})
+	if start.is_empty():
+		pending_night = {"title_key": title_key, "target": settings.end_night_target, "entry": ""}
+	else:
+		get_node(MEMORY_PATH).set_flag(MEMORY_NIGHT, int(start["night"]))
+		get_node(SAVE_PATH).save_game(int(start["night"]), title_key, String(start["target"]),
+			String(start["entry"]), String(start["place"]))
+		pending_night = {"title_key": title_key, "target": String(start["target"]), "entry": String(start["entry"])}
 	await go_to(settings.night_screen_target, null, "")
 	night_ended.emit(title_key)
+
+
+## Şu anki gece (hafızada yazılmamışsa 1).
+func current_night() -> int:
+	return int(get_node(MEMORY_PATH).get_flag(MEMORY_NIGHT, FIRST_NIGHT))
+
+
+## Kayıttan devam: hafıza kayıttakiyle değişir, kayıttaki gecenin başlık ekranı açılır, sonra kayıttaki hedefe gidilir.
+## Kayıt yoksa false.
+func continue_game() -> bool:
+	var save := get_node(SAVE_PATH)
+	var data: Dictionary = save.read()
+	if data.is_empty():
+		return false
+	get_node(MEMORY_PATH).restore(data[save.KEY_MEMORY])
+	start_night(String(data[save.KEY_TITLE]), String(data[save.KEY_TARGET]), String(data[save.KEY_ENTRY]))
+	return true
 
 
 ## Testler için: ekranı açık ve boş hâline döndürür.

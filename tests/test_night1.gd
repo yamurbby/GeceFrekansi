@@ -6,6 +6,8 @@ extends SceneTree
 ## Çalıştırma: --headless --path . --script res://tests/test_night1.gd
 
 const TAMIRHANE := "res://scenes/interiors/tamirhane.tscn"
+## Testin kayıt dosyası (oyuncunun gerçek kaydına dokunulmaz).
+const TEST_SAVE := "user://test_kayit_gece1.cfg"
 
 var _fails := 0
 var _flow: Node
@@ -102,6 +104,8 @@ func _run() -> void:
 		print("FAIL zaman aşımı")
 		quit(1))
 	_flow = root.get_node("GFFlow")
+	root.get_node("GFSave").settings.path = TEST_SAVE
+	root.get_node("GFSave").delete_save()
 	_memory = root.get_node("GFMemory")
 	_memory.clear()
 	_flow.reset()
@@ -232,7 +236,7 @@ func _run() -> void:
 	_check(car.frequency_label.text == freq_before, "kapanışta D basılı tutulunca frekans değişmiyor")
 	_check(_far_screen_x() == far_outside, "camdan görünen uzak katman dış sahneyle aynı dilim (x=%.0f / %.0f)" % [_far_screen_x(), far_outside])
 
-	# --- end_night: gece başlığı ekranı (2. GECE), Enter ile ana menü
+	# --- end_night: gece başlığı ekranı (2. GECE), 2. gecenin başı kaydedildi, Enter ile 2. gece (araba içi)
 	var ended := [false]
 	_flow.night_ended.connect(func(_k: String) -> void: ended[0] = true)
 	await _press(&"dialog_next")
@@ -242,15 +246,22 @@ func _run() -> void:
 	_check(_scene_path() == "res://scenes/title/gece_baslik.tscn", "gece başlığı ekranı açıldı (%s)" % _scene_path())
 	var night := current_scene as GFNightTitle
 	_check(night != null and night.title_label.tr(night.title_label.text) == "2. GECE", "başlık 2. GECE")
-	_check(night != null and night.target == "baslik", "sonra ana menüye dönülecek")
+	_check(night != null and night.target == "araba_ici", "sonra 2. gece araba içinde başlayacak")
+	_check(_flow.pending_night.get("entry") == "gece2" and _memory.get_flag("gece") == 2, "giriş gece2, hafızada gece 2")
+	var saved: Dictionary = root.get_node("GFSave").read()
+	_check(not saved.is_empty() and saved["gece"] == 2 and saved["hedef"] == "araba_ici" and saved["giris"] == "gece2"
+		and saved["baslik"] == "NIGHT_2_TITLE" and saved["yer"] == "PLACE_TAMIRHANE", "2. gecenin başı kaydedildi (%s)" % [saved.keys()])
+	_check(saved["hafiza"].get("usta_radyo") == _memory.get_flag("usta_radyo") and saved["hafiza"].get("gece") == 2,
+		"kayıtta 1. gecenin hafızası (usta_radyo = %s)" % [saved["hafiza"].get("usta_radyo")])
 	_check(_flow.fade.modulate.a == 0.0, "ekran açık")
 	await _press(&"interact")
 	_check(not night.finished and _scene_path() == "res://scenes/title/gece_baslik.tscn", "E bir şey yapmıyor")
 	await _press(&"dialog_next")
 	_check(night.finished, "Enter yazıyı tamamladı")
 	await _press(&"dialog_next")
-	ok = await _wait_until(func() -> bool: return _scene_path() == "res://scenes/title/baslik.tscn" and not _flow.is_busy(), 3.0)
-	_check(ok, "Enter ile ana menüye dönüldü (%s)" % _scene_path())
+	ok = await _wait_until(func() -> bool: return _scene_path() == "res://scenes/car/araba_ici.tscn" and not _flow.is_busy(), 3.0)
+	_check(ok and _flow.entry == "gece2", "Enter ile 2. gece araba içinde başladı (%s)" % _scene_path())
 
+	root.get_node("GFSave").delete_save()
 	print("SONUC: %d hata" % _fails)
 	quit(1 if _fails > 0 else 0)

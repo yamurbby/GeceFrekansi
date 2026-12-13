@@ -1,5 +1,5 @@
 extends Node
-## Autoload "GFMemory": oyunun hafıza bayrakları. Sadece bellekte durur; kaydetme/yükleme yok.
+## Autoload "GFMemory": oyunun hafıza bayrakları. Kaydı GFSave yapar (snapshot / restore).
 ## class_name yok, çünkü autoload adıyla aynı olursa Godot ikisini çakıştırır.
 ## Not: Object'te zaten get()/set() olduğu için metotlar get_flag()/set_flag() adını taşır.
 
@@ -19,6 +19,16 @@ func has_flag(flag: String) -> bool:
 	return _flags.has(flag)
 
 
-## Bütün bayrakları siler (testler için).
+## Bütün bayrakların kopyası (kayıt için).
+func snapshot() -> Dictionary:
+	return _flags.duplicate(true)
+
+
+## Bayrakları kayıttakilerle değiştirir.
+func restore(flags: Dictionary) -> void:
+	_flags = flags.duplicate(true)
+
+
+## Bütün bayrakları siler (yeni oyun ve testler için).
 func clear() -> void:
 	_flags.clear()

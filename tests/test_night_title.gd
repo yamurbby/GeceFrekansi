@@ -10,6 +10,8 @@ const TITLE := "res://scenes/title/baslik.tscn"
 const VARIS := "res://scenes/street/cadde_varis.tscn"
 const TEST_CFG := "user://test_ayarlar_night.cfg"
 const D := preload("res://scripts/core/gf_settings_defaults.gd")
+## Testin kayıt dosyası (oyuncunun gerçek kaydına dokunulmaz).
+const TEST_SAVE := "user://test_kayit_gece_baslik.cfg"
 
 var _fails := 0
 var _flow: Node
@@ -67,6 +69,8 @@ func _run() -> void:
 		print("FAIL zaman aşımı")
 		quit(1))
 	_flow = root.get_node("GFFlow")
+	root.get_node("GFSave").settings.path = TEST_SAVE
+	root.get_node("GFSave").delete_save()
 	_gf = root.get_node("GFSettings")
 	_gf.file_path = TEST_CFG
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_CFG))
@@ -128,7 +132,7 @@ func _run() -> void:
 	_check(ok and night.finished and night.line_labels[1].visible_characters == -1, "Anında: başlık belirir belirmez yazı tamam")
 	_gf.set_value(D.SEC_GAME, D.TEXT_SPEED, 1)
 
-	# --- end_night -> 2. GECE -> ana menü
+	# --- end_night -> 2. GECE -> 2. gece (araba içi); bilinmeyen gece -> ana menü
 	_flow.reset()
 	_flow.end_night("NIGHT_2_TITLE")
 	ok = await _wait_until(func() -> bool: return _scene_path() == NIGHT and not _flow.is_busy(), 3.0)
@@ -138,9 +142,14 @@ func _run() -> void:
 	_check(night.line_labels[0].tr(night.line_labels[0].text) == "Parça bu gece gelecek.", "2. gecenin satırı")
 	await _press_key(KEY_KP_ENTER)
 	await _press_key(KEY_KP_ENTER)
-	ok = await _wait_until(func() -> bool: return _scene_path() == TITLE and not _flow.is_busy(), 3.0)
-	_check(ok, "Enter ile ana menüye dönüldü")
+	ok = await _wait_until(func() -> bool: return _scene_path() == "res://scenes/car/araba_ici.tscn" and not _flow.is_busy(), 3.0)
+	_check(ok, "Enter ile 2. gece araba içinde başladı")
+	_flow.reset()
+	_flow.end_night("NIGHT_9_TITLE")
+	ok = await _wait_until(func() -> bool: return _scene_path() == NIGHT and not _flow.is_busy(), 3.0)
+	_check(ok and (current_scene as GFNightTitle).target == "baslik", "night_starts'ta olmayan gece: sonra ana menü")
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_CFG))
+	root.get_node("GFSave").delete_save()
 	print("SONUC: %d hata" % _fails)
 	quit(1 if _fails > 0 else 0)
