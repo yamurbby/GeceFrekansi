@@ -1,0 +1,87 @@
+keys,tr,en
+G2_USTA_DUN_SORU,Dün sorduğun şey… unut onu.,What you asked yesterday… forget it.
+G2_USTA_DUN_HAL,Dün halimi sordun. Pek soran olmaz.,Yesterday you asked how I was. Not many people do.
+G2_USTA_DUN_SAKA,Dün güldüğün şey… Bir daha gülme.,What you laughed at yesterday… don't laugh at it again.
+G2_USTA_PARCA,Parça geldi. Araba gece yarısı hazır olur. Git biraz dolaş. Plakçı açık.,The part's here. The car'll be ready by midnight. Go and wander a bit. The record shop's open.
+G2_USTA_HAZIR,Hazır. Pompa yeni.,Ready. New pump.
+G2_SEC_OKSURMEYECEK,Artık öksürmeyecek mi?,So it won't cough anymore?
+G2_SEC_PLAKCIYA_UGRADIM,Plakçı'ya uğradım. Yıllardır gitmiyormuşsun.,I stopped by the record shop. Apparently you haven't been in years.
+G2_SEC_BORCUM,"Teşekkürler, Usta. Borcum ne?","Thanks, Usta. What do I owe you?"
+G2_USTA_OKSURUR,Öksürür. Ama gider.,It'll cough. But it'll go.
+G2_USTA_COK_KONUSUR,Çok konuşur o.,He talks too much.
+G2_USTA_BATTANIYE_GERI,"Battaniyeyi geri getir, ödeşiriz.",Bring the blanket back and we're even.
+G2_PLAKCI_MUSTERI,Usta'nın eski arabalı müşterisi sen olmalısın.,You must be Usta's customer with the old car.
+G2_OYUNCU_HABER,Haberler hızlı yayılıyor.,News travels fast.
+G2_PLAKCI_DEDEKTIF,"Bu sabah buraya uğradı. Yıllardır uğramazdı. Adam iki kelime etti, biri ""pembe"" öteki ""araba"". Gerisini ben tamamladım. Mahallede tek dedektif benim.","He stopped by this morning. Hadn't in years. Said two words: one was ""pink"", the other was ""car"". I filled in the rest. I'm the only detective in the neighbourhood."
+G2_SEC_IMZA,Demek pembe araba artık bir şöhret. İmza dağıtmaya başlasam mı?,So the pink car's famous now. Should I start signing autographs?
+G2_SEC_USTA_NEDEN,Usta neden yıllardır uğramıyordu?,Why hadn't Usta been by in years?
+G2_SEC_DOLASMAYA,Biraz dolaşmaya geldim. Usta öyle dedi.,Just came to look around. Usta told me to.
+G2_PLAKCI_SIRAYLA,"Önce bir plak al, sonra imzalarsın. Sırayla gidelim.","Buy a record first, then you can sign. One thing at a time."
+G2_PLAKCI_ZEVK,Plak zevkimizi beğenmiyor. Neyse! Sen ne dinlersin?,He doesn't approve of our taste in music. Anyway! What do you listen to?
+G2_PLAKCI_KAPI_ARALIK,"Usta biri sana bir yer gösterdiyse kapı aralıktır demektir. Gel, kutulara bak.","If Usta pointed you somewhere, the door's open. Come, have a look through the crates."
+G2_SEC_PLAK_SYNTHWAVE,Synthwave,SYNTHWAVE
+G2_SEC_PLAK_CAZ,Caz,JAZZ
+G2_SEC_PLAK_AMBIENT,Ambient,AMBIENT
+G2_SEC_PLAK_ANADOLU,Anadolu Rock,ANATOLIAN ROCK
+G2_PLAKCI_SYNTHWAVE,"Neon özlemi. Hiç yaşamadığın seksenleri özleyenlerdensin. Bu şehre tam yakışırsın, o da hiç yaşamadığı bir şeyi özlüyor.","Neon nostalgia. You're one of those who miss an eighties you never lived. You'll fit right in here. This city misses something it never had, too."
+G2_PLAKCI_CAZ,Caz. Ya çok yaşlısın ya da beklemeyi biliyorsun. İkincisi.,Jazz. Either you're very old or you know how to wait. The second one.
+G2_PLAKCI_AMBIENT,Sessizliği seven ama yalnız kalmak istemeyenler alır bunu. Ses olsun ama kimse konuşmasın.,"People who love silence but don't want to be alone buy this one. Something playing, but nobody talking."
+G2_PLAKCI_ANADOLU,"Hah! Gürültüyle hüzün aynı plakta. Sen buralısın galiba, sadece kimse sana söylememiş.","Ha! Noise and heartache on the same record. You're from around here, I think. Nobody's told you yet, that's all."
+G2_SEC_COZDUN,"Beni bir plaktan çözdün, öyle mi?",You figured me out from one record?
+G2_SEC_SEN_NE,Peki sen ne dinlersin?,"What do you listen to, then?"
+G2_SEC_GULUMSER,(Gülümser.),(Smile.)
+G2_PLAKCI_KIRK_YIL,"Kırk yıldır yanılmadım. Bir kere yanıldım, o da kendi plağımdı.","Forty years and I've never been wrong. Well, once. It was my own record."
+G2_PLAKCI_BASKALARI,Ben mi? Artık sadece başkalarının seçtiklerini.,"Me? These days, only what other people pick."
+G2_PLAKCI_SARAYIM,"İyi seçim. Dur, sarayım.","Good choice. Hold on, I'll wrap it."
+G2_PLAKCI_PAKET,Bu gecelik benden. Usta'nın müşterisine ilk plak bedava.,This one's on me tonight. Usta's customers get their first record free.
+G2_SEC_BEDAVA,Bu şehirde bedava bir şey ilk kez görüyorum.,First time I've seen anything free in this city.
+G2_SEC_HER_MUSTERI,Usta'nın her müşterisine böyle mi yaparsın?,Do you do this for all of Usta's customers?
+G2_SEC_TESEKKURLER,Teşekkürler.,Thanks.
+G2_PLAKCI_ALISMA,Alışma. İkincisi iki katı.,Don't get used to it. The second one's double.
+G2_PLAKCI_ILKSIN,Usta'nın müşterisi pek olmaz. Sen uzun zamandır ilksin.,Usta doesn't get many customers. You're the first in a long while.
+G2_PLAKCI_TASIDIM,Teşekkürü plağa et. Ben sadece taşıdım.,Thank the record. I just carried it.
+G2_PLAKCI_UST_GECIT,Bu şehirde radyo bir tek üst geçidin orada çeker. Öyle derlerdi…,The only place in this city the radio comes in is by the overpass. That's what they used to say…
+G2_OYUNCU_NE_DEDIN,Ne dedin?,What did you say?
+G2_PLAKCI_MANZARA,Diyorum ki gece yürüyüşe çıkarsan üst geçitten manzara güzeldir. Plağını unutma.,"I said if you go for a walk tonight, the view from the overpass is lovely. Don't forget your record."
+G2_OYUNCU_S_BOLME,"Bu bölmedeki plaklar satılık mı? Üstünde ""S."" yazıyor.","Are these for sale? There's an ""S."" on this section."
+G2_PLAKCI_S_MUSTERI,Onlar satılık değil. Bir müşterinin. Her perşembe gelirdi. Ayırttığı plakları almaya…,Those aren't for sale. They belong to a customer. Came every Thursday. To pick up the records they'd put aside…
+G2_PLAKCI_PERSEMBE,Neyse! Perşembeleri ben de sevmem zaten.,Anyway! I don't like Thursdays much either.
+G2_OYUNCU_GUZEL_RADYO,Güzel radyo. Çalışıyor mu?,Nice radio. Does it work?
+G2_PLAKCI_ZEYTINYAGI,"Şu plağı görüyor musun? Bunu bir kadın bana bir şişe zeytinyağı karşılığında sattı. Yemin ederim. En iyi alışverişimdi, zeytinyağı da kötüydü.","See this record? A woman sold it to me for a bottle of olive oil. I swear. Best deal I ever made, and the oil was terrible."
+G2_OYUNCU_RADYOYU,…Radyoyu sormuştum.,…I asked about the radio.
+G2_PLAKCI_BURASI_PLAKCI,Ben de plağı anlatıyordum. Burası plakçı.,And I was telling you about the record. This is a record shop.
+G2_PANO,"Notların hepsi el yazısı. Biri ""Perşembe, 23.00"" diyor, üstü çizilmemiş.","The notes are all handwritten. One says ""Thursday, 23:00"", and it's never been crossed out."
+G2_PIKAP,İğnesi yeni. Plaklar eski ama bakımları yeni.,"New needle. The records are old, but someone looks after them."
+G2_KASA,Çok eski. Herhalde fiyatları da eski kalmıştır.,Ancient. The prices are probably ancient too.
+G2_TABLOLAR,"Hepsi gece manzarası. Bir tek gün doğumu var, o da en ortada.","Night scenes, all of them. Except one sunrise, right in the middle."
+G2_OYUNCU_KAPI,Usta beni boşuna buraya yollamadı. Önce bir plak bakayım.,Usta didn't send me here for nothing. Let me look at the records first.
+G2_RADYO_HER_GECE,Bu şarkıyı her gece çalardık. Bu gece… ben çalıyorum.,We used to play this song every night. Tonight… I'm playing it.
+G2_SEC_ICERI_GIR,İçeri gir,Go in
+G2_SEC_UZAKTAN_IZLE,Uzaktan izle ve git,Watch and leave
+G2_PLAKCI_KAPATTIK,Kapattık. Plağını mı unuttun?,We're closed. Forget your record?
+G2_OYUNCU_BU_SARKI,Hayır. Sadece… bu şarkıyı az önce ben de dinledim.,No. It's just… I was listening to this song a moment ago too.
+G2_PLAKCI_IYI_GECELER,"İyi geceler, evlat.","Good night, kid."
+G2_OYUNCU_HERKES_TEK,Bu yayını dinleyen tek kişi ben değilim. Herkes dinliyor. Ama herkes tek başına.,I'm not the only one listening to this broadcast. Everyone is. But everyone's alone.
+G2_OYUNCU_AYNI_SARKI,Bu şehirde herkes aynı şarkıyı tek başına dinliyor.,"In this city, everyone listens to the same song alone."
+G2_OYUNCU_EVE_ILK,"Eve ilk gece. Gölge, hoş geldik.","First night at home. Gölge, welcome home."
+NAME_PLAKCI,Plakçı,Record Seller
+NIGHT_3_TITLE,3. GECE,NIGHT 3
+NOT_G2_ANA_1,"Parça gelmiş, araba gece yarısı hazır. Usta ""git biraz dolaş"" dedi. Plakçı açıkmış.",The part's here; the car will be ready by midnight. Usta told me to go wander. The record shop's open.
+NOT_G2_ANA_2,"Plakçı beni bekliyor gibiydi. Bir plak seçeyim, bakalım bana ne diyecek.",The record seller looked like he'd been expecting me. Let me pick a record and see what he makes of me.
+NOT_G2_ANA_2_ACIK,"Plak kutuları kapının yanında, vitrinin altında.","The record crates are by the door, under the shop window."
+NOT_G2_ANA_3,Plakçı ağzından kaçırdı: bu şehirde radyo bir tek üst geçidin orada çekiyormuş. Gidip bakmalıyım.,The record seller let it slip: the only place the radio comes in is by the overpass. I should go and see.
+NOT_G2_ANA_3_ACIK,Üst geçit artık haritada işaretli.,The overpass is marked on the map now.
+NOT_G2_ANA_4,Gece Bekçisi bir şarkı çaldı. Dönüşte Plakçı'nın önünden geçeyim.,The Night Watchman played a song. I'll pass by the record shop on the way back.
+NOT_G2_ANA_5,Gece yarısı oldu. Araba hazır olmalı. Usta'ya dönme vakti.,It's midnight. The car should be ready. Time to go back to Usta.
+NOT_G2_KENAR_USTA_SORULDU,"Usta'nın neden yıllardır uğramadığını sordum. Plakçı ""Plak zevkimizi beğenmiyor"" dedi, gülerek. Ama önce durdu.","I asked why Usta hadn't been by in years. ""He doesn't approve of our taste in music,"" he said, laughing. But he paused first."
+NOT_G2_KENAR_PLAK_SYNTHWAVE,Synthwave aldım. Plakçı'ya göre hiç yaşamadığım seksenleri özlüyormuşum.,"Got a synthwave record. According to him, I miss an eighties I never lived."
+NOT_G2_KENAR_PLAK_CAZ,Caz aldım. Plakçı beklemeyi bildiğimi söyledi. Bilir miyim?,Got a jazz record. He said I know how to wait. Do I?
+NOT_G2_KENAR_PLAK_AMBIENT,Ambiyans aldım. Plakçı'ya göre yalnız kalmak istemiyormuşum. Hm.,Got an ambient record. He thinks I don't want to be alone. Hm.
+NOT_G2_KENAR_PLAK_ANADOLU,Anadolu rock aldım. Plakçı buralı olduğumu söyledi. Daha iki gecedir buradayım.,Got an Anatolian rock record. He says I'm from around here. I've been here two nights.
+NOT_G2_KENAR_S_BOLMESI,"""S."" yazan bir bölme. Her perşembe gelen bir müşterinin plakları. Plakçı cümlesini bitirmedi.","A section marked ""S."" Records for a customer who came every Thursday. He didn't finish the sentence."
+NOT_G2_KENAR_PANO,"Panoda ""Perşembe, 23.00"" yazan bir not var, üstü çizilmemiş. S. de perşembeleri gelirmiş.","A note on the board says ""Thursday, 23:00"", never crossed out. S. used to come on Thursdays too."
+NOT_G2_KENAR_RADYO,"Plakçı'ya radyosunu sordum, bana zeytinyağı hikâyesi anlattı. Bu şehirde kimse radyosundan bahsetmek istemiyor.",I asked about his radio and got a story about olive oil. Nobody in this city wants to talk about their radio.
+NOT_G2_KENAR_UST_GECIT,"Gece Bekçisi: ""Bu şarkıyı her gece çalardık."" Çalardık. Kimle?","The Night Watchman: ""We used to play this song every night."" We. Who's we?"
+NOT_G2_KENAR_GIRDI,Plakçı da aynı şarkıyı dinliyormuş. Ben girince radyoyu kapattı.,He was listening to the same song. He switched it off when I walked in.
+NOT_G2_KENAR_IZLEDI,Plakçı da aynı şarkıyı dinliyordu. Şarkı bitince elini radyonun üstünde tuttu.,"He was listening to the same song. When it ended, he kept his hand on the radio."
+NOT_G2_KENAR_USTA_PLAKCI,"Usta'ya Plakçı'yı söyledim. ""Çok konuşur o"" dedi. Başka bir şey diyecekti, demedi.","I mentioned the record shop to Usta. ""He talks too much,"" he said. He was going to say something else. He didn't."

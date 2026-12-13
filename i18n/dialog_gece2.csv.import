@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b3ntvorkrcxhl"
+
+[deps]
+
+files=["res://i18n/dialog_gece2.tr.translation", "res://i18n/dialog_gece2.en.translation"]
+
+source_file="res://i18n/dialog_gece2.csv"
+dest_files=["res://i18n/dialog_gece2.tr.translation", "res://i18n/dialog_gece2.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

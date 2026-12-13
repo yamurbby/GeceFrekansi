@@ -1,0 +1,132 @@
+{
+ "scene": "gece2_usta",
+ "note": "2. gece (Documentation/DIYALOG_GECE2_PLAKCI.md). Dugum adlari g2_ onekli: not defteri gosterilen dugumleri gecelerden bagimsiz tek listede tuttugu icin adlar butun oyunda tekil olmali. speaker 'oyuncu' sagda, digerleri solda; portrait = assets/characters/<speaker>/<portrait>.png. Sahne yonergeleri (durur, gulumser...) metne yazilmaz.",
+ "speakers": {
+  "oyuncu": {
+   "name": "NAME_OYUNCU",
+   "side": "right"
+  },
+  "usta": {
+   "name": "NAME_USTA",
+   "side": "left"
+  },
+  "plakci": {
+   "name": "NAME_PLAKCI",
+   "side": "left"
+  },
+  "radyo": {
+   "name": "NAME_RADYO",
+   "side": "none"
+  }
+ },
+ "hotspot_start": {
+  "usta_acilis": {
+   "cases": [
+    {
+     "if": "usta_radyo",
+     "equals": "soru",
+     "start": "g2_acilis_soru"
+    },
+    {
+     "if": "usta_radyo",
+     "equals": "hal_sordu",
+     "start": "g2_acilis_hal"
+    },
+    {
+     "if": "usta_radyo",
+     "equals": "saka",
+     "start": "g2_acilis_saka"
+    }
+   ],
+   "else": "g2_acilis_2"
+  },
+  "usta_araba": "g2_araba_al_1"
+ },
+ "_baslangic": "usta_acilis: Usta arabanin camina vurur (sahne yazilinca start_node_for ile cagrilir); 1. gecenin radyo secimine (usta_radyo) gore ilk cumle. usta_araba: 6 - arabayi alma (tamirhane).",
+ "nodes": {
+  "g2_acilis_soru": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G2_USTA_DUN_SORU",
+   "next": "g2_acilis_2"
+  },
+  "g2_acilis_hal": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G2_USTA_DUN_HAL",
+   "next": "g2_acilis_2"
+  },
+  "g2_acilis_saka": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G2_USTA_DUN_SAKA",
+   "next": "g2_acilis_2"
+  },
+  "g2_acilis_2": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G2_USTA_PARCA",
+   "next": null
+  },
+  "g2_araba_al_1": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G2_USTA_HAZIR",
+   "next": "g2_araba_al_secim"
+  },
+  "g2_araba_al_secim": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "choices": [
+    {
+     "text": "G2_SEC_OKSURMEYECEK",
+     "next": "g2_araba_al_a"
+    },
+    {
+     "text": "G2_SEC_PLAKCIYA_UGRADIM",
+     "next": "g2_araba_al_b",
+     "set": {
+      "usta_plakci_soruldu": true
+     }
+    },
+    {
+     "text": "G2_SEC_BORCUM",
+     "next": "g2_araba_al_c"
+    }
+   ]
+  },
+  "g2_araba_al_a": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G2_USTA_OKSURUR",
+   "next": null,
+   "action": {
+    "type": "fade_to",
+    "target": "araba_ici",
+    "start": null
+   }
+  },
+  "g2_araba_al_b": {
+   "speaker": "usta",
+   "portrait": "portre_huzunlu",
+   "text": "G2_USTA_COK_KONUSUR",
+   "next": null,
+   "action": {
+    "type": "fade_to",
+    "target": "araba_ici",
+    "start": null
+   }
+  },
+  "g2_araba_al_c": {
+   "speaker": "usta",
+   "portrait": "portre_ciddi",
+   "text": "G2_USTA_BATTANIYE_GERI",
+   "next": null,
+   "action": {
+    "type": "fade_to",
+    "target": "araba_ici",
+    "start": null
+   }
+  }
+ }
+}

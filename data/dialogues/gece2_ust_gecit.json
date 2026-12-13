@@ -1,0 +1,34 @@
+{
+ "scene": "gece2_ust_gecit",
+ "note": "2. gece (Documentation/DIYALOG_GECE2_PLAKCI.md). Dugum adlari g2_ onekli: not defteri gosterilen dugumleri gecelerden bagimsiz tek listede tuttugu icin adlar butun oyunda tekil olmali. speaker 'oyuncu' sagda, digerleri solda; portrait = assets/characters/<speaker>/<portrait>.png. Sahne yonergeleri (durur, gulumser...) metne yazilmaz.",
+ "speakers": {
+  "oyuncu": {
+   "name": "NAME_OYUNCU",
+   "side": "right"
+  },
+  "usta": {
+   "name": "NAME_USTA",
+   "side": "left"
+  },
+  "plakci": {
+   "name": "NAME_PLAKCI",
+   "side": "left"
+  },
+  "radyo": {
+   "name": "NAME_RADYO",
+   "side": "none"
+  }
+ },
+ "events": {
+  "sinyal_bulundu": "g2_ust_gecit_1"
+ },
+ "_baslangic": "Ust gecitte radyo mini oyununda sinyal yakalaninca. Sahne henuz yok; ust_gecit_ipucu = true iken acilir (HARITA.md).",
+ "nodes": {
+  "g2_ust_gecit_1": {
+   "speaker": "radyo",
+   "portrait": "",
+   "text": "G2_RADYO_HER_GECE",
+   "next": null
+  }
+ }
+}

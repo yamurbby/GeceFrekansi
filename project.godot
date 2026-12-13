@@ -116,7 +116,7 @@ menu_back={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://i18n/translations.tr.translation", "res://i18n/translations.en.translation", "res://i18n/dialog_gece1.tr.translation", "res://i18n/dialog_gece1.en.translation", "res://i18n/dialog_acilis.tr.translation", "res://i18n/dialog_acilis.en.translation")
+locale/translations=PackedStringArray("res://i18n/translations.tr.translation", "res://i18n/translations.en.translation", "res://i18n/dialog_gece1.tr.translation", "res://i18n/dialog_gece1.en.translation", "res://i18n/dialog_acilis.tr.translation", "res://i18n/dialog_acilis.en.translation", "res://i18n/dialog_gece2.tr.translation", "res://i18n/dialog_gece2.en.translation")
 locale/test="tr"
 
 [rendering]

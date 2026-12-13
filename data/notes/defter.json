@@ -51,6 +51,62 @@
     }
    ],
    "_tetik": "battaniye alininca (dolap_1)"
+  },
+  {
+   "id": "g2_ana_1",
+   "text": "NOT_G2_ANA_1",
+   "when": [
+    {
+     "node": "g2_acilis_2"
+    }
+   ],
+   "_tetik": "Usta'nin acilisi bitince ('...Plakci acik.', g2_acilis_2)"
+  },
+  {
+   "id": "g2_ana_2",
+   "text": "NOT_G2_ANA_2",
+   "when": [
+    {
+     "node": [
+      "g2_giris_a",
+      "g2_giris_b",
+      "g2_giris_c"
+     ]
+    }
+   ],
+   "open": "NOT_G2_ANA_2_ACIK",
+   "_tetik": "Plakci'nin girisi bitince (giris seciminin cevabi)"
+  },
+  {
+   "id": "g2_ana_3",
+   "text": "NOT_G2_ANA_3",
+   "when": [
+    {
+     "flag": "ust_gecit_ipucu"
+    }
+   ],
+   "open": "NOT_G2_ANA_3_ACIK",
+   "_tetik": "Ipucundan sonra (ust_gecit_ipucu, g2_ipucu_3)"
+  },
+  {
+   "id": "g2_ana_4",
+   "text": "NOT_G2_ANA_4",
+   "when": [
+    {
+     "node": "g2_ust_gecit_1"
+    }
+   ],
+   "_tetik": "Ust gecitteki sarki bitince. SAHNE HENUZ YOK: simdilik Gece Bekcisi satiri (g2_ust_gecit_1) gosterilince; sarki/sahne yazilinca sarkinin bitisine baglanmali."
+  },
+  {
+   "id": "g2_ana_5",
+   "text": "NOT_G2_ANA_5",
+   "when": [
+    {
+     "flag": "plakci_kapanis"
+    }
+   ],
+   "_tetik": "Plakci kapanisindan sonra (plakci_kapanis secilince)"
   }
  ],
  "side": [
@@ -110,6 +166,139 @@
     }
    ],
    "_tetik": "gecenin sonunda, radyo '...Gunaydin.' (kapanis_2)"
+  },
+  {
+   "id": "g2_kenar_usta_soruldu",
+   "text": "NOT_G2_KENAR_USTA_SORULDU",
+   "when": [
+    {
+     "flag": "plakci_usta_soruldu",
+     "equals": true
+    }
+   ],
+   "_tetik": "plakci_usta_soruldu = true"
+  },
+  {
+   "id": "g2_kenar_plak_synthwave",
+   "text": "NOT_G2_KENAR_PLAK_SYNTHWAVE",
+   "when": [
+    {
+     "flag": "secilen_plak",
+     "equals": "synthwave"
+    }
+   ],
+   "_tetik": "secilen_plak = synthwave"
+  },
+  {
+   "id": "g2_kenar_plak_caz",
+   "text": "NOT_G2_KENAR_PLAK_CAZ",
+   "when": [
+    {
+     "flag": "secilen_plak",
+     "equals": "caz"
+    }
+   ],
+   "_tetik": "secilen_plak = caz"
+  },
+  {
+   "id": "g2_kenar_plak_ambient",
+   "text": "NOT_G2_KENAR_PLAK_AMBIENT",
+   "when": [
+    {
+     "flag": "secilen_plak",
+     "equals": "ambient"
+    }
+   ],
+   "_tetik": "secilen_plak = ambient"
+  },
+  {
+   "id": "g2_kenar_plak_anadolu",
+   "text": "NOT_G2_KENAR_PLAK_ANADOLU",
+   "when": [
+    {
+     "flag": "secilen_plak",
+     "equals": "anadolu_rock"
+    }
+   ],
+   "_tetik": "secilen_plak = anadolu_rock"
+  },
+  {
+   "id": "g2_kenar_s_bolmesi",
+   "text": "NOT_G2_KENAR_S_BOLMESI",
+   "when": [
+    {
+     "flag": "s_bolmesi_soruldu",
+     "equals": true
+    }
+   ],
+   "_tetik": "s_bolmesi_soruldu = true"
+  },
+  {
+   "id": "g2_kenar_pano",
+   "text": "NOT_G2_KENAR_PANO",
+   "when": [
+    {
+     "flag": "pano_bakildi"
+    },
+    {
+     "flag": "s_bolmesi_soruldu"
+    }
+   ],
+   "_tetik": "pano_bakildi ve s_bolmesi_soruldu"
+  },
+  {
+   "id": "g2_kenar_radyo",
+   "text": "NOT_G2_KENAR_RADYO",
+   "when": [
+    {
+     "flag": "plakci_radyo_soruldu",
+     "equals": true
+    }
+   ],
+   "_tetik": "plakci_radyo_soruldu = true"
+  },
+  {
+   "id": "g2_kenar_ust_gecit",
+   "text": "NOT_G2_KENAR_UST_GECIT",
+   "when": [
+    {
+     "node": "g2_ust_gecit_1"
+    }
+   ],
+   "_tetik": "Ust gecit sinyalinden sonra. SAHNE HENUZ YOK: Gece Bekcisi satiri (g2_ust_gecit_1) gosterilince."
+  },
+  {
+   "id": "g2_kenar_girdi",
+   "text": "NOT_G2_KENAR_GIRDI",
+   "when": [
+    {
+     "flag": "plakci_kapanis",
+     "equals": "girdi"
+    }
+   ],
+   "_tetik": "plakci_kapanis = girdi"
+  },
+  {
+   "id": "g2_kenar_izledi",
+   "text": "NOT_G2_KENAR_IZLEDI",
+   "when": [
+    {
+     "flag": "plakci_kapanis",
+     "equals": "izledi"
+    }
+   ],
+   "_tetik": "plakci_kapanis = izledi"
+  },
+  {
+   "id": "g2_kenar_usta_plakci",
+   "text": "NOT_G2_KENAR_USTA_PLAKCI",
+   "when": [
+    {
+     "flag": "usta_plakci_soruldu",
+     "equals": true
+    }
+   ],
+   "_tetik": "usta_plakci_soruldu = true"
   }
  ]
 }

@@ -1,0 +1,352 @@
+{
+ "scene": "gece2_plakci",
+ "note": "2. gece (Documentation/DIYALOG_GECE2_PLAKCI.md). Dugum adlari g2_ onekli: not defteri gosterilen dugumleri gecelerden bagimsiz tek listede tuttugu icin adlar butun oyunda tekil olmali. speaker 'oyuncu' sagda, digerleri solda; portrait = assets/characters/<speaker>/<portrait>.png. Sahne yonergeleri (durur, gulumser...) metne yazilmaz.",
+ "speakers": {
+  "oyuncu": {
+   "name": "NAME_OYUNCU",
+   "side": "right"
+  },
+  "usta": {
+   "name": "NAME_USTA",
+   "side": "left"
+  },
+  "plakci": {
+   "name": "NAME_PLAKCI",
+   "side": "left"
+  },
+  "radyo": {
+   "name": "NAME_RADYO",
+   "side": "none"
+  }
+ },
+ "events": {
+  "plakci_ici_basla": "g2_giris_1"
+ },
+ "hotspot_start": {
+  "kutular": {
+   "cases": [
+    {
+     "if": "plak_alindi",
+     "start": ""
+    }
+   ],
+   "else": "g2_plak_secim"
+  },
+  "s_bolmesi": "g2_s_bolme_1",
+  "radyo": "g2_radyo_1",
+  "pano": "g2_pano_1",
+  "pikap": "g2_pikap_1",
+  "kasa": "g2_kasa_1",
+  "tablolar": "g2_tablo_1",
+  "kapi": {
+   "cases": [
+    {
+     "if_not": "ust_gecit_ipucu",
+     "start": "g2_kapi_once"
+    }
+   ],
+   "else": ""
+  }
+ },
+ "_baslangic": "plakci_ici_basla: dukkana ilk giris (kapi zili). kutular: plak alindiktan sonra bos (diyalog yok). kapi: ipucundan once ic ses; sonra bos baslangic = sahne '[E] Cik' gosterir. Paket dugumunde Plakci anim_paket_uzatma oynatir (sahne yazilinca).",
+ "nodes": {
+  "g2_giris_1": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_MUSTERI",
+   "next": "g2_giris_2"
+  },
+  "g2_giris_2": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_HABER",
+   "next": "g2_giris_3"
+  },
+  "g2_giris_3": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_DEDEKTIF",
+   "next": "g2_giris_secim"
+  },
+  "g2_giris_secim": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "choices": [
+    {
+     "text": "G2_SEC_IMZA",
+     "next": "g2_giris_a"
+    },
+    {
+     "text": "G2_SEC_USTA_NEDEN",
+     "next": "g2_giris_b",
+     "set": {
+      "plakci_usta_soruldu": true
+     }
+    },
+    {
+     "text": "G2_SEC_DOLASMAYA",
+     "next": "g2_giris_c"
+    }
+   ]
+  },
+  "g2_giris_a": {
+   "speaker": "plakci",
+   "portrait": "portre_kahkaha",
+   "text": "G2_PLAKCI_SIRAYLA",
+   "next": null
+  },
+  "g2_giris_b": {
+   "speaker": "plakci",
+   "portrait": "portre_dalgin",
+   "text": "G2_PLAKCI_ZEVK",
+   "next": null
+  },
+  "g2_giris_c": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_KAPI_ARALIK",
+   "next": null
+  },
+  "g2_plak_secim": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "choices": [
+    {
+     "text": "G2_SEC_PLAK_SYNTHWAVE",
+     "next": "g2_plak_synthwave",
+     "set": {
+      "secilen_plak": "synthwave"
+     }
+    },
+    {
+     "text": "G2_SEC_PLAK_CAZ",
+     "next": "g2_plak_caz",
+     "set": {
+      "secilen_plak": "caz"
+     }
+    },
+    {
+     "text": "G2_SEC_PLAK_AMBIENT",
+     "next": "g2_plak_ambient",
+     "set": {
+      "secilen_plak": "ambient"
+     }
+    },
+    {
+     "text": "G2_SEC_PLAK_ANADOLU",
+     "next": "g2_plak_anadolu",
+     "set": {
+      "secilen_plak": "anadolu_rock"
+     }
+    }
+   ]
+  },
+  "g2_plak_synthwave": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_SYNTHWAVE",
+   "next": "g2_plak_tepki_secim"
+  },
+  "g2_plak_caz": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_CAZ",
+   "next": "g2_plak_tepki_secim"
+  },
+  "g2_plak_ambient": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_AMBIENT",
+   "next": "g2_plak_tepki_secim"
+  },
+  "g2_plak_anadolu": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_ANADOLU",
+   "next": "g2_plak_tepki_secim"
+  },
+  "g2_plak_tepki_secim": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "choices": [
+    {
+     "text": "G2_SEC_COZDUN",
+     "next": "g2_plak_a"
+    },
+    {
+     "text": "G2_SEC_SEN_NE",
+     "next": "g2_plak_b"
+    },
+    {
+     "text": "G2_SEC_GULUMSER",
+     "next": "g2_plak_c"
+    }
+   ]
+  },
+  "g2_plak_a": {
+   "speaker": "plakci",
+   "portrait": "portre_kahkaha",
+   "text": "G2_PLAKCI_KIRK_YIL",
+   "next": "g2_paket_1"
+  },
+  "g2_plak_b": {
+   "speaker": "plakci",
+   "portrait": "portre_dalgin",
+   "text": "G2_PLAKCI_BASKALARI",
+   "next": "g2_paket_1"
+  },
+  "g2_plak_c": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_SARAYIM",
+   "next": "g2_paket_1"
+  },
+  "g2_paket_1": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_PAKET",
+   "next": "g2_paket_secim",
+   "set": {
+    "plak_alindi": true
+   }
+  },
+  "g2_paket_secim": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "choices": [
+    {
+     "text": "G2_SEC_BEDAVA",
+     "next": "g2_paket_a"
+    },
+    {
+     "text": "G2_SEC_HER_MUSTERI",
+     "next": "g2_paket_b"
+    },
+    {
+     "text": "G2_SEC_TESEKKURLER",
+     "next": "g2_paket_c"
+    }
+   ]
+  },
+  "g2_paket_a": {
+   "speaker": "plakci",
+   "portrait": "portre_kahkaha",
+   "text": "G2_PLAKCI_ALISMA",
+   "next": "g2_ipucu_1"
+  },
+  "g2_paket_b": {
+   "speaker": "plakci",
+   "portrait": "portre_dalgin",
+   "text": "G2_PLAKCI_ILKSIN",
+   "next": "g2_ipucu_1"
+  },
+  "g2_paket_c": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_TASIDIM",
+   "next": "g2_ipucu_1"
+  },
+  "g2_ipucu_1": {
+   "speaker": "plakci",
+   "portrait": "portre_dalgin",
+   "text": "G2_PLAKCI_UST_GECIT",
+   "next": "g2_ipucu_2"
+  },
+  "g2_ipucu_2": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_NE_DEDIN",
+   "next": "g2_ipucu_3"
+  },
+  "g2_ipucu_3": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_MANZARA",
+   "next": null,
+   "set": {
+    "ust_gecit_ipucu": true
+   }
+  },
+  "g2_s_bolme_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_S_BOLME",
+   "next": "g2_s_bolme_2"
+  },
+  "g2_s_bolme_2": {
+   "speaker": "plakci",
+   "portrait": "portre_dalgin",
+   "text": "G2_PLAKCI_S_MUSTERI",
+   "next": "g2_s_bolme_3"
+  },
+  "g2_s_bolme_3": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_PERSEMBE",
+   "next": null,
+   "set": {
+    "s_bolmesi_soruldu": true
+   }
+  },
+  "g2_radyo_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_GUZEL_RADYO",
+   "next": "g2_radyo_2"
+  },
+  "g2_radyo_2": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_ZEYTINYAGI",
+   "next": "g2_radyo_3"
+  },
+  "g2_radyo_3": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_RADYOYU",
+   "next": "g2_radyo_4"
+  },
+  "g2_radyo_4": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_BURASI_PLAKCI",
+   "next": null,
+   "set": {
+    "plakci_radyo_soruldu": true
+   }
+  },
+  "g2_pano_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_PANO",
+   "next": null,
+   "set": {
+    "pano_bakildi": true
+   }
+  },
+  "g2_pikap_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_PIKAP",
+   "next": null
+  },
+  "g2_kasa_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_KASA",
+   "next": null
+  },
+  "g2_tablo_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_TABLOLAR",
+   "next": null
+  },
+  "g2_kapi_once": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_KAPI",
+   "next": null
+  }
+ }
+}

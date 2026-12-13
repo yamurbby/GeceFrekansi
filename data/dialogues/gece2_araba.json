@@ -1,0 +1,62 @@
+{
+ "scene": "gece2_araba",
+ "note": "2. gece (Documentation/DIYALOG_GECE2_PLAKCI.md). Dugum adlari g2_ onekli: not defteri gosterilen dugumleri gecelerden bagimsiz tek listede tuttugu icin adlar butun oyunda tekil olmali. speaker 'oyuncu' sagda, digerleri solda; portrait = assets/characters/<speaker>/<portrait>.png. Sahne yonergeleri (durur, gulumser...) metne yazilmaz.",
+ "speakers": {
+  "oyuncu": {
+   "name": "NAME_OYUNCU",
+   "side": "right"
+  },
+  "usta": {
+   "name": "NAME_USTA",
+   "side": "left"
+  },
+  "plakci": {
+   "name": "NAME_PLAKCI",
+   "side": "left"
+  },
+  "radyo": {
+   "name": "NAME_RADYO",
+   "side": "none"
+  }
+ },
+ "hotspot_start": {
+  "eve_donus": {
+   "cases": [
+    {
+     "if": "plakci_kapanis",
+     "equals": "girdi",
+     "start": "g2_eve_girdi"
+    },
+    {
+     "if": "plakci_kapanis",
+     "equals": "izledi",
+     "start": "g2_eve_izledi"
+    }
+   ],
+   "else": "g2_eve_izledi"
+  }
+ },
+ "_baslangic": "eve_donus: araba ici, eve giderken (Golge yan koltukta, plak paketi arkada, radyo susar). Son satir plakci_kapanis'e gore; sonra '3. GECE'.",
+ "nodes": {
+  "g2_eve_girdi": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_AYNI_SARKI",
+   "next": null,
+   "action": {
+    "type": "end_night",
+    "next_title": "NIGHT_3_TITLE"
+   }
+  },
+  "g2_eve_izledi": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_EVE_ILK",
+   "next": null,
+   "action": {
+    "type": "end_night",
+    "next_title": "NIGHT_3_TITLE"
+   }
+  }
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "scene": "gece2_vitrin",
+ "note": "2. gece (Documentation/DIYALOG_GECE2_PLAKCI.md). Dugum adlari g2_ onekli: not defteri gosterilen dugumleri gecelerden bagimsiz tek listede tuttugu icin adlar butun oyunda tekil olmali. speaker 'oyuncu' sagda, digerleri solda; portrait = assets/characters/<speaker>/<portrait>.png. Sahne yonergeleri (durur, gulumser...) metne yazilmaz.",
+ "speakers": {
+  "oyuncu": {
+   "name": "NAME_OYUNCU",
+   "side": "right"
+  },
+  "usta": {
+   "name": "NAME_USTA",
+   "side": "left"
+  },
+  "plakci": {
+   "name": "NAME_PLAKCI",
+   "side": "left"
+  },
+  "radyo": {
+   "name": "NAME_RADYO",
+   "side": "none"
+  }
+ },
+ "events": {
+  "vitrin_varis": "g2_kapanis_secim"
+ },
+ "_baslangic": "Ust gecitten donuste oyuncu Plakci'nin vitrininin onune varinca kapanis hemen baslar.",
+ "nodes": {
+  "g2_kapanis_secim": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "choices": [
+    {
+     "text": "G2_SEC_ICERI_GIR",
+     "next": "g2_kapanis_girdi_1",
+     "set": {
+      "plakci_kapanis": "girdi"
+     }
+    },
+    {
+     "text": "G2_SEC_UZAKTAN_IZLE",
+     "next": "g2_kapanis_izledi_1",
+     "set": {
+      "plakci_kapanis": "izledi"
+     }
+    }
+   ]
+  },
+  "g2_kapanis_girdi_1": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_KAPATTIK",
+   "next": "g2_kapanis_girdi_2"
+  },
+  "g2_kapanis_girdi_2": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_BU_SARKI",
+   "next": "g2_kapanis_girdi_3"
+  },
+  "g2_kapanis_girdi_3": {
+   "speaker": "plakci",
+   "portrait": "portre_dalgin",
+   "text": "G2_PLAKCI_IYI_GECELER",
+   "next": null
+  },
+  "g2_kapanis_izledi_1": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_HERKES_TEK",
+   "next": null
+  }
+ }
+}
