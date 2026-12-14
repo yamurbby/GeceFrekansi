@@ -82,9 +82,12 @@ func _open_target(target: String, dialogue: GFDialogue, start_node: String, new_
 	transition_finished.emit(target)
 
 
-## Gece biter: ekran kararır, gece başlığı ekranı title_key ile açılır. Sonraki gece night_starts'ta varsa gece
+## Gece biter: eldeki şey bırakılır (GFRoomPlayer.MEMORY_CARRY = yok), ekran kararır, gece başlığı ekranı title_key ile
+## açılır. Sonraki gece night_starts'ta varsa gece
 ## numarası yazılır, kaydedilir ve başlıktan sonra o gecenin hedefine gidilir; yoksa end_night_target'a dönülür.
 func end_night(title_key: String) -> void:
+	# Gece biterken eldeki şey arabada kalır (battaniye 1., plak 2. gecenin sonunda).
+	get_node(MEMORY_PATH).set_flag(GFRoomPlayer.MEMORY_CARRY, GFRoomPlayer.CARRY_NONE)
 	var start: Dictionary = settings.night_starts.get(title_key, {})
 	if start.is_empty():
 		pending_night = {"title_key": title_key, "target": settings.end_night_target, "entry": ""}

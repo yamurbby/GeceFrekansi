@@ -39,10 +39,6 @@ extends Resource
 @export var record_walk_fps: float = 0.0
 @export var record_idle_fps: float = 0.0
 @export var record_take_fps: float = 0.0
-## Bu bayrak doğruysa ve gece record_night ise oyuncu paketi taşır (paketli yürür ve bekler). Boşsa hiç.
-@export var record_flag: String = ""
-## Paketin taşındığı gece (GFFlow.current_night).
-@export var record_night: int = 0
 
 @export_group("Camera")
 ## İç mekân kamerasının yakınlaşması (1 = yok).

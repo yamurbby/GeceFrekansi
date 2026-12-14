@@ -145,7 +145,9 @@ func _run() -> void:
 	ok = await _wait_until(func() -> bool: return _scene_path() == "res://scenes/car/araba_ici.tscn" and not _flow.is_busy(), 3.0)
 	_check(ok, "Enter ile 2. gece araba içinde başladı")
 	_flow.reset()
+	_memory_node().set_flag("elde_tasinan", "plak")
 	_flow.end_night("NIGHT_9_TITLE")
+	_check(_memory_node().get_flag("elde_tasinan") == "yok", "gece biterken elde bir şey kalmıyor (3. gece başı)")
 	ok = await _wait_until(func() -> bool: return _scene_path() == NIGHT and not _flow.is_busy(), 3.0)
 	_check(ok and (current_scene as GFNightTitle).target == "baslik", "night_starts'ta olmayan gece: sonra ana menü")
 
@@ -153,3 +155,7 @@ func _run() -> void:
 	root.get_node("GFSave").delete_save()
 	print("SONUC: %d hata" % _fails)
 	quit(1 if _fails > 0 else 0)
+
+
+func _memory_node() -> Node:
+	return root.get_node("GFMemory")

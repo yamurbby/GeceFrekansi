@@ -221,7 +221,8 @@
    "text": "G2_PLAKCI_PAKET",
    "next": "g2_paket_2",
    "set": {
-    "plak_alindi": true
+    "plak_alindi": true,
+    "elde_tasinan": "plak"
    },
    "anim": "paket_uzatma",
    "player_anim": "plak_alma"

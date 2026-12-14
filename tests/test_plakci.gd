@@ -168,7 +168,7 @@ func _test_room() -> void:
 		"Plakçı'nın üç sayfası")
 	_check(room.player.position == Vector2(70, 352) and not room.player.is_facing_left(), "oyuncu kapının önünde, sağa bakıyor")
 	_test_record_sheets(room)
-	_check(not room.player.carrying_record and room.player.sprite.animation == GFRoomPlayer.ANIM_IDLE, "plak alınmadan oyuncu paketsiz")
+	_check(room.player.carry_item == GFRoomPlayer.CARRY_NONE and room.player.sprite.animation == GFRoomPlayer.ANIM_IDLE, "plak alınmadan oyuncu paketsiz")
 	_check(_box().is_open() and _node() == "g2_giris_1" and _text() == "Usta'nın eski arabalı müşterisi sen olmalısın.",
 		"giriş kendiliğinden açıldı")
 	await _read_through(["g2_giris_1", "g2_giris_2", "g2_giris_3", "g2_giris_secim"])
@@ -286,7 +286,7 @@ func _test_plak(i: int) -> void:
 	_check(p.sprite.animation == GFRoomPlayer.ANIM_TAKE_RECORD and p.is_playing_once() and not p.sprite.flip_h,
 		"oyuncu paketi alıyor (plak_alma, Plakçı'ya dönük)")
 	var took := await _wait_until(func() -> bool: return not p.is_playing_once(), 3.0)
-	_check(took and p.carrying_record and p.sprite.animation == GFRoomPlayer.ANIM_IDLE_RECORD,
+	_check(took and p.carry_item == GFRoomPlayer.CARRY_RECORD and _memory.get_flag("elde_tasinan") == "plak" and p.sprite.animation == GFRoomPlayer.ANIM_IDLE_RECORD,
 		"alma bitti: paketli bekleme (%s)" % p.sprite.animation)
 	await _press(&"dialog_next")
 	await _read_through(["g2_paket_2", "g2_paket_3", "g2_paket_4", "g2_paket_5"])
@@ -352,7 +352,8 @@ func _test_exit() -> void:
 	var s := current_scene as GFStreetScene
 	_check(absf(s.player.position.x - (703 + 121 * 0.5)) < 1.0, "oyuncu Plakçı'nın önünde (%.0f)" % s.player.position.x)
 	_check(not s.street.car.visible and s.street.records_open.visible, "araba yok, Plakçı açık")
-	_check(s.player.sprite.animation == GFRoomPlayer.ANIM_IDLE, "caddede küçük sprite paketsiz (normal bekleme)")
+	_check(s.player.sprite.animation == GFRoomPlayer.ANIM_IDLE and _memory.get_flag("elde_tasinan") == "plak",
+		"caddede paket elde (hafızada), küçük sprite normal bekleme")
 	await _frames(3)
 	_check(s._current.get("id") == "plakci" and s.hint.text == "HINT_ENTER", "Plakçı'nın kapısında [E] Gir")
 	await _press(&"interact")
@@ -361,7 +362,7 @@ func _test_exit() -> void:
 	await _frames(3)
 	_check(not _box().is_open(), "ikinci girişte giriş diyaloğu yok")
 	var room2 := current_scene as GFRoom
-	_check(room2.player.carrying_record and room2.player.sprite.animation == GFRoomPlayer.ANIM_IDLE_RECORD,
+	_check(room2.player.carry_item == GFRoomPlayer.CARRY_RECORD and room2.player.sprite.animation == GFRoomPlayer.ANIM_IDLE_RECORD,
 		"tekrar girişte oyuncu paketli")
 	_check(_memory.get_flag("secilen_plak") == "anadolu_rock" and _memory.get_flag("plak_alindi") == true, "bayraklar korunuyor")
 	# Ara kayıttan devam: hafıza kayıttaki gibi, "2. GECE" ekranı, sonra caddede Plakçı'nın önü.

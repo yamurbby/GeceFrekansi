@@ -315,6 +315,9 @@ func _run() -> void:
 	_check(night != null and night.title_label.tr(night.title_label.text) == "2. GECE", "başlık 2. GECE")
 	_check(night != null and night.target == "araba_ici", "sonra 2. gece araba içinde başlayacak")
 	_check(_flow.pending_night.get("entry") == "gece2" and _memory.get_flag("gece") == 2, "giriş gece2, hafızada gece 2")
+	_check(_memory.get_flag("battaniye_alindi") == true and _memory.get_flag("elde_tasinan") == "yok",
+		"battaniye arabada kaldı: hikâye bayrağı duruyor, elde bir şey yok")
+	_check(root.get_node("GFSave").read()["hafiza"].get("elde_tasinan") == "yok", "kayıtta elde taşınan şey: yok")
 	var saved: Dictionary = root.get_node("GFSave").read()
 	_check(not saved.is_empty() and saved["gece"] == 2 and saved["hedef"] == "araba_ici" and saved["giris"] == "gece2"
 		and saved["baslik"] == "NIGHT_2_TITLE" and saved["yer"] == "PLACE_TAMIRHANE", "2. gecenin başı kaydedildi (%s)" % [saved.keys()])
@@ -358,6 +361,8 @@ func _night2() -> void:
 	ok = await _wait_until(func() -> bool: return _scene_path() == "res://scenes/interiors/plakci.tscn" and not _flow.is_busy(), 3.0)
 	_check(ok, "Plakçı'nın içi")
 	var room := current_scene as GFRoom
+	_check(room.player.carry_item == GFRoomPlayer.CARRY_NONE and room.player.sprite.animation == GFRoomPlayer.ANIM_IDLE,
+		"2. gece Plakçı'da oyuncu battaniyesiz başlıyor")
 	await _read_through(["g2_giris_1", "g2_giris_2", "g2_giris_3", "g2_giris_secim"])
 	await _choose(0)
 	await _press(&"dialog_next")

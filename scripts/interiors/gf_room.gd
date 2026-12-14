@@ -6,8 +6,9 @@ extends Node2D
 ## o an diyaloğu yoksa E/tıklama GFFlow ile o hedefe çıkarır). settings.start_event sahne açılınca başlar.
 ## Diyalog düğümündeki "anim": NPC o sayfayı bir kez oynatır, son karesinde durur; sonraki düğümde ya da diyalog
 ## bitince bekleme animasyonuna döner. talk_left_only: NPC'yle sadece solundan konuşulur.
-## Düğümdeki "player_anim": oyuncu o animasyonu bir kez oynatır (örn. plak_alma). settings.record_flag doğruysa ve
-## gece settings.record_night ise oyuncu plak paketini taşır (sahne açılırken ve bir kez oynayan animasyon bitince).
+## Düğümdeki "player_anim": oyuncu o animasyonu bir kez oynatır (örn. plak_alma). Oyuncunun elinde ne olduğu
+## hafızadaki GFRoomPlayer.MEMORY_CARRY'den okunur (sahne açılırken, düğüm gösterilince ve bir kez oynayan animasyon
+## bitince); diyalog onu "set" ile yazar, dolaptan battaniye alınınca oda yazar.
 ## NPC bir örtücünün (tezgâh) arkasındaysa (npc_occluder): NPC'nin animasyonlarının kapladığı genişlikte örtücü
 ## görselinin en alt opak satırı bulunur; NPC'nin bunun altına taşan kısmı npc_clip kutusuyla kırpılır.
 ## Oyuncunun x'i bir hotspot'un yatay aralığındaysa o hotspot'un üstünde, türüne göre çevrilmiş ipucu etiketini
@@ -29,7 +30,7 @@ extends Node2D
 ## E ya da tıklama battaniye almayı başlatır: oyuncu cabinet_stand_x'e yürür, dolaba döner, dolu dolap görünür,
 ## anim_battaniye_alma bir kez oynar, take_grab_frame karesinde dolap boşalır; bitince oyuncu battaniyeyi taşır ve
 ## hotspot'un diyaloğu açılır (bayrağı diyalog yazar). Alma sürerken oyuncu yürümez, ipucu gizlenir, E yok sayılır.
-## Sahne açılırken battaniye zaten alınmışsa dolap açık ve boş, oyuncu battaniyeli başlar.
+## Dolap sadece battaniye hâlâ eldeyken (alındığı gece) açık ve boş görünür; sonraki gecelerde kapalı başlar.
 
 const PLAYER_ID := "oyuncu"
 ## Sayfa adından animasyon adı: "anim_parca_silme" -> "parca_silme".
@@ -103,7 +104,7 @@ func _ready() -> void:
 	_setup_npc(layout)
 	_setup_hotspots(layout)
 	_setup_cabinet(layout)
-	_update_record()
+	_update_carry()
 	_setup_hint()
 	_setup_dialogue()
 	# Ayarlar'da ipuçları açılıp kapanınca etiket hemen güncellenir.
@@ -216,20 +217,19 @@ func npc_clip_bottom() -> float:
 	return npc_clip.size.y if npc_clip != null and npc_clip.clip_contents else INF
 
 
-## Plak paketi taşınıyor mu: settings.record_flag doğru ve gece settings.record_night.
-func record_carried() -> bool:
-	return not settings.record_flag.is_empty() and _flag(settings.record_flag) \
-		and get_node(GFDialogBox.FLOW_PATH).current_night() == settings.record_night
+## Hafızadaki elde taşınan şey (yazılmamışsa yok).
+func carried_item() -> String:
+	return String(_memory.get_flag(GFRoomPlayer.MEMORY_CARRY, GFRoomPlayer.CARRY_NONE))
 
 
-func _update_record() -> void:
-	player.set_carrying_record(record_carried())
+func _update_carry() -> void:
+	player.set_carry(carried_item())
 
 
-## Oyuncunun bir kez oynayan animasyonu bitti (battaniye almadan başka): paket durumu güncellenir.
+## Oyuncunun bir kez oynayan animasyonu bitti (battaniye almadan başka): elde taşınan şey güncellenir.
 func _on_player_one_shot_finished() -> void:
 	if not _taking:
-		_update_record()
+		_update_carry()
 
 
 ## Düğüm gösterilince: düğümde "anim" varsa NPC onu bir kez oynatır (son karede durur); yoksa beklemeye döner.
@@ -240,6 +240,7 @@ func _on_node_shown(node_id: String) -> void:
 	var player_anim := StringName(String(_dialogue.get_node_data(node_id).get("player_anim", "")))
 	if player_anim != &"" and player.sprite.sprite_frames.has_animation(player_anim):
 		player.play_once(player_anim)
+	_update_carry()
 	if npc.sprite_frames == null:
 		return
 	var anim := StringName(String(_dialogue.get_node_data(node_id).get("anim", "")))
@@ -264,10 +265,9 @@ func _setup_cabinet(layout: Dictionary) -> void:
 	_cabinet_full = load(dir + String(_cabinet["dolu"]))
 	_cabinet_empty = load(dir + String(_cabinet["bos"]))
 	cabinet.position = Vector2(float(_cabinet["x"]), float(_cabinet["y"]))
-	if _flag(String(_cabinet["alindi_bayragi"])):
+	if _flag(String(_cabinet["alindi_bayragi"])) and carried_item() == GFRoomPlayer.CARRY_BLANKET:
 		cabinet.texture = _cabinet_empty
 		cabinet.visible = true
-		player.set_carrying(true)
 
 
 func _flag(name: String) -> bool:
@@ -310,7 +310,8 @@ func _on_take_finished() -> void:
 		return
 	_taking = false
 	cabinet.texture = _cabinet_empty
-	player.set_carrying(true)
+	_memory.set_flag(GFRoomPlayer.MEMORY_CARRY, GFRoomPlayer.CARRY_BLANKET)
+	_update_carry()
 	start_dialogue(String(_cabinet["hotspot"]))
 
 

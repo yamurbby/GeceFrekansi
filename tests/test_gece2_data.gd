@@ -14,7 +14,7 @@ const ALL_FILES := ["gece1_acilis", "gece1_tamirhane"] + FILES
 const PORTRAIT_DIR := "res://assets/characters/"
 const NOTES := "res://data/notes/defter.json"
 ## DIYALOG_GECE2_PLAKCI.md'deki hafıza değişkenleri.
-const FLAGS := ["plakci_usta_soruldu", "secilen_plak", "plak_alindi", "s_bolmesi_soruldu", "plakci_radyo_soruldu", "plakci_ilk_plak_soruldu",
+const FLAGS := ["plakci_usta_soruldu", "secilen_plak", "plak_alindi", "s_bolmesi_soruldu", "plakci_radyo_soruldu", "plakci_ilk_plak_soruldu", "elde_tasinan",
 	"pano_bakildi", "ust_gecit_ipucu", "plakci_kapanis", "usta_plakci_soruldu"]
 
 var _fails := 0

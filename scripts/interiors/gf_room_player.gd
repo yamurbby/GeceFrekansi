@@ -3,8 +3,9 @@ extends Node2D
 ## İç mekânda yalnızca yatayda yürüyen oyuncu. Düğümün orijini ayak noktasıdır.
 ## Çizimler sağa bakar; sola giderken flip_h kullanılır.
 ## walk_to(x) ile bir hedefe kendiliğinden yürür (fare); A/D'ye basılınca hedef iptal olur.
-## carrying açıkken (battaniye elde) yürüme/bekleme yerine ANIM_WALK_CARRY / ANIM_IDLE_CARRY oynar.
-## carrying_record açıkken (plak paketi koltuk altında) ANIM_WALK_RECORD / ANIM_IDLE_RECORD oynar (battaniyeden önce gelir).
+## Elde taşınan şey (carry_item: CARRY_NONE / CARRY_BLANKET / CARRY_RECORD) yürüme ve bekleme animasyonunu seçer:
+## battaniye -> ANIM_WALK_CARRY / ANIM_IDLE_CARRY, plak paketi -> ANIM_WALK_RECORD / ANIM_IDLE_RECORD.
+## Hafızada MEMORY_CARRY anahtarında durur (hikâye bayraklarından ayrı); gece bitince CARRY_NONE'a döner (GFFlow).
 ## play_once(anim) bir animasyonu bir kez oynatır; bitene kadar oyuncu yürümez ve animasyonu başka bir şey değiştirmez.
 
 const ANIM_WALK := &"yurume"
@@ -17,6 +18,11 @@ const ANIM_WALK_RECORD := &"plak_yurume"
 const ANIM_IDLE_RECORD := &"plak_bekleme"
 ## Plakçı'dan paketi alma; bir kez oynar.
 const ANIM_TAKE_RECORD := &"plak_alma"
+## GFMemory'de elde taşınan şeyin anahtarı ve değerleri.
+const MEMORY_CARRY := "elde_tasinan"
+const CARRY_NONE := "yok"
+const CARRY_BLANKET := "battaniye"
+const CARRY_RECORD := "plak"
 
 ## walk_to hedefine varınca.
 signal arrived
@@ -36,10 +42,8 @@ var _facing_left: bool = false
 var movement_enabled: bool = true
 var _has_target: bool = false
 var _target_x: float = 0.0
-## Battaniye elde mi (yürüme/bekleme animasyonlarını seçer).
-var carrying: bool = false
-## Plak paketi koltuk altında mı.
-var carrying_record: bool = false
+## Elde taşınan şey (yürüme/bekleme animasyonlarını seçer).
+var carry_item: String = CARRY_NONE
 ## play_once animasyonu sürüyor mu.
 var _one_shot: bool = false
 
@@ -112,17 +116,10 @@ func is_playing_once() -> bool:
 	return _one_shot
 
 
-## Battaniyeyi eline alır/bırakır; play_once sürmüyorsa animasyon hemen değişir.
-func set_carrying(value: bool) -> void:
-	carrying = value
-	if not _one_shot:
-		_set_animation(_idle_anim())
-
-
-## Plak paketini alır/bırakır; play_once sürmüyorsa animasyon hemen değişir.
-func set_carrying_record(value: bool) -> void:
-	carrying_record = value
-	if not _one_shot:
+## Elde taşınan şeyi değiştirir; play_once sürmüyorsa animasyon hemen değişir.
+func set_carry(item: String) -> void:
+	carry_item = item
+	if not _one_shot and _sheets != null:
 		_set_animation(_idle_anim())
 
 
@@ -151,15 +148,21 @@ func _move_to(x: float) -> void:
 
 
 func _idle_anim() -> StringName:
-	if carrying_record:
-		return ANIM_IDLE_RECORD
-	return ANIM_IDLE_CARRY if carrying else ANIM_IDLE
+	match carry_item:
+		CARRY_BLANKET:
+			return ANIM_IDLE_CARRY
+		CARRY_RECORD:
+			return ANIM_IDLE_RECORD
+	return ANIM_IDLE
 
 
 func _walk_anim() -> StringName:
-	if carrying_record:
-		return ANIM_WALK_RECORD
-	return ANIM_WALK_CARRY if carrying else ANIM_WALK
+	match carry_item:
+		CARRY_BLANKET:
+			return ANIM_WALK_CARRY
+		CARRY_RECORD:
+			return ANIM_WALK_RECORD
+	return ANIM_WALK
 
 
 func _on_animation_finished() -> void:
