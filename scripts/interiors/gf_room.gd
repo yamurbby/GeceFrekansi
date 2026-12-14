@@ -6,6 +6,8 @@ extends Node2D
 ## o an diyaloğu yoksa E/tıklama GFFlow ile o hedefe çıkarır). settings.start_event sahne açılınca başlar.
 ## Diyalog düğümündeki "anim": NPC o sayfayı bir kez oynatır, son karesinde durur; sonraki düğümde ya da diyalog
 ## bitince bekleme animasyonuna döner. talk_left_only: NPC'yle sadece solundan konuşulur.
+## NPC bir örtücünün (tezgâh) arkasındaysa (npc_occluder): NPC'nin animasyonlarının kapladığı genişlikte örtücü
+## görselinin en alt opak satırı bulunur; NPC'nin bunun altına taşan kısmı npc_clip kutusuyla kırpılır.
 ## Oyuncunun x'i bir hotspot'un yatay aralığındaysa o hotspot'un üstünde, türüne göre çevrilmiş ipucu etiketini
 ## gösterir; interact basılınca o hotspot'un diyaloğunu başlatır. Aralıklar çakışırsa en dar aralık kazanır.
 ## Hotspot'ta "hint_if" bayrağı varsa etiket sadece o bayrak doğruyken görünür (E yine çalışır).
@@ -41,6 +43,10 @@ const CABINET_KEY := "dolap_acik"
 @export var camera: GFRoomCamera
 ## Odadaki NPC (Usta, Plakçı).
 @export var npc: AnimatedSprite2D
+## NPC'yi kırpan kutu (clip_contents açık Control; NPC onun çocuğu). Boşsa kırpma yok.
+@export var npc_clip: Control
+## NPC'nin önündeki örtücü (tezgâh görseli); npc_clip'in alt kenarı bundan hesaplanır.
+@export var npc_occluder: Sprite2D
 ## Açık dolabın görseli (dolu/boş); arka planın üstünde, karakterlerin arkasında. Dolapsız odada boş kalır.
 @export var cabinet: Sprite2D
 ## Aktif hotspot'un üstünde çıkan ipucu etiketi (bir CanvasLayer içinde, ekran koordinatlarında).
@@ -164,6 +170,41 @@ func _setup_npc(layout: Dictionary) -> void:
 	npc.sprite_frames = sheets.frames
 	_face_npc(npc, _npc_start_left)
 	npc.play(anim)
+	_setup_npc_clip(layout)
+
+
+## NPC'nin bütün animasyonlarının ekranda kapladığı yatay aralıkta (iki yöne bakış dahil) örtücünün en alt opak
+## satırını bulur; npc_clip kutusu odanın üstünden o satırın altına kadar uzanır.
+func _setup_npc_clip(layout: Dictionary) -> void:
+	if npc_clip == null or npc_occluder == null or npc_occluder.texture == null:
+		return
+	var lo := INF
+	var hi := -INF
+	for anim in npc.sprite_frames.get_animation_names():
+		for left in [false, true]:
+			var edges := visible_edges(npc.sprite_frames, anim, _npc_sheets.feet_offset(anim, left), left)
+			lo = minf(lo, npc.position.x + edges.x)
+			hi = maxf(hi, npc.position.x + edges.y)
+	var img := npc_occluder.texture.get_image()
+	var origin := npc_occluder.position
+	var bottom := -1
+	for x in range(maxi(int(floorf(lo - origin.x)), 0), mini(int(ceilf(hi - origin.x)), img.get_width())):
+		for y in range(img.get_height() - 1, -1, -1):
+			if img.get_pixel(x, y).a > 0.0:
+				bottom = maxi(bottom, y)
+				break
+	if bottom < 0:
+		return
+	var canvas: Array = layout["canvas"]
+	npc_clip.position = Vector2.ZERO
+	npc_clip.size = Vector2(float(canvas[0]), origin.y + bottom + 1)
+	npc_clip.clip_contents = true
+	npc_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## NPC'nin kırpma çizgisi (oda koordinatında y; altı görünmez). Kırpma yoksa INF.
+func npc_clip_bottom() -> float:
+	return npc_clip.size.y if npc_clip != null and npc_clip.clip_contents else INF
 
 
 ## Düğüm gösterilince: düğümde "anim" varsa NPC onu bir kez oynatır (son karede durur); yoksa beklemeye döner.

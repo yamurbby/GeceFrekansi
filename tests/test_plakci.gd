@@ -153,9 +153,10 @@ func _test_room() -> void:
 	var order: Array[String] = []
 	for c in room.get_children():
 		order.append(String(c.name))
-	_check(order.find("Background") < order.find("Plakci") and order.find("Plakci") < order.find("Counter")
+	_check(order.find("Background") < order.find("NpcClip") and order.find("NpcClip") < order.find("Counter")
 		and order.find("Counter") < order.find("Player"), "çizim sırası arka, Plakçı, tezgâh, oyuncu (%s)" % [order])
 	_check(room.npc.position == Vector2(540, 337) and room.npc.flip_h, "Plakçı 540'ta, sola bakıyor")
+	_test_clip(room)
 	_check(room.npc.animation == &"yaslanma" and room.npc.is_playing(), "Plakçı yaslanma animasyonunda")
 	_check(room.npc.sprite_frames.get_frame_count(&"yaslanma") == 4
 		and room.npc.sprite_frames.has_animation(&"plak_gosterme") and room.npc.sprite_frames.has_animation(&"paket_uzatma"),
@@ -339,3 +340,35 @@ func _test_exit() -> void:
 		"caddede Plakçı'nın önünde devam")
 	_check(not s.street.car.visible and s.street.records_open.visible and _memory.get_flag("ust_gecit_ipucu") == true,
 		"araba yok, Plakçı açık, hafıza geri geldi")
+
+
+## Tezgâhın altı: kırpma çizgisi tezgâhın Plakçı hizasındaki son opak satırının hemen altı (y 330). Üç animasyonun
+## dört karesinde de (iki yöne bakış) kırpma çizgisinin altındaki görünür pikseller kesilir ve tezgâhın altında,
+## kırpma çizgisinin üstünde görünür piksel yoktur (tezgâhın arkasında kalanı tezgâh örter).
+func _test_clip(room: GFRoom) -> void:
+	var clip := room.npc_clip_bottom()
+	_check(clip == 330.0 and room.npc_clip.clip_contents and room.npc.get_parent() == room.npc_clip
+		and room.npc_clip.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Plakçı y 330'da kırpılıyor (%.0f)" % clip)
+	var counter := room.npc_occluder.texture.get_image()
+	var below := 0
+	var bare := 0
+	for anim in [&"yaslanma", &"plak_gosterme", &"paket_uzatma"]:
+		for left in [true, false]:
+			for i in room.npc.sprite_frames.get_frame_count(anim):
+				var tex := room.npc.sprite_frames.get_frame_texture(anim, i) as AtlasTexture
+				var img := tex.atlas.get_image().get_region(Rect2i(tex.region))
+				if left:
+					img.flip_x()
+				var off := room._npc_sheets.feet_offset(anim, left)
+				for y in img.get_height():
+					for x in img.get_width():
+						if img.get_pixel(x, y).a <= 0.0:
+							continue
+						var p := room.npc.position + off + Vector2(x, y)
+						if p.y >= clip:
+							below += 1
+						elif counter.get_pixel(int(p.x), int(p.y)).a <= 0.0 and p.y >= 240.0:
+							bare += 1
+	print("     kırpma çizgisinin altında kesilen piksel: %d" % below)
+	_check(below > 0, "kırpma olmasaydı ayaklar görünecekti (kesilen piksel var)")
+	_check(bare == 0, "tezgâh hizasında örtülmeden görünen Plakçı pikseli yok (%d)" % bare)

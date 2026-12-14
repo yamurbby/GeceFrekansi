@@ -8,12 +8,14 @@
 [ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
 [ext_resource type="Script" path="res://scripts/interiors/gf_room_camera.gd" id="scr_camera"]
 
-[node name="Plakci" type="Node2D" node_paths=PackedStringArray("player", "camera", "npc", "hint", "dialog_box")]
+[node name="Plakci" type="Node2D" node_paths=PackedStringArray("player", "camera", "npc", "npc_clip", "npc_occluder", "hint", "dialog_box")]
 script = ExtResource("scr_room")
 settings = ExtResource("settings")
 player = NodePath("Player")
 camera = NodePath("Camera")
-npc = NodePath("Plakci")
+npc = NodePath("NpcClip/Plakci")
+npc_clip = NodePath("NpcClip")
+npc_occluder = NodePath("Counter")
 hint = NodePath("HintLayer/Hint")
 dialog_box = NodePath("DialogBox")
 
@@ -21,7 +23,11 @@ dialog_box = NodePath("DialogBox")
 texture = ExtResource("tex_bg")
 centered = false
 
-[node name="Plakci" type="AnimatedSprite2D" parent="."]
+[node name="NpcClip" type="Control" parent="."]
+clip_contents = true
+mouse_filter = 2
+
+[node name="Plakci" type="AnimatedSprite2D" parent="NpcClip"]
 centered = false
 
 [node name="Counter" type="Sprite2D" parent="."]
