@@ -28,6 +28,7 @@ npc_id = "plakci"
 npc_start_key = "npc_anchor"
 npc_idle_sheet = "anim_yaslanma"
 npc_action_sheets = Array[String](["anim_plak_gosterme", "anim_paket_uzatma"])
+npc_mirrored_sheets = Array[String](["anim_plak_gosterme", "anim_paket_uzatma"])
 npc_sheets_path = "res://assets/characters/plakci/plakci_sprite.json"
 talk_left_only = true
 talk_gap = 24.0

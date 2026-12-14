@@ -262,6 +262,8 @@ func _test_plak(i: int) -> void:
 	await _choose(i)
 	_check(_memory.get_flag("secilen_plak") == plak[0], "secilen_plak = %s" % plak[0])
 	_check(_node() == plak[1] and room.npc.animation == &"plak_gosterme", "%s: Plakçı plağı gösteriyor" % plak[1])
+	_check(not room.npc.flip_h and room.npc.offset == room._npc_sheets.feet_offset(&"plak_gosterme", false),
+		"ters çizilmiş sayfa çevrilmeden oynuyor: Plakçı oyuncuya (sola) bakıyor")
 	await _frames(3)
 	_check(_notes(GFNotes.KEY_SIDE).has(plak[2]), "kenar notu %s" % plak[2])
 	var others := 0
@@ -279,6 +281,7 @@ func _test_plak(i: int) -> void:
 	await _press(&"dialog_next")
 	_check(_node() == "g2_paket_1" and room.npc.animation == &"paket_uzatma" and _memory.get_flag("plak_alindi") == true,
 		"paket: Plakçı paketi uzatıyor, plak_alindi")
+	_check(not room.npc.flip_h, "paket uzatırken Plakçı oyuncuya bakıyor")
 	var p := room.player
 	_check(p.sprite.animation == GFRoomPlayer.ANIM_TAKE_RECORD and p.is_playing_once() and not p.sprite.flip_h,
 		"oyuncu paketi alıyor (plak_alma, Plakçı'ya dönük)")
@@ -307,7 +310,7 @@ func _test_plak(i: int) -> void:
 	_check(_memory.get_flag("ust_gecit_ipucu") == true, "ust_gecit_ipucu")
 	await _press(&"dialog_next")
 	await _frames(3)
-	_check(not _box().is_open() and room.npc.animation == &"yaslanma", "diyalog bitti, Plakçı yaslanıyor")
+	_check(not _box().is_open() and room.npc.animation == &"yaslanma" and room.npc.flip_h, "diyalog bitti, Plakçı yaslanıyor (sola)")
 	Input.action_press(&"move_left")
 	await _frames(10)
 	_check(room.player.sprite.animation == GFRoomPlayer.ANIM_WALK_RECORD and room.player.sprite.flip_h, "paketli yürüyor (sola)")

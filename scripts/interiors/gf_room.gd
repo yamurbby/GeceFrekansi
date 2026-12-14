@@ -73,6 +73,8 @@ var _npc_sheets: GFCharacterSheets = null
 ## Oyuncunun sayfaları (konuşma noktasında görünen kenarlarını hesaplamak için).
 var _player_sheets: GFCharacterSheets = null
 var _npc_start_left: bool = false
+## NPC'nin baktığı yön (sola mı); ters çizilmiş sayfalarda flip_h bundan farklıdır.
+var _npc_facing_left: bool = false
 var _npc_start_anim: StringName = &""
 ## Diyalog sırasında oyuncuya dönmüş NPC (yoksa null).
 var _talking_npc: AnimatedSprite2D = null
@@ -245,7 +247,7 @@ func _on_node_shown(node_id: String) -> void:
 		npc.play(anim)
 	elif npc.animation != _npc_start_anim:
 		npc.play(_npc_start_anim)
-	_face_npc(npc, npc.flip_h)
+	_face_npc(npc, _npc_facing_left)
 
 
 ## Açık dolabı kurar: görseller layout.json'un klasöründen okunur. Battaniye zaten alınmışsa dolap açık ve boş
@@ -323,7 +325,11 @@ func is_taking() -> bool:
 
 
 ## NPC sprite'ını yatayda çevirir; ayak noktası yerinde kalsın diye offset'i yeniden hesaplar.
+## settings.npc_mirrored_sheets'teki sayfalar ters yöne çizilmiştir: onlarda çevirme tersine döner.
 func _face_npc(sprite: AnimatedSprite2D, facing_left: bool) -> void:
+	_npc_facing_left = facing_left
+	var mirrored := settings.npc_mirrored_sheets.has(SHEET_PREFIX + String(sprite.animation))
+	facing_left = facing_left != mirrored
 	sprite.flip_h = facing_left
 	sprite.offset = _npc_sheets.feet_offset(sprite.animation, facing_left)
 
@@ -598,7 +604,7 @@ func _on_dialog_finished() -> void:
 	_current = {}
 	if npc != null and npc.sprite_frames != null and npc.animation != _npc_start_anim:
 		npc.play(_npc_start_anim)
-		_face_npc(npc, npc.flip_h)
+		_face_npc(npc, _npc_facing_left)
 	if _talking_npc != null:
 		var sprite := _talking_npc
 		_talking_npc = null

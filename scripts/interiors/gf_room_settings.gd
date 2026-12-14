@@ -64,6 +64,9 @@ extends Resource
 @export var npc_idle_sheet: String = ""
 ## NPC'nin diyalogda bir kez oynayan sayfaları (düğümdeki "anim" = sayfa adı, "anim_" öneki olmadan).
 @export var npc_action_sheets: Array[String] = []
+## Karakterin geri kalanının tersine çizilmiş sayfalar: bunlar oynarken görsel ters çevrilir ki NPC yine aynı yöne
+## (örn. oyuncuya) baksın.
+@export var npc_mirrored_sheets: Array[String] = []
 ## NPC'nin sayfaları başka bir dosyadaysa (karakterin kendi sprite.json'u); boşsa characters_path.
 @export_file("*.json") var npc_sheets_path: String = ""
 ## true ise NPC'yle sadece solundan konuşulur (sağ taraf tezgâh arkası gibi): konuşma noktası hep soldadır.
