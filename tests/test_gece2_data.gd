@@ -14,7 +14,7 @@ const ALL_FILES := ["gece1_acilis", "gece1_tamirhane"] + FILES
 const PORTRAIT_DIR := "res://assets/characters/"
 const NOTES := "res://data/notes/defter.json"
 ## DIYALOG_GECE2_PLAKCI.md'deki hafıza değişkenleri.
-const FLAGS := ["plakci_usta_soruldu", "secilen_plak", "plak_alindi", "s_bolmesi_soruldu", "plakci_radyo_soruldu",
+const FLAGS := ["plakci_usta_soruldu", "secilen_plak", "plak_alindi", "s_bolmesi_soruldu", "plakci_radyo_soruldu", "plakci_ilk_plak_soruldu",
 	"pano_bakildi", "ust_gecit_ipucu", "plakci_kapanis", "usta_plakci_soruldu"]
 
 var _fails := 0
@@ -87,6 +87,10 @@ func _test_files() -> void:
 			if n.has("text"):
 				keys.append(String(n["text"]))
 			var nexts: Array = [n.get("next")]
+			if n.get("next") is Dictionary:
+				nexts = [n["next"]["else"]]
+				for c: Dictionary in n["next"]["cases"]:
+					nexts.append(c["start"])
 			for c: Dictionary in n.get("choices", []):
 				keys.append(String(c["text"]))
 				nexts.append(c["next"])
@@ -185,6 +189,28 @@ func _test_starts() -> void:
 	for id in ["g2_plak_synthwave", "g2_plak_caz", "g2_plak_ambient", "g2_plak_anadolu"]:
 		_check(p.get_node_data(id).get("anim") == "plak_gosterme", "%s: plak_gosterme" % id)
 	_check(p.get_node_data("g2_paket_1").get("anim") == "paket_uzatma", "g2_paket_1: paket_uzatma")
+	# Paket sohbeti: secilen_plak'a göre dallanma.
+	var branches := {"synthwave": "g2_sohbet_synthwave_1", "caz": "g2_sohbet_caz_1", "ambient": "g2_sohbet_ambient_1",
+		"anadolu_rock": "g2_sohbet_anadolu_1"}
+	for value: String in branches:
+		_memory.set_flag("secilen_plak", value)
+		var first := p.next_node_for("g2_paket_5", _memory)
+		var prefix := String(branches[value]).trim_suffix("1")
+		_check(first == branches[value] and p.next_node_for(prefix + "1", _memory) == prefix + "2"
+			and p.next_node_for(prefix + "2", _memory) == prefix + "3" and p.next_node_for(prefix + "3", _memory) == "g2_paket_secim",
+			"secilen_plak = %s: üç satır, sonra seçim" % value)
+		for n in ["1", "2", "3"]:
+			_check(p.get_node_data(prefix + n).get("anim") == "plak_gosterme", "%s%s: plak_gosterme" % [prefix, n])
+	_memory.set_flag("secilen_plak", 3)
+	_check(p.next_node_for("g2_paket_5", _memory) == "g2_paket_secim", "tür eşleşmezse doğrudan seçim")
+	var secim: Array = p.get_node_data("g2_paket_secim")["choices"]
+	_check(secim.size() == 3 and secim[1].get("set") == {"plakci_ilk_plak_soruldu": true}
+		and _tr("tr", secim[0]["text"]) == "Demek ben de bu gece sadece kapağa bakacağım."
+		and _tr("en", secim[1]["text"]) == "Do you still have that first record?"
+		and _tr("tr", secim[2]["text"]) == "Teşekkürler. Gerçekten.", "yeni üç seçenek; B plakci_ilk_plak_soruldu yazar")
+	for old in ["G2_SEC_BEDAVA", "G2_SEC_HER_MUSTERI", "G2_SEC_TESEKKURLER", "G2_PLAKCI_ALISMA", "G2_PLAKCI_ILKSIN"]:
+		_check(_tr("tr", old) == old, "eski çeviri silindi: %s" % old)
+	_memory.clear()
 	_check(_tr("en", "G2_OYUNCU_VITRIN") == "You can see the street from the window. Even the garage light shows from here."
 		and _tr("en", "G2_PLAKCI_TEKRAR_ONCE") == "Have a look through the crates, no rush. The records aren't going anywhere."
 		and _tr("en", "G2_PLAKCI_TEKRAR_SONRA") == "Don't forget your record." and _tr("tr", "HINT_EXIT") == "[E] Çık",

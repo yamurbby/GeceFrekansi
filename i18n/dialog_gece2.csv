@@ -36,11 +36,27 @@ G2_PLAKCI_KIRK_YIL,"Kırk yıldır yanılmadım. Bir kere yanıldım, o da kendi
 G2_PLAKCI_BASKALARI,Ben mi? Artık sadece başkalarının seçtiklerini.,"Me? These days, only what other people pick."
 G2_PLAKCI_SARAYIM,"İyi seçim. Dur, sarayım.","Good choice. Hold on, I'll wrap it."
 G2_PLAKCI_PAKET,Bu gecelik benden. Usta'nın müşterisine ilk plak bedava.,This one's on me tonight. Usta's customers get their first record free.
-G2_SEC_BEDAVA,Bu şehirde bedava bir şey ilk kez görüyorum.,First time I've seen anything free in this city.
-G2_SEC_HER_MUSTERI,Usta'nın her müşterisine böyle mi yaparsın?,Do you do this for all of Usta's customers?
-G2_SEC_TESEKKURLER,Teşekkürler.,Thanks.
-G2_PLAKCI_ALISMA,Alışma. İkincisi iki katı.,Don't get used to it. The second one's double.
-G2_PLAKCI_ILKSIN,Usta'nın müşterisi pek olmaz. Sen uzun zamandır ilksin.,Usta doesn't get many customers. You're the first in a long while.
+G2_OYUNCU_PLAK_CALAR,Plak çalarım bile yok aslında.,"I don't even have a record player, actually."
+G2_PLAKCI_RAFTA,"Olsun. Plak önce rafta bekler, pikap sonra gelir. Benim ilk plağım üç yıl pikapsız bekledi.","Doesn't matter. The record waits on the shelf, the player comes later. My first record waited three years without one."
+G2_OYUNCU_UC_YIL,Üç yıl mı? O zaman ne dinliyordun?,Three years? So what did you listen to?
+G2_PLAKCI_KAPAK,Kapağına bakardım. İnsan bir şarkıyı dinlemeden de sevebilir. Her şey kapakla başlar.,I looked at the cover. You can love a song before you've heard it. Everything starts with the cover.
+G2_PLAKCI_SOHBET_SYNTHWAVE_1,"Seninkinin kapağında gün batımı var. Neon, palmiye, hiç olmamış bir sahil. Bu şehirde deniz var ama palmiye yok.","Yours has a sunset on the cover. Neon, palm trees, a beach that never existed. This city has the sea, but no palm trees."
+G2_OYUNCU_SOHBET_SYNTHWAVE,Hiç olmamış bir sahili özlemek mi yani?,"So, missing a beach that never existed?"
+G2_PLAKCI_SOHBET_SYNTHWAVE_3,En kolayı o. Olmamış bir şey insanı hayal kırıklığına uğratamaz.,That's the easiest kind. Something that never happened can't let you down.
+G2_PLAKCI_SOHBET_CAZ_1,Seninkini bir saksafoncu tek gecede kaydetmiş. Hataları silmemişler. Bir yerde öksürüğü bile duyuluyor.,Yours was recorded by a sax player in one night. They didn't clean up the mistakes. You can even hear him cough somewhere.
+G2_OYUNCU_SOHBET_CAZ,Öksürük mü? Arabam gibi.,A cough? Like my car.
+G2_PLAKCI_SOHBET_CAZ_3,O zaman anlaşırsınız. İkisi de hatasıyla güzel.,"Then you'll get along. Both beautiful, mistakes and all."
+G2_PLAKCI_SOHBET_AMBIENT_1,"Seninkinin kapağı bomboş. Ortada tek bir çizgi. Herkes ""bu ne"" der, sonra eve gidip açar.","Yours has a blank cover. Just one line down the middle. Everyone says ""what is this?"", then goes home and plays it."
+G2_OYUNCU_SOHBET_AMBIENT,Sen de öyle mi yaptın?,Is that what you did?
+G2_PLAKCI_SOHBET_AMBIENT_3,Ben kapağa bir hafta baktım. Sonra açtım. Yağmur sesiyle başlıyor. Kimseye söyleme.,I looked at the cover for a week. Then I played it. It starts with the sound of rain. Don't tell anyone.
+G2_PLAKCI_SOHBET_ANADOLU_1,Seninki benden yaşlı. Kapaktaki adamın bıyığı plağın yarısını kaplıyor.,Yours is older than me. The man's moustache covers half the sleeve.
+G2_OYUNCU_SOHBET_ANADOLU,Yani bıyık için mi aldım?,So I bought it for the moustache?
+G2_PLAKCI_SOHBET_ANADOLU_3,Bıyık için alan çok. Şarkılar için kalan az. Sen kalanlardan olursun.,Plenty buy it for the moustache. Few stay for the songs. You'll be one of the few.
+G2_SEC_KAPAGA_BAKACAGIM,Demek ben de bu gece sadece kapağa bakacağım.,So tonight I'll just be looking at the cover too.
+G2_SEC_ILK_PLAK,O ilk plak hâlâ sende mi?,Do you still have that first record?
+G2_SEC_TESEKKURLER_GERCEKTEN,Teşekkürler. Gerçekten.,Thank you. Really.
+G2_PLAKCI_GECE_UZUN,Bak bak. Gece uzun.,Look all you like. The night is long.
+G2_PLAKCI_SAHIBI_DEGISIR,"Duruyor. Ama artık benim değil. Plakların sahibi değişir, evlat. Şarkılar değişmez.","I do. But it isn't mine anymore. Records change hands, kid. Songs don't."
 G2_PLAKCI_TASIDIM,Teşekkürü plağa et. Ben sadece taşıdım.,Thank the record. I just carried it.
 G2_PLAKCI_UST_GECIT,Bu şehirde radyo bir tek üst geçidin orada çeker. Öyle derlerdi…,The only place in this city the radio comes in is by the overpass. That's what they used to say…
 G2_OYUNCU_NE_DEDIN,Ne dedin?,What did you say?

@@ -183,9 +183,14 @@ func _leave_node(next_id: String) -> void:
 			_show_node(next_id)
 
 
+## Düğümün sonraki düğümü; "next" koşulluysa ({ "cases", "else" }) bayraklara göre seçilir.
 func _next_of(data: Dictionary) -> String:
 	var next: Variant = data.get("next")
-	return String(next) if next != null else ""
+	if next == null:
+		return ""
+	if next is Dictionary:
+		return _dialogue.resolve(next, _memory, _node_id)
+	return String(next)
 
 
 func _show_node(node_id: String) -> void:

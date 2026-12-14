@@ -52,7 +52,18 @@ func radio_data() -> Dictionary:
 
 ## Hotspot'un o anki başlangıç düğümü; tanımlı değilse boş. memory: GFMemory autoload düğümü.
 func start_node_for(hotspot_id: String, memory: Node) -> String:
-	var entry: Variant = _starts.get(hotspot_id)
+	return resolve(_starts.get(hotspot_id), memory, hotspot_id)
+
+
+## Bir düğümün sonraki düğümü: "next" metinse o, null ise boş (diyalog biter); { "cases": [...], "else": ... } ise
+## hotspot başlangıçlarındaki gibi bayraklara göre seçilir (örn. secilen_plak'a göre dallanma).
+func next_node_for(node_id: String, memory: Node) -> String:
+	var next: Variant = get_node_data(node_id).get("next")
+	return "" if next == null else resolve(next, memory, node_id)
+
+
+## Metin ya da bayrak koşullu girdi ("cases"/"else" ya da "if_not") -> düğüm adı. name sadece hata mesajı için.
+func resolve(entry: Variant, memory: Node, name: String) -> String:
 	if entry is String:
 		return entry
 	if not entry is Dictionary:
@@ -65,7 +76,7 @@ func start_node_for(hotspot_id: String, memory: Node) -> String:
 	if entry.has("if_not"):
 		var flag_on := is_flag_true(memory.get_flag(String(entry["if_not"])))
 		return String(entry["else"] if flag_on else entry["start"])
-	push_error("GFDialogue: '%s' için bilinmeyen başlangıç biçimi." % hotspot_id)
+	push_error("GFDialogue: '%s' için bilinmeyen başlangıç biçimi." % name)
 	return ""
 
 

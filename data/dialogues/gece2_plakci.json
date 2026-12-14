@@ -58,7 +58,7 @@
    "else": "g2_plakci_tekrar_once"
   }
  },
- "_baslangic": "plakci_ici_basla: dukkana giris (kapi zili); sahne ust_gecit_ipucu dogruyken (cikip tekrar girince) oynatmaz. kutular: plak alindiktan sonra bos (diyalog yok). kapi: ipucundan once ic ses; sonra bos baslangic = sahne '[E] Cik' gosterir ve caddeye cikarir. plakci: girisi bitince tekrar E; ipucundan once 'Kutulara bak', sonra 'Plagini unutma'. Dugumdeki 'anim': Plakci o animasyonu bir kez oynatir, son karesinde durur; sonraki dugumde yaslanmaya doner.",
+ "_baslangic": "plakci_ici_basla: dukkana giris (kapi zili); sahne ust_gecit_ipucu dogruyken (cikip tekrar girince) oynatmaz. kutular: plak alindiktan sonra bos (diyalog yok). kapi: ipucundan once ic ses; sonra bos baslangic = sahne '[E] Cik' gosterir ve caddeye cikarir. plakci: girisi bitince tekrar E; ipucundan once 'Kutulara bak', sonra 'Plagini unutma'. Dugumdeki 'anim': Plakci o animasyonu bir kez oynatir, son karesinde durur; sonraki dugumde yaslanmaya doner. Paket sohbeti: g2_paket_5'in next'i secilen_plak'a gore (cases) ture ozel uc satira gider; o uc satirda Plakci plagi gosterir.",
  "nodes": {
   "g2_giris_1": {
    "speaker": "plakci",
@@ -219,26 +219,161 @@
    "speaker": "plakci",
    "portrait": "portre_gulumseyen",
    "text": "G2_PLAKCI_PAKET",
-   "next": "g2_paket_secim",
+   "next": "g2_paket_2",
    "set": {
     "plak_alindi": true
    },
    "anim": "paket_uzatma"
+  },
+  "g2_paket_2": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_PLAK_CALAR",
+   "next": "g2_paket_3"
+  },
+  "g2_paket_3": {
+   "speaker": "plakci",
+   "portrait": "portre_kahkaha",
+   "text": "G2_PLAKCI_RAFTA",
+   "next": "g2_paket_4"
+  },
+  "g2_paket_4": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_UC_YIL",
+   "next": "g2_paket_5"
+  },
+  "g2_paket_5": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_KAPAK",
+   "next": {
+    "cases": [
+     {
+      "if": "secilen_plak",
+      "equals": "synthwave",
+      "start": "g2_sohbet_synthwave_1"
+     },
+     {
+      "if": "secilen_plak",
+      "equals": "caz",
+      "start": "g2_sohbet_caz_1"
+     },
+     {
+      "if": "secilen_plak",
+      "equals": "ambient",
+      "start": "g2_sohbet_ambient_1"
+     },
+     {
+      "if": "secilen_plak",
+      "equals": "anadolu_rock",
+      "start": "g2_sohbet_anadolu_1"
+     }
+    ],
+    "else": "g2_paket_secim"
+   }
+  },
+  "g2_sohbet_synthwave_1": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_SOHBET_SYNTHWAVE_1",
+   "next": "g2_sohbet_synthwave_2",
+   "anim": "plak_gosterme"
+  },
+  "g2_sohbet_synthwave_2": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_SOHBET_SYNTHWAVE",
+   "next": "g2_sohbet_synthwave_3",
+   "anim": "plak_gosterme"
+  },
+  "g2_sohbet_synthwave_3": {
+   "speaker": "plakci",
+   "portrait": "portre_dalgin",
+   "text": "G2_PLAKCI_SOHBET_SYNTHWAVE_3",
+   "next": "g2_paket_secim",
+   "anim": "plak_gosterme"
+  },
+  "g2_sohbet_caz_1": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_SOHBET_CAZ_1",
+   "next": "g2_sohbet_caz_2",
+   "anim": "plak_gosterme"
+  },
+  "g2_sohbet_caz_2": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_SOHBET_CAZ",
+   "next": "g2_sohbet_caz_3",
+   "anim": "plak_gosterme"
+  },
+  "g2_sohbet_caz_3": {
+   "speaker": "plakci",
+   "portrait": "portre_kahkaha",
+   "text": "G2_PLAKCI_SOHBET_CAZ_3",
+   "next": "g2_paket_secim",
+   "anim": "plak_gosterme"
+  },
+  "g2_sohbet_ambient_1": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_SOHBET_AMBIENT_1",
+   "next": "g2_sohbet_ambient_2",
+   "anim": "plak_gosterme"
+  },
+  "g2_sohbet_ambient_2": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_SOHBET_AMBIENT",
+   "next": "g2_sohbet_ambient_3",
+   "anim": "plak_gosterme"
+  },
+  "g2_sohbet_ambient_3": {
+   "speaker": "plakci",
+   "portrait": "portre_dalgin",
+   "text": "G2_PLAKCI_SOHBET_AMBIENT_3",
+   "next": "g2_paket_secim",
+   "anim": "plak_gosterme"
+  },
+  "g2_sohbet_anadolu_1": {
+   "speaker": "plakci",
+   "portrait": "portre_gulumseyen",
+   "text": "G2_PLAKCI_SOHBET_ANADOLU_1",
+   "next": "g2_sohbet_anadolu_2",
+   "anim": "plak_gosterme"
+  },
+  "g2_sohbet_anadolu_2": {
+   "speaker": "oyuncu",
+   "portrait": "portre_normal",
+   "text": "G2_OYUNCU_SOHBET_ANADOLU",
+   "next": "g2_sohbet_anadolu_3",
+   "anim": "plak_gosterme"
+  },
+  "g2_sohbet_anadolu_3": {
+   "speaker": "plakci",
+   "portrait": "portre_kahkaha",
+   "text": "G2_PLAKCI_SOHBET_ANADOLU_3",
+   "next": "g2_paket_secim",
+   "anim": "plak_gosterme"
   },
   "g2_paket_secim": {
    "speaker": "oyuncu",
    "portrait": "portre_normal",
    "choices": [
     {
-     "text": "G2_SEC_BEDAVA",
+     "text": "G2_SEC_KAPAGA_BAKACAGIM",
      "next": "g2_paket_a"
     },
     {
-     "text": "G2_SEC_HER_MUSTERI",
-     "next": "g2_paket_b"
+     "text": "G2_SEC_ILK_PLAK",
+     "next": "g2_paket_b",
+     "set": {
+      "plakci_ilk_plak_soruldu": true
+     }
     },
     {
-     "text": "G2_SEC_TESEKKURLER",
+     "text": "G2_SEC_TESEKKURLER_GERCEKTEN",
      "next": "g2_paket_c"
     }
    ]
@@ -246,13 +381,13 @@
   "g2_paket_a": {
    "speaker": "plakci",
    "portrait": "portre_kahkaha",
-   "text": "G2_PLAKCI_ALISMA",
+   "text": "G2_PLAKCI_GECE_UZUN",
    "next": "g2_ipucu_1"
   },
   "g2_paket_b": {
    "speaker": "plakci",
    "portrait": "portre_dalgin",
-   "text": "G2_PLAKCI_ILKSIN",
+   "text": "G2_PLAKCI_SAHIBI_DEGISIR",
    "next": "g2_ipucu_1"
   },
   "g2_paket_c": {

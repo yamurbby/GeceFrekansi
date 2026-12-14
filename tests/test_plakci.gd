@@ -11,12 +11,17 @@ extends SceneTree
 const SHOP := "res://scenes/interiors/plakci.tscn"
 const VARIS := "res://scenes/street/cadde_varis.tscn"
 const TEST_SAVE := "user://test_kayit_plakci.cfg"
-## Seçim sırası -> secilen_plak, okuma düğümü, kenar notu.
+## Seçim sırası -> secilen_plak, okuma düğümü, kenar notu, paket sohbetindeki türe özel düğümlerin öneki,
+## türe özel ilk satırın Türkçesi.
 const PLAKS := [
-	["synthwave", "g2_plak_synthwave", "g2_kenar_plak_synthwave"],
-	["caz", "g2_plak_caz", "g2_kenar_plak_caz"],
-	["ambient", "g2_plak_ambient", "g2_kenar_plak_ambient"],
-	["anadolu_rock", "g2_plak_anadolu", "g2_kenar_plak_anadolu"],
+	["synthwave", "g2_plak_synthwave", "g2_kenar_plak_synthwave", "g2_sohbet_synthwave_",
+		"Seninkinin kapağında gün batımı var. Neon, palmiye, hiç olmamış bir sahil. Bu şehirde deniz var ama palmiye yok."],
+	["caz", "g2_plak_caz", "g2_kenar_plak_caz", "g2_sohbet_caz_",
+		"Seninkini bir saksafoncu tek gecede kaydetmiş. Hataları silmemişler. Bir yerde öksürüğü bile duyuluyor."],
+	["ambient", "g2_plak_ambient", "g2_kenar_plak_ambient", "g2_sohbet_ambient_",
+		"Seninkinin kapağı bomboş. Ortada tek bir çizgi. Herkes \"bu ne\" der, sonra eve gidip açar."],
+	["anadolu_rock", "g2_plak_anadolu", "g2_kenar_plak_anadolu", "g2_sohbet_anadolu_",
+		"Seninki benden yaşlı. Kapaktaki adamın bıyığı plağın yarısını kaplıyor."],
 ]
 
 var _fails := 0
@@ -273,8 +278,20 @@ func _test_plak(i: int) -> void:
 	_check(_node() == "g2_paket_1" and room.npc.animation == &"paket_uzatma" and _memory.get_flag("plak_alindi") == true,
 		"paket: Plakçı paketi uzatıyor, plak_alindi")
 	await _press(&"dialog_next")
-	_check(_node() == "g2_paket_secim", "paket seçimi")
-	await _choose(2 - (i % 3))
+	await _read_through(["g2_paket_2", "g2_paket_3", "g2_paket_4", "g2_paket_5"])
+	_check(room.npc.animation == &"yaslanma", "ortak satırlarda Plakçı yaslanıyor")
+	await _press(&"dialog_next")
+	_check(_node() == plak[3] + "1" and _text() == plak[4], "türe özel sohbet: %s1" % plak[3])
+	for n in ["1", "2", "3"]:
+		_check(_node() == plak[3] + n and room.npc.animation == &"plak_gosterme", "%s%s: Plakçı plağı gösteriyor" % [plak[3], n])
+		await _press(&"dialog_next")
+	_check(_node() == "g2_paket_secim" and _box().choice_count() == 3, "paket sohbetinden sonra üç seçenek")
+	var pick := 2 - (i % 3)
+	await _choose(pick)
+	var replies := ["g2_paket_a", "g2_paket_b", "g2_paket_c"]
+	_check(_node() == replies[pick], "cevap %s" % replies[pick])
+	_check((_memory.get_flag("plakci_ilk_plak_soruldu") == true) == (pick == 1),
+		"plakci_ilk_plak_soruldu sadece B'de (%s)" % [_memory.get_flag("plakci_ilk_plak_soruldu")])
 	await _press(&"dialog_next")
 	_check(_node() == "g2_ipucu_1" and room.npc.animation == &"yaslanma", "ipucu kendiliğinden geldi")
 	_check(_memory.get_flag("ust_gecit_ipucu") == null, "ipucu bayrağı henüz yazılmadı")
