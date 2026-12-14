@@ -21,6 +21,32 @@ extends Resource
 ## Defter açıkken arkasındaki oyun ekranını karartan perdenin rengi (alfa = koyuluk).
 @export var dim_color: Color = Color.TRANSPARENT
 
+@export_group("Pages")
+## Madde noktasının sütunu (piksel): not metni ve açık hâli bu kadar içeriden başlar; satır kayınca da bu hizada kalır.
+@export var bullet_width: int = 0
+## Madde noktasının boyutu (piksel). Yazı tipinde "•" olmadığı için mürekkep renginde küçük bir kare çizilir.
+@export var bullet_size: Vector2i = Vector2i.ZERO
+## Madde noktasının, notun ilk satırının sol üstüne göre yeri (piksel).
+@export var bullet_offset: Vector2i = Vector2i.ZERO
+## Açık hâli (asıl notun altındaki ek satır) ile asıl not arasındaki boşluk (piksel).
+@export var open_gap: int = 0
+## Açık hâlinin yazı boyutu (piksel). Gece Piksel için 8'in katı.
+@export var open_font_size: int = 0
+## Açık hâlinin rengi.
+@export var open_color: Color = Color.BLACK
+## Sol sayfada polaroidin yanındaki gece başlığının yazı boyutu (piksel, 8'in katı) ve rengi.
+@export var title_font_size: int = 0
+@export var title_color: Color = Color.BLACK
+## Gece başlığının çeviri anahtarı; %d gece numarası (gece başlığı ekranındakiyle aynı anahtar).
+@export var night_title_key_format: String = ""
+## Gece -> o gecenin sayfasındaki polaroid. Bir gece için yoksa defter görselindeki polaroid görünür.
+@export var night_polaroids: Dictionary[int, Texture2D] = {}
+## Sayfa çevirme okları: yazı (çevrilmez), boyutu (8'in katı) ve rengi. Yerleri layout_path'te.
+@export var arrow_prev_text: String = ""
+@export var arrow_next_text: String = ""
+@export var arrow_font_size: int = 0
+@export var arrow_color: Color = Color.BLACK
+
 @export_group("Icons")
 ## Sağ üstteki defter ikonu; 1:1 çizilir (boyutu görselden gelir).
 @export var icon_texture: Texture2D

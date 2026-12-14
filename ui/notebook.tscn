@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/gf_notebook.gd" id="scr_notebook"]
 [ext_resource type="Resource" path="res://resources/ui/notebook_settings.tres" id="settings"]
 
-[node name="GFNotebook" type="CanvasLayer" node_paths=PackedStringArray("icons", "icon", "badge", "map_icon", "book", "dim", "book_bg", "left_page", "right_page", "close_hint")]
+[node name="GFNotebook" type="CanvasLayer" node_paths=PackedStringArray("icons", "icon", "badge", "map_icon", "book", "dim", "book_bg", "left_page", "right_page", "close_hint", "night_title", "polaroid", "prev_arrow", "next_arrow")]
 process_mode = 3
 layer = 50
 script = ExtResource("scr_notebook")
@@ -18,6 +18,10 @@ book_bg = NodePath("Book/Background")
 left_page = NodePath("Book/LeftPage")
 right_page = NodePath("Book/RightPage")
 close_hint = NodePath("Book/CloseHint")
+night_title = NodePath("Book/NightTitle")
+polaroid = NodePath("Book/Polaroid")
+prev_arrow = NodePath("Book/PrevArrow")
+next_arrow = NodePath("Book/NextArrow")
 
 [node name="Icons" type="Control" parent="."]
 visible = false
@@ -40,5 +44,13 @@ visible = false
 [node name="LeftPage" type="VBoxContainer" parent="Book"]
 
 [node name="RightPage" type="VBoxContainer" parent="Book"]
+
+[node name="Polaroid" type="TextureRect" parent="Book"]
+
+[node name="NightTitle" type="Label" parent="Book"]
+
+[node name="PrevArrow" type="Label" parent="Book"]
+
+[node name="NextArrow" type="Label" parent="Book"]
 
 [node name="CloseHint" type="Label" parent="Book"]

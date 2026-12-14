@@ -4,9 +4,10 @@ extends RefCounted
 ## GFMemory'de durur (gece değişince kaybolmaz; kayıt sistemi gelince GFMemory ile birlikte kaydedilir).
 ##
 ## Dosya biçimi:
-##   { "main": [ { "id", "text": "<çeviri anahtarı>", "open": "<açık hâlin anahtarı>" (isteğe bağlı),
+##   { "main": [ { "id", "night": <gece>, "text": "<çeviri anahtarı>", "open": "<açık hâlin anahtarı>" (isteğe bağlı),
 ##                 "when": [ <koşul>, ... ] }, ... ],
-##     "side": [ { "id", "text", "when": [ ... ] }, ... ] }
+##     "side": [ { "id", "night", "text", "when": [ ... ] }, ... ] }
+## "night": notun defterde hangi gecenin sayfasında durduğu (yoksa FIRST_NIGHT).
 ## Koşullar (hepsi doğru olmalı; liste boşsa hemen doğru):
 ##   { "flag": "<bayrak>" }                      — bayrak doğru (true, boş olmayan metin, sıfır olmayan sayı)
 ##   { "flag": "<bayrak>", "equals": <değer> }   — bayrak bu değere eşit
@@ -26,6 +27,9 @@ const KEY_NODES := "defter_dugumler"
 const KEY_OPEN := "defter_acik"
 const KEY_TIME := "defter_sure"
 const KEY_UNREAD := "defter_okunmamis"
+
+const KEY_NIGHT := "night"
+const FIRST_NIGHT := 1
 
 const COND_FLAG := "flag"
 const COND_EQUALS := "equals"
@@ -164,6 +168,11 @@ func latest_main(memory: Node) -> Dictionary:
 		return {}
 	var i := _main_index(String(main[main.size() - 1]))
 	return main_defs[i] if i >= 0 else {}
+
+
+## Notun defterde durduğu gece.
+static func night_of(d: Dictionary) -> int:
+	return int(d.get(KEY_NIGHT, FIRST_NIGHT))
 
 
 func is_open_unlocked(memory: Node, id: String) -> bool:

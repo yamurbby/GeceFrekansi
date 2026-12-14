@@ -11,8 +11,12 @@ extends CanvasLayer
 ## Defter: notebook eylemi (N) açar/kapatır; açıkken oyun duraklar (get_tree().paused), Esc (menu_back) da kapatır.
 ## Açıkken altta HINT_NOTEBOOK_CLOSE ipucu görünür; sahnenin GFNotes.HINT_GROUP'taki ipuçları gizlenir ve kapanınca
 ## eski görünürlüklerine döner.
-## Görsel ekranda ortalanır; sol sayfada ana notlar (en yenisi üstte, eskilerin üstü çizili), sağ sayfada kenar
-## notları. Yazı alanları ayarlardaki layout_path'ten (görselin kendi koordinatlarında) okunur.
+## Görsel ekranda ortalanır. Her gecenin kendi sayfası var: sol sayfada o gecenin ana notları (eklenme sırasıyla; en
+## sonuncusu dışındakilerin üstü çizili), sağ sayfada kenar notları. Sol sayfada polaroidin yanında gece başlığı ve
+## (ayarlarda varsa) o gecenin polaroidi. Notlar maddelidir (nokta, notlar arasında note_gap); açık hâli asıl notun
+## hemen altında ayrı renkte bir ek satırdır. Bir gecenin notları sığmazsa o gece için gerektiği kadar sayfa açılır;
+## yazı hiçbir zaman sayfadan taşmaz. Defter o gecenin son sayfasıyla açılır; A/D (←/→) ya da köşedeki oklarla
+## geri ve ileri çevrilir. Yazı alanları ve okların yeri ayarlardaki layout_path'ten (görselin koordinatlarında) okunur.
 ## Notlar her kare GFMemory'ye göre güncellenir; diyalog kutusu gösterdiği düğümleri on_dialog_node_shown ile bildirir.
 
 signal opened
@@ -26,6 +30,13 @@ const SETTINGS_PATH := ^"/root/GFSettings"
 const DIALOG_BOX_GROUP := &"dialog_box"
 const LAYOUT_LEFT := "left_page_text"
 const LAYOUT_RIGHT := "right_page_text"
+const LAYOUT_TITLE := "night_title"
+const LAYOUT_POLAROID := "polaroid"
+const LAYOUT_PREV := "prev_arrow"
+const LAYOUT_NEXT := "next_arrow"
+## Defter açıkken sayfa çeviren eylemler (A/D ve ←/→).
+const PREV_ACTION := &"move_left"
+const NEXT_ACTION := &"move_right"
 const CLOSE_HINT_KEY := "HINT_NOTEBOOK_CLOSE"
 const NOTEBOOK_ACTION := &"notebook"
 const MAP_ACTION := &"map"
@@ -43,6 +54,10 @@ const CINEMATIC_METHOD := &"is_cinematic"
 @export var left_page: VBoxContainer
 @export var right_page: VBoxContainer
 @export var close_hint: Label
+@export var night_title: Label
+@export var polaroid: TextureRect
+@export var prev_arrow: Label
+@export var next_arrow: Label
 
 var notes := GFNotes.new()
 var _memory: Node = null
@@ -54,6 +69,13 @@ var _glow_tween: Tween = null
 var _badge_count: int = -1
 ## Defter açılırken gizlenen sahne ipuçları ve eski görünürlükleri.
 var _hidden_hints: Dictionary = {}
+## Defterin sayfaları (her açılışta kurulur), sırayla: {"night": int, "left": Array, "right": Array}. Bir not:
+## {"text": String, "struck": bool, "open": String (açık hâli; yoksa boş)}.
+var _spreads: Array[Dictionary] = []
+## Görünen sayfa (_spreads'te).
+var _spread: int = 0
+## Yazı yüksekliğini ölçmek için görünmez etiket.
+var _measure: RichTextLabel = null
 
 
 func _ready() -> void:
@@ -118,7 +140,9 @@ func open() -> void:
 	_open = true
 	notes.update(_memory)
 	notes.mark_read(_memory)
-	_fill_pages()
+	_build_spreads()
+	_spread = _last_spread_of(int(_flow.current_night()))
+	_show_spread()
 	_hide_scene_hints()
 	book.visible = true
 	_set_icons_visible(false)
@@ -157,6 +181,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _open:
 		if event.is_action_pressed(NOTEBOOK_ACTION) or event.is_action_pressed(&"menu_back"):
 			close()
+		elif event.is_action_pressed(PREV_ACTION):
+			turn_page(-1)
+		elif event.is_action_pressed(NEXT_ACTION):
+			turn_page(1)
 		# Defter açıkken hiçbir girdi oyuna geçmez.
 		get_viewport().set_input_as_handled()
 		return
@@ -347,36 +375,226 @@ func _setup_book() -> void:
 		return
 	_place_page(left_page, parsed[LAYOUT_LEFT])
 	_place_page(right_page, parsed[LAYOUT_RIGHT])
+	_setup_title(parsed[LAYOUT_TITLE])
+	_setup_polaroid(parsed[LAYOUT_POLAROID])
+	_setup_arrow(prev_arrow, settings.arrow_prev_text, parsed[LAYOUT_PREV], -1)
+	_setup_arrow(next_arrow, settings.arrow_next_text, parsed[LAYOUT_NEXT], 1)
+	_measure = _text_label("", false, settings.font_size, settings.ink_color)
+	_measure.visible = false
+	book.add_child(_measure)
+
+
+## Görselin koordinatlarındaki [sol, üst, sağ, alt] dikdörtgeni ekran koordinatlarına çevirir.
+func _book_rect(rect: Array) -> Rect2:
+	return Rect2(book_bg.position + Vector2(rect[0], rect[1]),
+		Vector2(float(rect[2]) - float(rect[0]), float(rect[3]) - float(rect[1])))
 
 
 ## Sayfanın yazı alanını görselin koordinatlarından ekrana yerleştirir: [sol, üst, sağ, alt].
 func _place_page(page: VBoxContainer, rect: Array) -> void:
-	page.position = book_bg.position + Vector2(rect[0], rect[1])
-	page.size = Vector2(float(rect[2]) - float(rect[0]), float(rect[3]) - float(rect[1]))
+	var r := _book_rect(rect)
+	page.position = r.position
+	page.size = r.size
 	page.clip_contents = true
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_theme_constant_override(&"separation", settings.note_gap)
 
 
-## Sayfaları doldurur: solda ana notlar (en yenisi üstte, eskilerin üstü çizili; açık hâli en yeninin altında),
-## sağda kenar notları (eklenme sırasıyla).
-func _fill_pages() -> void:
+func _setup_title(rect: Array) -> void:
+	var r := _book_rect(rect)
+	night_title.position = r.position
+	night_title.size = r.size
+	night_title.clip_text = true
+	night_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	night_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	night_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	night_title.add_theme_font_size_override(&"font_size", settings.title_font_size)
+	night_title.add_theme_color_override(&"font_color", settings.title_color)
+
+
+func _setup_polaroid(rect: Array) -> void:
+	var r := _book_rect(rect)
+	polaroid.position = r.position
+	polaroid.size = r.size
+	polaroid.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	polaroid.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	polaroid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	polaroid.visible = false
+
+
+## Sayfa çevirme oku: sol üstü görselin koordinatlarında [x, y]; tıklanınca step kadar çevirir.
+func _setup_arrow(arrow: Label, text: String, pos: Array, step: int) -> void:
+	arrow.text = text
+	arrow.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	arrow.mouse_filter = Control.MOUSE_FILTER_STOP
+	arrow.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	arrow.add_theme_font_size_override(&"font_size", settings.arrow_font_size)
+	arrow.add_theme_color_override(&"font_color", settings.arrow_color)
+	arrow.reset_size()
+	arrow.position = book_bg.position + Vector2(pos[0], pos[1])
+	arrow.gui_input.connect(_on_arrow_input.bind(step))
+
+
+func _on_arrow_input(event: InputEvent, step: int) -> void:
+	var mb := event as InputEventMouseButton
+	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	get_viewport().set_input_as_handled()
+	turn_page(step)
+
+
+## Defteri step sayfa ileri (+) ya da geri (-) çevirir; ilk ve son sayfada durur.
+func turn_page(step: int) -> void:
+	var target := clampi(_spread + step, 0, maxi(_spreads.size() - 1, 0))
+	if target != _spread:
+		_spread = target
+		_show_spread()
+
+
+## Görünen sayfanın sırası ve sayfa sayısı, gecesi (testler için).
+func page_index() -> int:
+	return _spread
+
+
+func page_count() -> int:
+	return _spreads.size()
+
+
+func page_night() -> int:
+	return int(_spreads[_spread]["night"]) if not _spreads.is_empty() else 0
+
+
+## Sayfaları kurar: 1. geceden şimdiki geceye (ya da notu olan son geceye) kadar her gece için o gecenin notları;
+## sığmayan notlar aynı gecenin yeni sayfasına geçer. Notu olmayan gecenin de bir (boş) sayfası olur.
+func _build_spreads() -> void:
+	_spreads.clear()
+	var main := notes.main_notes(_memory)
+	var side := notes.side_notes(_memory)
+	var last_night := int(_flow.current_night())
+	for d in main + side:
+		last_night = maxi(last_night, GFNotes.night_of(d))
+	for night in range(GFNotes.FIRST_NIGHT, last_night + 1):
+		var left: Array = []
+		for i in main.size():
+			var d := main[i]
+			if GFNotes.night_of(d) != night:
+				continue
+			var open_text := ""
+			if d.has("open") and notes.is_open_unlocked(_memory, String(d["id"])):
+				open_text = tr(String(d["open"]))
+			left.append({"text": tr(String(d["text"])), "struck": i < main.size() - 1, "open": open_text})
+		var right: Array = []
+		for d in side:
+			if GFNotes.night_of(d) == night:
+				right.append({"text": tr(String(d["text"])), "struck": false, "open": ""})
+		var left_pages := _paginate(left, left_page.size)
+		var right_pages := _paginate(right, right_page.size)
+		for p in maxi(maxi(left_pages.size(), right_pages.size()), 1):
+			_spreads.append({"night": night,
+				"left": left_pages[p] if p < left_pages.size() else [],
+				"right": right_pages[p] if p < right_pages.size() else []})
+
+
+## Gecenin son sayfası (gecenin sayfası yoksa en son sayfa).
+func _last_spread_of(night: int) -> int:
+	for i in range(_spreads.size() - 1, -1, -1):
+		if int(_spreads[i]["night"]) == night:
+			return i
+	return maxi(_spreads.size() - 1, 0)
+
+
+## Notları sırayla sayfalara böler: bir not sayfanın kalanına sığmıyorsa yeni sayfaya geçer.
+func _paginate(items: Array, area: Vector2) -> Array:
+	var pages: Array = []
+	var page: Array = []
+	var y := 0.0
+	for item: Dictionary in items:
+		var h := note_height(item, area.x)
+		var bottom := h if page.is_empty() else y + settings.note_gap + h
+		if not page.is_empty() and bottom > area.y:
+			pages.append(page)
+			page = []
+			bottom = h
+		page.append(item)
+		y = bottom
+	if not page.is_empty():
+		pages.append(page)
+	return pages
+
+
+## Bir notun (açık hâli dahil) width genişliğindeki sayfada kapladığı yükseklik.
+func note_height(item: Dictionary, width: float) -> float:
+	var text_width := width - settings.bullet_width
+	var h := _text_height(String(item["text"]), text_width, settings.font_size)
+	if not String(item["open"]).is_empty():
+		h += settings.open_gap + _text_height(String(item["open"]), text_width, settings.open_font_size)
+	return h
+
+
+func _text_height(text: String, width: float, font_size: int) -> float:
+	_measure.add_theme_font_size_override(&"normal_font_size", font_size)
+	_measure.text = text.replace("[", "[lb]")
+	_measure.size = Vector2(width, 0.0)
+	return float(_measure.get_content_height())
+
+
+## Görünen sayfayı çizer: notlar, gece başlığı, polaroid ve oklar.
+func _show_spread() -> void:
 	for page: VBoxContainer in [left_page, right_page]:
 		for c in page.get_children():
 			page.remove_child(c)
 			c.queue_free()
-	var main := notes.main_notes(_memory)
-	for i in range(main.size() - 1, -1, -1):
-		var d := main[i]
-		var newest := i == main.size() - 1
-		left_page.add_child(_note_label(tr(String(d["text"])), not newest))
-		if newest and d.has("open") and notes.is_open_unlocked(_memory, String(d["id"])):
-			left_page.add_child(_note_label(tr(String(d["open"])), false))
-	for d in notes.side_notes(_memory):
-		right_page.add_child(_note_label(tr(String(d["text"])), false))
+	if _spreads.is_empty():
+		return
+	var spread := _spreads[_spread]
+	for item: Dictionary in spread["left"]:
+		left_page.add_child(_note_block(item))
+	for item: Dictionary in spread["right"]:
+		right_page.add_child(_note_block(item))
+	var night := int(spread["night"])
+	night_title.text = tr(settings.night_title_key_format % night)
+	var tex: Texture2D = settings.night_polaroids.get(night)
+	polaroid.texture = tex
+	polaroid.visible = tex != null
+	prev_arrow.visible = _spread > 0
+	next_arrow.visible = _spread < _spreads.size() - 1
 
 
-func _note_label(text: String, struck: bool) -> RichTextLabel:
+## Bir madde: solda nokta, yanında not; açık hâli varsa hemen altında, notla aynı hizada, ayrı renkte.
+func _note_block(item: Dictionary) -> VBoxContainer:
+	var block := VBoxContainer.new()
+	block.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	block.add_theme_constant_override(&"separation", settings.open_gap)
+	var struck := bool(item["struck"])
+	block.add_child(_bullet_row(_text_label(String(item["text"]), struck, settings.font_size, settings.ink_color), true))
+	if not String(item["open"]).is_empty():
+		block.add_child(_bullet_row(
+			_text_label(String(item["open"]), struck, settings.open_font_size, settings.open_color), false))
+	return block
+
+
+## Madde satırı: bullet_width genişliğinde sütun (with_dot ise içinde nokta) ve yanında yazı.
+func _bullet_row(label: RichTextLabel, with_dot: bool) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 0)
+	var gutter := Control.new()
+	gutter.custom_minimum_size = Vector2(settings.bullet_width, 0.0)
+	gutter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if with_dot:
+		var dot := ColorRect.new()
+		dot.color = settings.ink_color
+		dot.position = Vector2(settings.bullet_offset)
+		dot.size = Vector2(settings.bullet_size)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gutter.add_child(dot)
+	row.add_child(gutter)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	return row
+
+
+func _text_label(text: String, struck: bool, font_size: int, color: Color) -> RichTextLabel:
 	var label := RichTextLabel.new()
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.bbcode_enabled = true
@@ -384,16 +602,29 @@ func _note_label(text: String, struck: bool) -> RichTextLabel:
 	label.scroll_active = false
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override(&"normal_font_size", settings.font_size)
-	label.add_theme_color_override(&"default_color", settings.ink_color)
+	label.add_theme_font_size_override(&"normal_font_size", font_size)
+	label.add_theme_color_override(&"default_color", color)
 	var safe := text.replace("[", "[lb]")
 	label.text = "[s]%s[/s]" % safe if struck else safe
 	return label
 
 
-## Defter açıkken sayfalardaki yazılar (testler için).
+## Görünen sayfadaki notların yazıları (testler için; üstü çizililer [s]…[/s]).
 func page_texts(left: bool) -> Array[String]:
 	var out: Array[String] = []
-	for c in (left_page if left else right_page).get_children():
-		out.append((c as RichTextLabel).text)
+	for block in (left_page if left else right_page).get_children():
+		out.append(_block_label(block, 0).text)
 	return out
+
+
+## Görünen sayfadaki notların açık hâlleri, notlarla aynı sırada (yoksa boş; testler için).
+func page_open_texts(left: bool) -> Array[String]:
+	var out: Array[String] = []
+	for block in (left_page if left else right_page).get_children():
+		out.append(_block_label(block, 1).text if block.get_child_count() > 1 else "")
+	return out
+
+
+## Bir maddenin row'uncu satırındaki yazı etiketi (0: not, 1: açık hâli).
+func _block_label(block: Node, row: int) -> RichTextLabel:
+	return block.get_child(row).get_child(1) as RichTextLabel

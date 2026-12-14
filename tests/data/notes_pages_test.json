@@ -1,0 +1,16 @@
+{
+ "note": "test_notebook.gd sayfa testi icin sahte notlar (oyunun parcasi degil). Metinler testte calisirken eklenen uzun ceviriler.",
+ "main": [
+  {"id": "p1_1", "night": 1, "text": "TEST_UZUN_1", "when": [{"flag": "yok_bayrak"}]},
+  {"id": "p1_2", "night": 1, "text": "TEST_UZUN_2", "when": [{"flag": "yok_bayrak"}]},
+  {"id": "p1_3", "night": 1, "text": "TEST_UZUN_3", "when": [{"flag": "yok_bayrak"}]},
+  {"id": "p1_4", "night": 1, "text": "TEST_UZUN_4", "when": [{"flag": "yok_bayrak"}]},
+  {"id": "p1_5", "night": 1, "text": "TEST_UZUN_5", "when": [{"flag": "yok_bayrak"}]},
+  {"id": "p1_6", "night": 1, "text": "TEST_UZUN_6", "when": [{"flag": "yok_bayrak"}]},
+  {"id": "p2_1", "night": 2, "text": "TEST_P2_1", "open": "TEST_P2_1_ACIK", "when": [{"flag": "yok_bayrak"}]}
+ ],
+ "side": [
+  {"id": "k1_1", "night": 1, "text": "TEST_KENAR_P1", "when": [{"flag": "yok_bayrak"}]},
+  {"id": "k2_1", "night": 2, "text": "TEST_KENAR_P2", "when": [{"flag": "yok_bayrak"}]}
+ ]
+}

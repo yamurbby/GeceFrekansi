@@ -3,5 +3,10 @@
  "size": [512, 328],
  "note": "640x360 ekranda ortalanır (sol üst 64,16). Yazı alanları defter görselinin kendi koordinatlarında (sol, üst, sağ, alt). Sol sayfanın üstünde polaroid, sol altta pati, sağ altta bilet var; yazı alanları bunlara değmez.",
  "left_page_text": [26, 82, 226, 288],
- "right_page_text": [290, 26, 490, 276]
+ "right_page_text": [290, 26, 490, 276],
+ "night_title": [82, 24, 226, 60],
+ "polaroid": [16, 8, 74, 72],
+ "prev_arrow": [44, 288],
+ "next_arrow": [432, 288],
+ "note2": "night_title: sol sayfada polaroidin yanindaki gece basligi (sol, ust, sag, alt). polaroid: gecenin polaroidi (gorseldeki cizili polaroidin ustune). prev_arrow / next_arrow: sayfa cevirme oklarinin sol ustu (patinin ve biletin yaninda)."
 }

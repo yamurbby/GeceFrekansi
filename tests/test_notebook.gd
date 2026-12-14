@@ -5,10 +5,16 @@ extends SceneTree
 ## harita ve defter ikonları (konum, 1:1, tıklama; diyalogda/defterde/sinematik anlarda gizli), N ile açma/kapama ve Esc,
 ## M ve harita ikonu (şimdilik bir şey açmıyor), "[N] Kapat" ipucu ve sahne ipuçlarının gizlenmesi, açıkken oyunun
 ## durması, defter sahnesi dışında açılmaması, araba içinde torpido (E ve tıklama), Kontroller'deki eylemler.
-## Test notları tests/data/notes_test.json'da (oyunun notlarına dokunmaz).
+## Sayfalar: her gecenin kendi sayfası, sığmayan notlar için aynı gecenin yeni sayfası, hiçbir yazının taşmaması,
+## defterin o gecenin son sayfasıyla açılması, A/D ve oklarla çevirme, gece başlığı, polaroid, maddeler ve açık hâlin
+## asıl notun altında ek satır olması; oyunun gerçek notlarıyla (1. ve 2. gece, TR ve EN) taşma olmaması.
+## Test notları tests/data/notes_test.json ve notes_pages_test.json'da (oyunun notlarına dokunmaz).
 ## Çalıştırma: --headless --path . --script res://tests/test_notebook.gd
 
 const TEST_NOTES := "res://tests/data/notes_test.json"
+const PAGES_NOTES := "res://tests/data/notes_pages_test.json"
+## Sayfa testindeki uzun not (bir sayfaya ancak birkaç tanesi sığar).
+const LONG_TEXT := "Bu uzun bir test notu: sayfanın dışına taşmaması, satır kayınca maddenin noktasının hizasında kalması ve sığmayınca aynı gecenin yeni sayfasına geçmesi gerekiyor. Bir cümle daha ekleyelim ki birkaç satır sürsün."
 const ROOM := "res://scenes/interiors/tamirhane.tscn"
 const CAR := "res://scenes/car/araba_ici.tscn"
 const TITLE := "res://scenes/title/baslik.tscn"
@@ -76,6 +82,8 @@ func _run() -> void:
 	await _test_room()
 	await _test_car()
 	await _test_outside_scene()
+	await _test_pages()
+	await _test_real_pages()
 	_test_controls()
 	_nb.load_notes(_nb.settings.data_path)
 	_memory.clear()
@@ -232,9 +240,9 @@ func _test_room() -> void:
 	_check(_nb.book_bg.position == Vector2(64, 16) and _nb.book_bg.size == Vector2(512, 328), "defter görseli ortada (64,16)")
 	_check(_nb.left_page.position == Vector2(90, 98) and _nb.left_page.size == Vector2(200, 206), "sol sayfa yazı alanı")
 	_check(_nb.right_page.position == Vector2(354, 42) and _nb.right_page.size == Vector2(200, 250), "sağ sayfa yazı alanı")
-	_check(_nb.page_texts(true) == ["TEST_ANA_2", "[s]TEST_ANA_1[/s]"], "sol: en yeni üstte, eskinin üstü çizili (%s)" % [_nb.page_texts(true)])
+	_check(_nb.page_texts(true) == ["[s]TEST_ANA_1[/s]", "TEST_ANA_2"], "sol: eklenme sırasıyla, eskinin üstü çizili (%s)" % [_nb.page_texts(true)])
 	_check(_nb.page_texts(false) == ["TEST_KENAR_1", "TEST_KENAR_2"], "sağ: kenar notları eklenme sırasıyla (%s)" % [_nb.page_texts(false)])
-	var lbl := _nb.left_page.get_child(0) as RichTextLabel
+	var lbl: RichTextLabel = _nb._block_label(_nb.left_page.get_child(0), 0)
 	_check(lbl.get_theme_color(&"default_color") == s.ink_color, "mürekkep rengi")
 	var x := room.player.position.x
 	Input.action_press(&"move_left")
@@ -271,7 +279,8 @@ func _test_room() -> void:
 	await _frames(1)
 	_check(_nb.unread() == 2 and badge.text == "2" and _nb.is_glowing(), "açık hâl gelince rozette 2, ikon parlıyor")
 	await _press(&"notebook")
-	_check(_nb.page_texts(true).slice(0, 2) == ["TEST_ANA_3", "TEST_ANA_3_ACIK"], "defterde açık hâl en yeninin altında")
+	_check(_nb.page_texts(true).back() == "TEST_ANA_3" and _nb.page_open_texts(true).back() == "TEST_ANA_3_ACIK"
+		and _nb.page_texts(true).size() == 3, "defterde açık hâl ayrı not değil, m3'ün altında (%s)" % [_nb.page_open_texts(true)])
 	await _press(&"notebook")
 
 	# Geçiş sürerken açılmaz, ikonlar gizli
@@ -347,3 +356,190 @@ func _test_controls() -> void:
 	_check(gf.primary_key("map") == KEY_M, "map: M")
 	_check(TranslationServer.translate("ACT_MAP") == "Harita", "ACT_MAP: Harita")
 	_check(TranslationServer.translate("ACT_NOTEBOOK") == "Not defteri", "ACT_NOTEBOOK: Not defteri")
+
+
+## Görünen sayfadaki yazılar sayfa alanının içinde mi; ölçülen yükseklik çizilenle aynı mı.
+func _page_fits(left: bool, what: String) -> void:
+	var page: VBoxContainer = _nb.left_page if left else _nb.right_page
+	var bottom := 0.0
+	for c: Control in page.get_children():
+		bottom = maxf(bottom, c.position.y + c.size.y)
+	_check(bottom <= page.size.y and page.get_combined_minimum_size().y <= page.size.y,
+		"%s %s sayfa: taşma yok (%.0f / %.0f)" % [what, "sol" if left else "sağ", bottom, page.size.y])
+
+
+## Defterdeki bütün sayfaları baştan sona çevirir; her sayfada taşma kontrolü. Sayfaların notlarını döner.
+func _walk_pages(what: String) -> Array:
+	var seen: Array = []
+	_nb.turn_page(-_nb.page_count())
+	for i in _nb.page_count():
+		await _frames(3)
+		_page_fits(true, "%s %d. sayfa" % [what, i + 1])
+		_page_fits(false, "%s %d. sayfa" % [what, i + 1])
+		seen.append([_nb.page_night(), _nb.page_texts(true), _nb.page_texts(false)])
+		_nb.turn_page(1)
+	return seen
+
+
+func _add_test_translations() -> void:
+	for locale in ["tr", "en"]:
+		var t := Translation.new()
+		t.locale = locale
+		for i in range(1, 7):
+			t.add_message("TEST_UZUN_%d" % i, "%d. %s" % [i, LONG_TEXT])
+		t.add_message("TEST_P2_1", "İkinci gecenin notu.")
+		t.add_message("TEST_P2_1_ACIK", "Açık hâli: kutular kapının yanında.")
+		TranslationServer.add_translation(t)
+
+
+func _test_pages() -> void:
+	var s: GFNotebookSettings = _nb.settings
+	_check(_nb.load_notes(PAGES_NOTES), "sayfa testi notları yüklendi")
+	_add_test_translations()
+	_memory.clear()
+	_memory.set_flag("gece", 1)
+	_memory.set_flag(GFNotes.KEY_MAIN, ["p1_1", "p1_2", "p1_3", "p1_4", "p1_5", "p1_6"])
+	_memory.set_flag(GFNotes.KEY_SIDE, ["k1_1"])
+	change_scene_to_file(ROOM)
+	await scene_changed
+	await _frames(3)
+	var room := current_scene as GFRoom
+	room.dialog_box.close()
+	await _frames(2)
+	_nb.open()
+	await _frames(3)
+	_check(_nb.is_open() and _nb.page_count() >= 2, "uzun notlar: 1. gece birden çok sayfa (%d)" % _nb.page_count())
+	_check(_nb.page_index() == _nb.page_count() - 1 and _nb.page_night() == 1, "defter 1. gecenin son sayfasıyla açıldı")
+	_check(_nb.night_title.text == "1. GECE", "başlık: %s" % _nb.night_title.text)
+	_check(_nb.prev_arrow.visible and not _nb.next_arrow.visible, "son sayfada geri oku var, ileri oku yok")
+	var pages := await _walk_pages("uzun notlar")
+	var all: Array = []
+	for p: Array in pages:
+		_check(p[0] == 1, "bütün sayfalar 1. gecenin")
+		all.append_array(p[1])
+	var expected: Array = []
+	for i in range(1, 7):
+		expected.append("%s%d. %s%s" % ["[s]" if i < 6 else "", i, LONG_TEXT, "[/s]" if i < 6 else ""])
+	_check(all == expected, "6 uzun not sırayla, her biri bir kez; sonuncusu dışındakilerin üstü çizili")
+	_check(pages[0][2] == ["TEST_KENAR_P1"] and pages[1][2].is_empty(), "kenar notu ilk sayfanın sağında")
+
+	# Maddeler: nokta ve hiza.
+	_nb.turn_page(-_nb.page_count())
+	await _frames(3)
+	var block: Control = _nb.left_page.get_child(0)
+	var row: HBoxContainer = block.get_child(0)
+	var dot := row.get_child(0).get_child(0) as ColorRect
+	_check(dot != null and dot.color == s.ink_color and dot.size == Vector2(s.bullet_size), "maddenin başında nokta")
+	var label: RichTextLabel = row.get_child(1)
+	_check(label.position.x == s.bullet_width and label.get_line_count() > 1, "satır kayınca yazı noktanın yanındaki hizada")
+	_check(_nb.left_page.get_child_count() == 1, "tek uzun not sayfayı dolduruyor: ikincisi yeni sayfada")
+	_check(not _nb.prev_arrow.visible and _nb.next_arrow.visible, "ilk sayfada geri oku yok, ileri oku var")
+	_check(_nb.close_hint.is_visible_in_tree(), "kapatma ipucu duruyor")
+	await _press(&"move_right")
+	_check(_nb.page_index() == 1, "D (move_right) ileri çevirdi")
+	await _press(&"move_left")
+	_check(_nb.page_index() == 0, "A (move_left) geri çevirdi")
+	await _press(&"move_left")
+	_check(_nb.page_index() == 0, "ilk sayfada geri gidilmiyor")
+	await _click(_nb.next_arrow.position + _nb.next_arrow.size * 0.5)
+	_check(_nb.page_index() == 1, "ileri okuna tıklama çevirdi")
+	await _click(_nb.prev_arrow.position + _nb.prev_arrow.size * 0.5)
+	_check(_nb.page_index() == 0, "geri okuna tıklama çevirdi")
+	_nb.close()
+
+	# Gece geçişi: 2. gecenin notları yeni sayfada; açık hâli asıl notun altında.
+	_memory.set_flag("gece", 2)
+	var main: Array = _memory.get_flag(GFNotes.KEY_MAIN)
+	main.append("p2_1")
+	_memory.set_flag(GFNotes.KEY_MAIN, main)
+	_memory.set_flag(GFNotes.KEY_SIDE, ["k1_1", "k2_1"])
+	_memory.set_flag(GFNotes.KEY_OPEN, ["p2_1"])
+	var old_polaroids := s.night_polaroids
+	s.night_polaroids = {2: s.icon_texture}
+	var night1_pages := pages.size()
+	_nb.open()
+	await _frames(3)
+	_check(_nb.page_count() == night1_pages + 1 and _nb.page_index() == night1_pages and _nb.page_night() == 2,
+		"2. gece: yeni sayfa, defter onunla açıldı")
+	_check(_nb.night_title.text == "2. GECE", "başlık: %s" % _nb.night_title.text)
+	_check(_nb.page_texts(true) == ["İkinci gecenin notu."] and _nb.page_texts(false) == ["TEST_KENAR_P2"],
+		"2. gecenin sayfasında sadece 2. gecenin notları (%s / %s)" % [_nb.page_texts(true), _nb.page_texts(false)])
+	_check(_nb.page_open_texts(true) == ["Açık hâli: kutular kapının yanında."], "açık hâli asıl notun altında, ayrı not değil")
+	var b2: VBoxContainer = _nb.left_page.get_child(0)
+	var main_lbl: RichTextLabel = _nb._block_label(b2, 0)
+	var open_lbl: RichTextLabel = _nb._block_label(b2, 1)
+	_check(open_lbl.get_theme_color(&"default_color") == s.open_color
+		and open_lbl.get_theme_font_size(&"normal_font_size") == s.open_font_size, "açık hâli .tres'teki renk ve boyutta")
+	_check(b2.get_child(1).get_child(0).get_child_count() == 0, "açık hâlinin başında nokta yok")
+	_check(open_lbl.global_position.x == main_lbl.global_position.x
+		and open_lbl.global_position.y == main_lbl.global_position.y + main_lbl.size.y + s.open_gap,
+		"açık hâli notla aynı hizada, hemen altında")
+	_check(_nb.polaroid.visible and _nb.polaroid.texture == s.icon_texture, "2. gecenin polaroidi görünüyor")
+	_check(_nb.night_title.position.x >= _nb.polaroid.position.x + _nb.polaroid.size.x, "başlık polaroidin yanında")
+	await _press(&"move_left")
+	_check(_nb.page_night() == 1 and _nb.night_title.text == "1. GECE" and not _nb.polaroid.visible,
+		"geri: 1. gecenin son sayfası, polaroidi ayarlarda yok (görseldeki kalır)")
+	await _press(&"move_right")
+	_check(_nb.page_night() == 2, "ileri: yine 2. gece")
+	_nb.close()
+	s.night_polaroids = old_polaroids
+
+	# 3. gece başı: notu olmayan gecenin de boş bir sayfası var, defter onunla açılır.
+	_memory.set_flag("gece", 3)
+	_nb.open()
+	await _frames(2)
+	_check(_nb.page_night() == 3 and _nb.page_texts(true).is_empty() and _nb.night_title.text == "3. GECE",
+		"3. gece başı: boş sayfa, başlık 3. GECE")
+	_nb.close()
+	_nb.load_notes(TEST_NOTES)
+	_memory.clear()
+
+
+## Oyunun gerçek notları: 1. ve 2. gecenin bütün notları ve açık hâlleri açıkken TR ve EN'de hiçbir sayfa taşmıyor.
+func _test_real_pages() -> void:
+	_check(_nb.load_notes(_nb.settings.data_path), "oyunun notları yüklendi")
+	var n: GFNotes = _nb.notes
+	var main: Array = []
+	var opens: Array = []
+	for d in n.main_defs:
+		main.append(d["id"])
+		if d.has("open"):
+			opens.append(d["id"])
+	var side: Array = []
+	for d in n.side_defs:
+		side.append(d["id"])
+	change_scene_to_file(ROOM)
+	await scene_changed
+	await _frames(3)
+	(current_scene as GFRoom).dialog_box.close()
+	for locale in ["tr", "en"]:
+		TranslationServer.set_locale(locale)
+		_memory.clear()
+		_memory.set_flag("gece", 2)
+		_memory.set_flag(GFNotes.KEY_MAIN, main)
+		_memory.set_flag(GFNotes.KEY_SIDE, side)
+		_memory.set_flag(GFNotes.KEY_OPEN, opens)
+		_nb.open()
+		await _frames(3)
+		var pages := await _walk_pages("gerçek notlar %s" % locale)
+		var count := 0
+		var nights: Array = []
+		for p: Array in pages:
+			count += p[1].size() + p[2].size()
+			if not nights.has(p[0]):
+				nights.append(p[0])
+		_check(_nb.page_index() == _nb.page_count() - 1, "%s: son sayfa 2. gecenin" % locale)
+		_nb.turn_page(-_nb.page_count())
+		await _frames(3)
+		var gaps_ok: bool = _nb.left_page.get_child_count() > 1
+		for page: VBoxContainer in [_nb.left_page, _nb.right_page]:
+			for k in page.get_child_count() - 1:
+				var a: Control = page.get_child(k)
+				var b: Control = page.get_child(k + 1)
+				gaps_ok = gaps_ok and b.position.y == a.position.y + a.size.y + _nb.settings.note_gap
+		_check(gaps_ok, "%s: maddeler arasında %d px boşluk" % [locale, _nb.settings.note_gap])
+		_check(count == main.size() + side.size() and nights == [1, 2],
+			"%s: %d not, %d sayfa, geceler %s" % [locale, count, pages.size(), nights])
+		_nb.close()
+	TranslationServer.set_locale("tr")
+	_memory.clear()
