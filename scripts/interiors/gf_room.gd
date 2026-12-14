@@ -6,6 +6,8 @@ extends Node2D
 ## o an diyaloğu yoksa E/tıklama GFFlow ile o hedefe çıkarır). settings.start_event sahne açılınca başlar.
 ## Diyalog düğümündeki "anim": NPC o sayfayı bir kez oynatır, son karesinde durur; sonraki düğümde ya da diyalog
 ## bitince bekleme animasyonuna döner. talk_left_only: NPC'yle sadece solundan konuşulur.
+## Düğümdeki "player_anim": oyuncu o animasyonu bir kez oynatır (örn. plak_alma). settings.record_flag doğruysa ve
+## gece settings.record_night ise oyuncu plak paketini taşır (sahne açılırken ve bir kez oynayan animasyon bitince).
 ## NPC bir örtücünün (tezgâh) arkasındaysa (npc_occluder): NPC'nin animasyonlarının kapladığı genişlikte örtücü
 ## görselinin en alt opak satırı bulunur; NPC'nin bunun altına taşan kısmı npc_clip kutusuyla kırpılır.
 ## Oyuncunun x'i bir hotspot'un yatay aralığındaysa o hotspot'un üstünde, türüne göre çevrilmiş ipucu etiketini
@@ -99,6 +101,7 @@ func _ready() -> void:
 	_setup_npc(layout)
 	_setup_hotspots(layout)
 	_setup_cabinet(layout)
+	_update_record()
 	_setup_hint()
 	_setup_dialogue()
 	# Ayarlar'da ipuçları açılıp kapanınca etiket hemen güncellenir.
@@ -132,8 +135,12 @@ func _setup_player(layout: Dictionary) -> void:
 		"anim_battaniye_yurume": {"anim": GFRoomPlayer.ANIM_WALK_CARRY, "fps": settings.carry_walk_fps},
 		"anim_battaniye_bekleme": {"anim": GFRoomPlayer.ANIM_IDLE_CARRY, "fps": settings.carry_idle_fps},
 		"anim_battaniye_alma": {"anim": GFRoomPlayer.ANIM_TAKE, "fps": settings.take_fps},
+		"anim_plak_yurume": {"anim": GFRoomPlayer.ANIM_WALK_RECORD, "fps": settings.record_walk_fps},
+		"anim_plak_bekleme": {"anim": GFRoomPlayer.ANIM_IDLE_RECORD, "fps": settings.record_idle_fps},
+		"anim_plak_alma": {"anim": GFRoomPlayer.ANIM_TAKE_RECORD, "fps": settings.record_take_fps},
 	})
 	sheets.frames.set_animation_loop(GFRoomPlayer.ANIM_TAKE, false)
+	sheets.frames.set_animation_loop(GFRoomPlayer.ANIM_TAKE_RECORD, false)
 	_player_sheets = sheets
 	var floor_data: Dictionary = layout["floor"]
 	var spawn: Dictionary = layout["player_spawn"]
@@ -207,9 +214,31 @@ func npc_clip_bottom() -> float:
 	return npc_clip.size.y if npc_clip != null and npc_clip.clip_contents else INF
 
 
+## Plak paketi taşınıyor mu: settings.record_flag doğru ve gece settings.record_night.
+func record_carried() -> bool:
+	return not settings.record_flag.is_empty() and _flag(settings.record_flag) \
+		and get_node(GFDialogBox.FLOW_PATH).current_night() == settings.record_night
+
+
+func _update_record() -> void:
+	player.set_carrying_record(record_carried())
+
+
+## Oyuncunun bir kez oynayan animasyonu bitti (battaniye almadan başka): paket durumu güncellenir.
+func _on_player_one_shot_finished() -> void:
+	if not _taking:
+		_update_record()
+
+
 ## Düğüm gösterilince: düğümde "anim" varsa NPC onu bir kez oynatır (son karede durur); yoksa beklemeye döner.
+## "player_anim" varsa oyuncu onu bir kez oynatır.
 func _on_node_shown(node_id: String) -> void:
-	if _dialogue == null or npc.sprite_frames == null:
+	if _dialogue == null:
+		return
+	var player_anim := StringName(String(_dialogue.get_node_data(node_id).get("player_anim", "")))
+	if player_anim != &"" and player.sprite.sprite_frames.has_animation(player_anim):
+		player.play_once(player_anim)
+	if npc.sprite_frames == null:
 		return
 	var anim := StringName(String(_dialogue.get_node_data(node_id).get("anim", "")))
 	if anim != &"" and npc.sprite_frames.has_animation(anim):
@@ -427,6 +456,7 @@ func _setup_dialogue() -> void:
 	dialog_box.node_shown.connect(_on_node_shown)
 	player.arrived.connect(_on_player_arrived)
 	player.one_shot_finished.connect(_on_take_finished)
+	player.one_shot_finished.connect(_on_player_one_shot_finished)
 	player.sprite.frame_changed.connect(_check_grab)
 
 

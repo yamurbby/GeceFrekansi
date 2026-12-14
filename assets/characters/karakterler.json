@@ -122,6 +122,42 @@
      62,
      152
     ]
+   },
+   "anim_plak_alma": {
+    "file": "anim_plak_alma.png",
+    "frames": 4,
+    "frame_size": [
+     112,
+     153
+    ],
+    "feet": [
+     56,
+     152
+    ]
+   },
+   "anim_plak_yurume": {
+    "file": "anim_plak_yurume.png",
+    "frames": 8,
+    "frame_size": [
+     74,
+     153
+    ],
+    "feet": [
+     37,
+     152
+    ]
+   },
+   "anim_plak_bekleme": {
+    "file": "anim_plak_bekleme.png",
+    "frames": 4,
+    "frame_size": [
+     72,
+     153
+    ],
+    "feet": [
+     36,
+     152
+    ]
    }
   },
   "portraits": {

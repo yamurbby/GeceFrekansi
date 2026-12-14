@@ -167,6 +167,8 @@ func _test_room() -> void:
 		and room.npc.sprite_frames.has_animation(&"plak_gosterme") and room.npc.sprite_frames.has_animation(&"paket_uzatma"),
 		"Plakçı'nın üç sayfası")
 	_check(room.player.position == Vector2(70, 352) and not room.player.is_facing_left(), "oyuncu kapının önünde, sağa bakıyor")
+	_test_record_sheets(room)
+	_check(not room.player.carrying_record and room.player.sprite.animation == GFRoomPlayer.ANIM_IDLE, "plak alınmadan oyuncu paketsiz")
 	_check(_box().is_open() and _node() == "g2_giris_1" and _text() == "Usta'nın eski arabalı müşterisi sen olmalısın.",
 		"giriş kendiliğinden açıldı")
 	await _read_through(["g2_giris_1", "g2_giris_2", "g2_giris_3", "g2_giris_secim"])
@@ -277,6 +279,12 @@ func _test_plak(i: int) -> void:
 	await _press(&"dialog_next")
 	_check(_node() == "g2_paket_1" and room.npc.animation == &"paket_uzatma" and _memory.get_flag("plak_alindi") == true,
 		"paket: Plakçı paketi uzatıyor, plak_alindi")
+	var p := room.player
+	_check(p.sprite.animation == GFRoomPlayer.ANIM_TAKE_RECORD and p.is_playing_once() and not p.sprite.flip_h,
+		"oyuncu paketi alıyor (plak_alma, Plakçı'ya dönük)")
+	var took := await _wait_until(func() -> bool: return not p.is_playing_once(), 3.0)
+	_check(took and p.carrying_record and p.sprite.animation == GFRoomPlayer.ANIM_IDLE_RECORD,
+		"alma bitti: paketli bekleme (%s)" % p.sprite.animation)
 	await _press(&"dialog_next")
 	await _read_through(["g2_paket_2", "g2_paket_3", "g2_paket_4", "g2_paket_5"])
 	_check(room.npc.animation == &"yaslanma", "ortak satırlarda Plakçı yaslanıyor")
@@ -300,6 +308,12 @@ func _test_plak(i: int) -> void:
 	await _press(&"dialog_next")
 	await _frames(3)
 	_check(not _box().is_open() and room.npc.animation == &"yaslanma", "diyalog bitti, Plakçı yaslanıyor")
+	Input.action_press(&"move_left")
+	await _frames(10)
+	_check(room.player.sprite.animation == GFRoomPlayer.ANIM_WALK_RECORD and room.player.sprite.flip_h, "paketli yürüyor (sola)")
+	Input.action_release(&"move_left")
+	await _frames(3)
+	_check(room.player.sprite.animation == GFRoomPlayer.ANIM_IDLE_RECORD, "durunca paketli bekliyor")
 	_check(_notes(GFNotes.KEY_MAIN).has("g2_ana_3"), "3. ana not eklendi")
 	# Kutular artık boş; Plakçı'ya tekrar: "Plağını unutma."
 	room.player.position.x = 250
@@ -335,6 +349,7 @@ func _test_exit() -> void:
 	var s := current_scene as GFStreetScene
 	_check(absf(s.player.position.x - (703 + 121 * 0.5)) < 1.0, "oyuncu Plakçı'nın önünde (%.0f)" % s.player.position.x)
 	_check(not s.street.car.visible and s.street.records_open.visible, "araba yok, Plakçı açık")
+	_check(s.player.sprite.animation == GFRoomPlayer.ANIM_IDLE, "caddede küçük sprite paketsiz (normal bekleme)")
 	await _frames(3)
 	_check(s._current.get("id") == "plakci" and s.hint.text == "HINT_ENTER", "Plakçı'nın kapısında [E] Gir")
 	await _press(&"interact")
@@ -342,6 +357,9 @@ func _test_exit() -> void:
 	_check(ok, "[E] Gir: dükkâna girildi")
 	await _frames(3)
 	_check(not _box().is_open(), "ikinci girişte giriş diyaloğu yok")
+	var room2 := current_scene as GFRoom
+	_check(room2.player.carrying_record and room2.player.sprite.animation == GFRoomPlayer.ANIM_IDLE_RECORD,
+		"tekrar girişte oyuncu paketli")
 	_check(_memory.get_flag("secilen_plak") == "anadolu_rock" and _memory.get_flag("plak_alindi") == true, "bayraklar korunuyor")
 	# Ara kayıttan devam: hafıza kayıttaki gibi, "2. GECE" ekranı, sonra caddede Plakçı'nın önü.
 	_memory.clear()
@@ -389,3 +407,31 @@ func _test_clip(room: GFRoom) -> void:
 	print("     kırpma çizgisinin altında kesilen piksel: %d" % below)
 	_check(below > 0, "kırpma olmasaydı ayaklar görünecekti (kesilen piksel var)")
 	_check(bare == 0, "tezgâh hizasında örtülmeden görünen Plakçı pikseli yok (%d)" % bare)
+
+
+## Oyuncunun plak sayfaları: karakterler.json'daki kare boyu, ayak noktası ve görselin genişliği tutuyor; her karede
+## karakter 152 px boyunda, ayakları karenin son satırında; yarı saydam ya da yeşil piksel yok; alma döngüsüz.
+func _test_record_sheets(room: GFRoom) -> void:
+	var frames := room.player.sprite.sprite_frames
+	var specs := {GFRoomPlayer.ANIM_TAKE_RECORD: 4, GFRoomPlayer.ANIM_WALK_RECORD: 8, GFRoomPlayer.ANIM_IDLE_RECORD: 4}
+	for anim: StringName in specs:
+		_check(frames.get_frame_count(anim) == specs[anim], "%s: %d kare" % [anim, specs[anim]])
+		var bad := []
+		for i in frames.get_frame_count(anim):
+			var tex := frames.get_frame_texture(anim, i) as AtlasTexture
+			var img := tex.atlas.get_image().get_region(Rect2i(tex.region))
+			var used := img.get_used_rect()
+			if used.size.y != 152 or used.end.y != img.get_height():
+				bad.append("%d: boy %d, alt %d" % [i, used.size.y, used.end.y])
+			for y in img.get_height():
+				for x in img.get_width():
+					var c := img.get_pixel(x, y)
+					if c.a > 0.0 and (c.a < 1.0 or c.g - maxf(c.r, c.b) > 0.3):
+						bad.append("%d: piksel %d,%d" % [i, x, y])
+						break
+				if bad.size() > 3:
+					break
+		_check(bad.is_empty(), "%s: her kare 152 px, ayak alt satırda, temiz kenar %s" % [anim, bad])
+		var tex0 := frames.get_frame_texture(anim, 0) as AtlasTexture
+		_check(tex0.atlas.get_width() == int(tex0.region.size.x) * specs[anim], "%s: görsel genişliği kareler × kare eni" % anim)
+	_check(not frames.get_animation_loop(GFRoomPlayer.ANIM_TAKE_RECORD), "plak_alma döngüsüz")

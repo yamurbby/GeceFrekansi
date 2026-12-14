@@ -4,6 +4,7 @@ extends Node2D
 ## Çizimler sağa bakar; sola giderken flip_h kullanılır.
 ## walk_to(x) ile bir hedefe kendiliğinden yürür (fare); A/D'ye basılınca hedef iptal olur.
 ## carrying açıkken (battaniye elde) yürüme/bekleme yerine ANIM_WALK_CARRY / ANIM_IDLE_CARRY oynar.
+## carrying_record açıkken (plak paketi koltuk altında) ANIM_WALK_RECORD / ANIM_IDLE_RECORD oynar (battaniyeden önce gelir).
 ## play_once(anim) bir animasyonu bir kez oynatır; bitene kadar oyuncu yürümez ve animasyonu başka bir şey değiştirmez.
 
 const ANIM_WALK := &"yurume"
@@ -12,6 +13,10 @@ const ANIM_WALK_CARRY := &"battaniye_yurume"
 const ANIM_IDLE_CARRY := &"battaniye_bekleme"
 ## Dolaptan battaniye alma; bir kez oynar.
 const ANIM_TAKE := &"battaniye_alma"
+const ANIM_WALK_RECORD := &"plak_yurume"
+const ANIM_IDLE_RECORD := &"plak_bekleme"
+## Plakçı'dan paketi alma; bir kez oynar.
+const ANIM_TAKE_RECORD := &"plak_alma"
 
 ## walk_to hedefine varınca.
 signal arrived
@@ -33,6 +38,8 @@ var _has_target: bool = false
 var _target_x: float = 0.0
 ## Battaniye elde mi (yürüme/bekleme animasyonlarını seçer).
 var carrying: bool = false
+## Plak paketi koltuk altında mı.
+var carrying_record: bool = false
 ## play_once animasyonu sürüyor mu.
 var _one_shot: bool = false
 
@@ -112,6 +119,13 @@ func set_carrying(value: bool) -> void:
 		_set_animation(_idle_anim())
 
 
+## Plak paketini alır/bırakır; play_once sürmüyorsa animasyon hemen değişir.
+func set_carrying_record(value: bool) -> void:
+	carrying_record = value
+	if not _one_shot:
+		_set_animation(_idle_anim())
+
+
 func is_facing_left() -> bool:
 	return _facing_left
 
@@ -137,10 +151,14 @@ func _move_to(x: float) -> void:
 
 
 func _idle_anim() -> StringName:
+	if carrying_record:
+		return ANIM_IDLE_RECORD
 	return ANIM_IDLE_CARRY if carrying else ANIM_IDLE
 
 
 func _walk_anim() -> StringName:
+	if carrying_record:
+		return ANIM_WALK_RECORD
 	return ANIM_WALK_CARRY if carrying else ANIM_WALK
 
 

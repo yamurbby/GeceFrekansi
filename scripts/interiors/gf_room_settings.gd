@@ -34,6 +34,16 @@ extends Resource
 ## Battaniyeyle bekleme animasyonunun hızı (kare/saniye).
 @export var carry_idle_fps: float = 0.0
 
+@export_group("Record")
+## Plak paketiyle yürüme / bekleme / paketi alma animasyonlarının hızı (kare/saniye). Alma bir kez oynar.
+@export var record_walk_fps: float = 0.0
+@export var record_idle_fps: float = 0.0
+@export var record_take_fps: float = 0.0
+## Bu bayrak doğruysa ve gece record_night ise oyuncu paketi taşır (paketli yürür ve bekler). Boşsa hiç.
+@export var record_flag: String = ""
+## Paketin taşındığı gece (GFFlow.current_night).
+@export var record_night: int = 0
+
 @export_group("Camera")
 ## İç mekân kamerasının yakınlaşması (1 = yok).
 @export var camera_zoom: float = 1.0

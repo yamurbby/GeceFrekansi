@@ -58,7 +58,7 @@
    "else": "g2_plakci_tekrar_once"
   }
  },
- "_baslangic": "plakci_ici_basla: dukkana giris (kapi zili); sahne ust_gecit_ipucu dogruyken (cikip tekrar girince) oynatmaz. kutular: plak alindiktan sonra bos (diyalog yok). kapi: ipucundan once ic ses; sonra bos baslangic = sahne '[E] Cik' gosterir ve caddeye cikarir. plakci: girisi bitince tekrar E; ipucundan once 'Kutulara bak', sonra 'Plagini unutma'. Dugumdeki 'anim': Plakci o animasyonu bir kez oynatir, son karesinde durur; sonraki dugumde yaslanmaya doner. Paket sohbeti: g2_paket_5'in next'i secilen_plak'a gore (cases) ture ozel uc satira gider; o uc satirda Plakci plagi gosterir.",
+ "_baslangic": "plakci_ici_basla: dukkana giris (kapi zili); sahne ust_gecit_ipucu dogruyken (cikip tekrar girince) oynatmaz. kutular: plak alindiktan sonra bos (diyalog yok). kapi: ipucundan once ic ses; sonra bos baslangic = sahne '[E] Cik' gosterir ve caddeye cikarir. plakci: girisi bitince tekrar E; ipucundan once 'Kutulara bak', sonra 'Plagini unutma'. Dugumdeki 'anim': Plakci o animasyonu bir kez oynatir, son karesinde durur; sonraki dugumde yaslanmaya doner. Paket sohbeti: g2_paket_5'in next'i secilen_plak'a gore (cases) ture ozel uc satira gider; o uc satirda Plakci plagi gosterir. Dugumdeki 'player_anim': oyuncu o animasyonu bir kez oynatir (g2_paket_1: plak_alma); plak_alindi'dan sonra oyuncu 2. gece ic mekanlarda paketi tasir.",
  "nodes": {
   "g2_giris_1": {
    "speaker": "plakci",
@@ -223,7 +223,8 @@
    "set": {
     "plak_alindi": true
    },
-   "anim": "paket_uzatma"
+   "anim": "paket_uzatma",
+   "player_anim": "plak_alma"
   },
   "g2_paket_2": {
    "speaker": "oyuncu",
