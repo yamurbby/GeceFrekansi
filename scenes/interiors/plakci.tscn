@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/interiors/plakci/oda_arka.png" id="tex_bg"]
 [ext_resource type="Texture2D" path="res://assets/interiors/plakci/oda_tezgah.png" id="tex_counter"]
 [ext_resource type="PackedScene" path="res://ui/dialog_box.tscn" id="dialog_box"]
+[ext_resource type="Texture2D" path="res://assets/props/plakci/s_kart.png" id="tex_s_kart"]
 [ext_resource type="Script" path="res://scripts/interiors/gf_room_camera.gd" id="scr_camera"]
 
 [node name="Plakci" type="Node2D" node_paths=PackedStringArray("player", "camera", "npc", "npc_clip", "npc_occluder", "hint", "dialog_box")]
@@ -22,6 +23,12 @@ dialog_box = NodePath("DialogBox")
 [node name="Background" type="Sprite2D" parent="."]
 texture = ExtResource("tex_bg")
 centered = false
+
+[node name="SKart" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("tex_s_kart")
+centered = false
+position = Vector2(464, 170)
 
 [node name="NpcClip" type="Control" parent="."]
 clip_contents = true
